@@ -10,12 +10,30 @@
  *  4. les mots-clés du titre, définis dans config.json (santé, rendez-vous).
  * Jamais de prénom ni de titre précis codé ici.
  */
-import anniversaireJour from '@/assets/card/light/anniversaire.png'
-import anniversaireNuit from '@/assets/card/dark/anniversaire.png'
-import paquesJour from '@/assets/card/light/paques.png'
-import paquesNuit from '@/assets/card/dark/paques.png'
-import nouvelAnJour from '@/assets/card/light/newyear.png'
-import nouvelAnNuit from '@/assets/card/dark/newyear.png'
+import anniversaireJour from '@/assets/card/light/anniversaire.webp'
+import anniversaireNuit from '@/assets/card/dark/anniversaire.webp'
+import paquesJour from '@/assets/card/light/paques.webp'
+import paquesNuit from '@/assets/card/dark/paques.webp'
+import nouvelAnJour from '@/assets/card/light/newyear.webp'
+import nouvelAnNuit from '@/assets/card/dark/newyear.webp'
+import noelJour from '@/assets/card/light/christmas.webp'
+import noelNuit from '@/assets/card/dark/christmas.webp'
+import muguetJour from '@/assets/card/light/labor.webp'
+import muguetNuit from '@/assets/card/dark/labor.webp'
+import pentecoteJour from '@/assets/card/light/pentecote.webp'
+import pentecoteNuit from '@/assets/card/dark/pentecote.webp'
+import halloweenJour from '@/assets/card/light/halloween.webp'
+import halloweenNuit from '@/assets/card/dark/halloween.webp'
+import bastilleJour from '@/assets/card/light/bastille.webp'
+import bastilleNuit from '@/assets/card/dark/bastille.webp'
+import memorialJour from '@/assets/card/light/memorial.webp'
+import ramadanJour from '@/assets/card/light/ramadan.webp'
+import ramadanNuit from '@/assets/card/dark/ramadan.webp'
+import caremeJour from '@/assets/card/light/careme.webp'
+import caremeNuit from '@/assets/card/dark/careme.webp'
+import catholiqueJour from '@/assets/card/light/catholique.webp'
+import catholiqueNuit from '@/assets/card/dark/catholique.webp'
+import memorialNuit from '@/assets/card/dark/memorial.webp'
 
 export type Categorie =
   | 'travail'
@@ -79,6 +97,8 @@ const PAR_TYPE: Record<string, Categorie> = {
   christmas: 'religieux',
   easter: 'religieux',
   catholic: 'religieux',
+  pentecote: 'religieux',
+  halloween: 'autre',
   ramadan: 'religieux',
   lent: 'religieux',
   jaune: 'poubelle',
@@ -139,7 +159,7 @@ export function titreAffiche(titre: string, categorie: Categorie, regles: Regles
   return reste.charAt(0).toUpperCase() + reste.slice(1)
 }
 
-/** Image de fond de la carte (anniversaire et fêtes qui en ont une), sinon null. */
+/** Image de fond de la carte (anniversaire et fêtes qui en ont une), sinon null. Générées par scripts/cartes/generer.mjs. */
 export function imageEvenement(type: string | undefined, nuit: boolean): string | null {
   switch ((type || '').toLowerCase()) {
     case 'birthday':
@@ -147,9 +167,27 @@ export function imageEvenement(type: string | undefined, nuit: boolean): string 
     case 'easter':
       return nuit ? paquesNuit : paquesJour
     case 'newyear':
-    case 'christmas':
       return nuit ? nouvelAnNuit : nouvelAnJour
+    case 'christmas':
+      return nuit ? noelNuit : noelJour
+    case 'labor':
+      return nuit ? muguetNuit : muguetJour
+    case 'pentecote':
+      return nuit ? pentecoteNuit : pentecoteJour
+    case 'halloween':
+      return nuit ? halloweenNuit : halloweenJour
+    case 'bastille':
+      return nuit ? bastilleNuit : bastilleJour
+    case 'victory': // 8 mai et 11 novembre : même image de commémoration
+    case 'armistice':
+      return nuit ? memorialNuit : memorialJour
+    case 'ramadan': // début et fin du Ramadan
+      return nuit ? ramadanNuit : ramadanJour
+    case 'lent':
+      return nuit ? caremeNuit : caremeJour
+    case 'catholic': // Assomption, Toussaint, Ascension
+      return nuit ? catholiqueNuit : catholiqueJour
     default:
-      return null // images manquantes : tâches en attente, la carte garde son pastel
+      return null // événement sans image (rendez-vous, travail…) : la carte garde son pastel
   }
 }
