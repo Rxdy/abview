@@ -27,6 +27,12 @@ import halloweenNuit from '@/assets/card/dark/halloween.webp'
 import bastilleJour from '@/assets/card/light/bastille.webp'
 import bastilleNuit from '@/assets/card/dark/bastille.webp'
 import memorialJour from '@/assets/card/light/memorial.webp'
+import ramadanJour from '@/assets/card/light/ramadan.webp'
+import ramadanNuit from '@/assets/card/dark/ramadan.webp'
+import caremeJour from '@/assets/card/light/careme.webp'
+import caremeNuit from '@/assets/card/dark/careme.webp'
+import catholiqueJour from '@/assets/card/light/catholique.webp'
+import catholiqueNuit from '@/assets/card/dark/catholique.webp'
 import memorialNuit from '@/assets/card/dark/memorial.webp'
 
 export type Categorie =
@@ -175,7 +181,13 @@ export function imageEvenement(type: string | undefined, nuit: boolean): string 
     case 'victory': // 8 mai et 11 novembre : même image de commémoration
     case 'armistice':
       return nuit ? memorialNuit : memorialJour
+    case 'ramadan': // début et fin du Ramadan
+      return nuit ? ramadanNuit : ramadanJour
+    case 'lent':
+      return nuit ? caremeNuit : caremeJour
+    case 'catholic': // Assomption, Toussaint, Ascension
+      return nuit ? catholiqueNuit : catholiqueJour
     default:
-      return null // Toussaint, Assomption, Ascension, Ramadan, Carême : pas d'image, la carte garde son pastel
+      return null // événement sans image (rendez-vous, travail…) : la carte garde son pastel
   }
 }

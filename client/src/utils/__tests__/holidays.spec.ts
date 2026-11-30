@@ -355,3 +355,12 @@ describe('holidays utilities', () => {
     })
   })
 })
+
+describe('chaque fête a une image', () => {
+  it("toutes les catégories de getFrenchHolidays ont une image jour et nuit", async () => {
+    const { imageEvenement } = await import('../categories')
+    const categories = [...new Set(getFrenchHolidays(2026).map(h => h.category))]
+    const sansImage = categories.filter(c => !imageEvenement(c, false) || !imageEvenement(c, true))
+    expect(sansImage).toEqual([])
+  })
+})

@@ -89,7 +89,7 @@ describe('imageEvenement', () => {
     expect(imageEvenement('birthday', true)).not.toBe(imageEvenement('birthday', false))
   })
 
-  it.each(['newyear', 'christmas', 'easter', 'labor', 'pentecote', 'halloween', 'bastille', 'victory'])(
+  it.each(['newyear', 'christmas', 'easter', 'labor', 'pentecote', 'halloween', 'bastille', 'victory', 'armistice', 'ramadan', 'lent', 'catholic'])(
     '%s a une image jour et une image nuit, différentes', (type) => {
       expect(imageEvenement(type, false)).toBeTruthy()
       expect(imageEvenement(type, true)).toBeTruthy()
@@ -104,9 +104,7 @@ describe('imageEvenement', () => {
     expect(imageEvenement('victory', false)).toBe(imageEvenement('armistice', false))
   })
 
-  it('sans image (Toussaint, Carême, événement ordinaire) → null', () => {
-    expect(imageEvenement('catholic', true)).toBeNull()
-    expect(imageEvenement('lent', false)).toBeNull()
+  it('sans image (événement ordinaire) → null', () => {
     expect(imageEvenement('default', false)).toBeNull()
   })
 })

@@ -176,6 +176,52 @@ function fanions(x0, y0, x1, y1, creux, couleurs, n = 7) {
   return s
 }
 
+
+function croissant(x, y, R, c, rot = 0) {
+  const r = R * 1.25 // rayon de l'arc intérieur : plus grand que R, sinon l'arc se confond avec l'extérieur et le croissant est vide
+  return `<g transform="translate(${x},${y}) rotate(${rot})" filter="url(#lueur)"><path d="M0,${-R} A${R},${R} 0 1 0 0,${R} A${r},${r} 0 0 1 0,${-R}Z" fill="${c}"/></g>`
+}
+function fanous(x, haut, y, s, P) {
+  return `<g transform="translate(${x},0)"><line x1="0" y1="${haut}" x2="0" y2="${y}" stroke="${P.cadre}" stroke-width="1.6"/>
+    <g transform="translate(0,${y}) scale(${s})"><circle cx="0" cy="40" r="46" fill="url(#halo)"/>
+    <path d="M-8,0 L8,0 L14,14 L-14,14Z" fill="${P.cadre}"/><circle cx="0" cy="-3" r="3.4" fill="${P.cadre}"/>
+    <path d="M-14,14 L14,14 C26,30 26,52 14,68 L-14,68 C-26,52 -26,30 -14,14Z" fill="${P.verre}" stroke="${P.cadre}" stroke-width="2.4"/>
+    <path d="M-5,16 C-12,32 -12,52 -5,66 M5,16 C12,32 12,52 5,66 M0,14 L0,68" stroke="${P.cadre}" stroke-width="1.6" fill="none"/>
+    <path d="M-14,68 L14,68 L8,78 L-8,78Z" fill="${P.cadre}"/><path d="M0,78 L0,88 M-4,78 L-6,86 M4,78 L6,86" stroke="${P.cadre}" stroke-width="1.8"/>
+    <circle cx="0" cy="40" r="6" fill="#fff" opacity=".7"/></g></g>`
+}
+function mosquee(x, y, s, c, miroir = false) {
+  return `<g transform="translate(${x},${y}) scale(${miroir ? -s : s},${s})" fill="${c}">
+    <rect x="-70" y="-30" width="140" height="30"/><path d="M-44,-30 C-44,-78 44,-78 44,-30Z"/><rect x="-2" y="-96" width="4" height="22"/>
+    <path d="M-2,-96 a5,5 0 1 0 4,0" fill="none" stroke="${c}" stroke-width="2"/>
+    <rect x="60" y="-110" width="14" height="110"/><path d="M58,-110 L76,-110 L67,-132Z"/><rect x="-74" y="-90" width="14" height="90"/><path d="M-76,-90 L-58,-90 L-67,-112Z"/></g>`
+}
+function brancheOlivier(x, y, s, rot, P, miroir = false) {
+  let feuilles = ''
+  for (let i = 0; i < 8; i++) {
+    const t = 0.12 + i * 0.11, [cx, cy] = bez([0, 0], [20, -50], [70, -80], [124, -70], t)
+    feuilles += `<ellipse cx="${f(cx)}" cy="${f(cy - 9)}" rx="4.4" ry="12" fill="${P.olive}" transform="rotate(${-24 - i * 3} ${f(cx)} ${f(cy)})"/><ellipse cx="${f(cx)}" cy="${f(cy + 9)}" rx="4.4" ry="12" fill="${P.olive2}" transform="rotate(${24 + i * 3} ${f(cx)} ${f(cy)})"/>`
+  }
+  feuilles += `<ellipse cx="128" cy="-72" rx="5" ry="13" fill="${P.olive}" transform="rotate(70 128 -72)"/>`
+  return `<g transform="translate(${x},${y}) scale(${miroir ? -1 : 1},1) rotate(${rot}) scale(${s})"><path d="M0,0 C20,-50 70,-80 124,-70" stroke="${P.tigeO}" stroke-width="2.6" fill="none"/>${feuilles}</g>`
+}
+function croix(x, y, s, c) {
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#lueur)"><rect x="-5" y="-48" width="10" height="96" rx="2" fill="${c}"/><rect x="-24" y="-26" width="48" height="10" rx="2" fill="${c}"/></g>`
+}
+function bougie(x, y, s, P) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-52" r="40" fill="url(#halo)"/>
+    <rect x="-9" y="-40" width="18" height="40" rx="2" fill="${P.cire}"/><rect x="-9" y="-40" width="18" height="6" rx="2" fill="#fff" opacity=".4"/><path d="M-9,-34 q4,10 0,18" stroke="${P.cire2}" stroke-width="2" fill="none"/>
+    <line x1="0" y1="-40" x2="0" y2="-46" stroke="#4a3a2a" stroke-width="1.6"/>
+    <path d="M0,-46 C-9,-56 -6,-66 0,-80 C4,-68 10,-58 0,-46Z" fill="url(#flamme)" filter="url(#lueur)"/></g>`
+}
+function lys(x, y, s, rot, P) {
+  const petale = (a) => `<path d="M0,0 C-9,-16 -7,-34 0,-48 C7,-34 9,-16 0,0Z" fill="${P.lys}" stroke="${P.contourLys}" stroke-width="1" transform="rotate(${a})"/>`
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M0,0 C4,30 -4,60 0,92" stroke="${P.feuilleLys}" stroke-width="3.4" fill="none"/>
+    <path d="M0,70 C-24,64 -34,44 -30,28 C-16,40 -6,54 0,70Z" fill="${P.feuilleLys}"/><path d="M0,60 C22,56 30,40 28,26 C16,36 6,46 0,60Z" fill="${P.feuilleLys}" opacity=".85"/>
+    ${petale(-38)}${petale(38)}${petale(-14)}${petale(14)}${petale(0)}
+    <g stroke="#e0a82e" stroke-width="1.6"><line x1="0" y1="-8" x2="-6" y2="-28"/><line x1="0" y1="-8" x2="6" y2="-28"/><line x1="0" y1="-8" x2="0" y2="-32"/></g></g>`
+}
+
 // ---------- scènes : { clair, sombre } → { fond: [haut, bas], draw(P, rnd) } ----------
 const SCENES = {
   christmas: {
@@ -278,6 +324,42 @@ const SCENES = {
         ballon(921, 118, 1.15, B[3], 6) + ballon(863, 96, 1.0, B[4], -4) + ballon(809, 132, 0.9, B[0], 4) + ballon(753, 104, 0.8, B[1], -6) +
         cadeau(40, 232, 44, 36, P.rouge, P.or) + cadeau(92, 244, 32, 24, P.bleu, '#fff') + cadeau(138, 250, 24, 18, P.or, P.rouge) +
         cadeau(883, 232, 44, 36, P.bleu, '#fff') + cadeau(843, 244, 32, 24, P.rouge, P.or) + cadeau(805, 250, 24, 18, P.or, P.bleu)
+    },
+  },
+
+  ramadan: {
+    clair: { fond: ['#e4f5f0', '#fff6dc'], P: { lune: '#e8b22e', etoile: '#e8b22e', cadre: '#b9892a', verre: '#ffd980', ville: '#8fc7bb', etincelle: '#e8b22e' } },
+    sombre: { fond: ['#061a2e', '#13384e'], P: { lune: '#ffe08a', etoile: '#ffe9a8', cadre: '#d6a43a', verre: '#ffcf6a', ville: '#0a2236', etincelle: '#ffe9a8' } },
+    draw(P, rnd) {
+      const etoiles = [[190, 40, 8], [250, 86, 5], [40, 36, 6], [790, 36, 6], [720, 90, 5], [930, 70, 8]].map(([a, b, r]) => `<polygon points="${etoile(a, b, r, r * 0.45, 8, -90)}" fill="${P.etoile}" filter="url(#lueur)"/>`).join('')
+      return etincelles(rnd, 40, [[0, 300], [670, 967]], P.etincelle, 2) + etoiles +
+        croissant(112, 74, 40, P.lune, 24) + `<polygon points="${etoile(138, 62, 9, 4, 5, -90)}" fill="${P.lune}" filter="url(#lueur)"/>` +
+        fanous(206, 0, 40, 1.0, P) + fanous(268, 0, 96, 0.8, P) + fanous(756, 0, 96, 0.8, P) + fanous(818, 0, 40, 1.0, P) +
+        mosquee(70, 270, 0.9, P.ville) + mosquee(897, 270, 0.9, P.ville, true) +
+        `<rect y="262" width="${W}" height="8" fill="${P.ville}" opacity=".6"/>`
+    },
+  },
+  careme: {
+    clair: { fond: ['#efe6f8', '#faf6fd'], P: { olive: '#7d9a55', olive2: '#6a8847', tigeO: '#6a5a3a', croix: '#7a5aa8', etincelle: '#b9a0dc' } },
+    sombre: { fond: ['#180f30', '#2f2052'], P: { olive: '#9dbd70', olive2: '#85a65a', tigeO: '#8a7a56', croix: '#d6c2f6', etincelle: '#b9a0f0' } },
+    draw(P, rnd) {
+      return etincelles(rnd, 36, [[0, 300], [670, 967]], P.etincelle, 2) +
+        `<circle cx="140" cy="130" r="120" fill="url(#halo)"/><circle cx="827" cy="130" r="120" fill="url(#halo)"/>` +
+        croix(232, 84, 1.0, P.croix) + croix(735, 84, 1.0, P.croix) +
+        brancheOlivier(20, 262, 1.55, -10, P) + brancheOlivier(947, 262, 1.55, -10, P, true) +
+        brancheOlivier(110, 266, 1.0, 12, P) + brancheOlivier(857, 266, 1.0, 12, P, true)
+    },
+  },
+  catholique: {
+    clair: { fond: ['#fff4d8', '#fffdf3'], P: { cire: '#f6ecd2', cire2: '#e0d2a8', lys: '#ffffff', contourLys: '#d9cfa8', feuilleLys: '#6fae6a', etincelle: '#e0b54a' } },
+    sombre: { fond: ['#0c0f2e', '#272058'], P: { cire: '#f3e8cc', cire2: '#cdbf94', lys: '#fffdf0', contourLys: '#cfc49a', feuilleLys: '#4e9a6a', etincelle: '#ffe2a0' } },
+    draw(P, rnd) {
+      let rayons = ''
+      for (const cx of [130, 837]) for (let i = 0; i < 9; i++) { const a = (-150 + i * 15) * Math.PI / 180; rayons += `<line x1="${cx}" y1="-10" x2="${f(cx + 300 * Math.cos(a + Math.PI / 2))}" y2="${f(300 * Math.sin(a + Math.PI / 2))}" stroke="${P.etincelle}" stroke-width="3" opacity=".12"/>` }
+      return rayons + etincelles(rnd, 44, [[0, 300], [670, 967]], P.etincelle, 2.4) +
+        `<circle cx="130" cy="60" r="110" fill="url(#halo)"/><circle cx="837" cy="60" r="110" fill="url(#halo)"/>` +
+        lys(40, 180, 1.0, -6, P) + lys(214, 190, 0.85, 8, P) + bougie(100, 268, 1.1, P) + bougie(158, 268, 0.8, P) +
+        lys(927, 180, 1.0, 6, P) + lys(753, 190, 0.85, -8, P) + bougie(867, 268, 1.1, P) + bougie(809, 268, 0.8, P)
     },
   },
 }
