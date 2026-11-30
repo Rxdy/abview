@@ -94,7 +94,8 @@ export function getFrenchHolidays(year: number): HolidayEvent[] {
     { name: 'Assomption', date: new Date(year, 7, 15), type: 'religious', category: 'catholic' },
     { name: 'Toussaint', date: new Date(year, 10, 1), type: 'religious', category: 'catholic' },
     { name: 'Armistice 1918', date: new Date(year, 10, 11), type: 'national', category: 'armistice' },
-    { name: 'Noël', date: new Date(year, 11, 25), type: 'religious', category: 'christmas' }
+    { name: 'Noël', date: new Date(year, 11, 25), type: 'religious', category: 'christmas' },
+    { name: 'Halloween', date: new Date(year, 9, 31), type: 'seasonal', category: 'halloween' }
   )
 
   // Pâques et jours associés
@@ -121,7 +122,7 @@ export function getFrenchHolidays(year: number): HolidayEvent[] {
   const pentecost = new Date(easter)
   pentecost.setDate(easter.getDate() + 49) // 50ème jour = lundi de Pentecôte
   holidays.push(
-    { name: 'Pentecôte', date: pentecost, type: 'religious', category: 'catholic' }
+    { name: 'Pentecôte', date: pentecost, type: 'religious', category: 'pentecote' }
   )
 
   // Ramadan (approximation)
