@@ -27,6 +27,8 @@ describe('categorieEvenement', () => {
     ['armistice', 'national'],
     ['christmas', 'religieux'],
     ['catholic', 'religieux'],
+    ['pentecote', 'religieux'],
+    ['halloween', 'autre'],
     ['jaune', 'poubelle'],
     ['noire', 'poubelle'],
     ['garde-alternee', 'garde'],
@@ -87,13 +89,24 @@ describe('imageEvenement', () => {
     expect(imageEvenement('birthday', true)).not.toBe(imageEvenement('birthday', false))
   })
 
-  it("réutilise l'image du Nouvel An pour Noël", () => {
-    expect(imageEvenement('christmas', false)).toBe(imageEvenement('newyear', false))
+  it.each(['newyear', 'christmas', 'easter', 'labor', 'pentecote', 'halloween', 'bastille', 'victory'])(
+    '%s a une image jour et une image nuit, différentes', (type) => {
+      expect(imageEvenement(type, false)).toBeTruthy()
+      expect(imageEvenement(type, true)).toBeTruthy()
+      expect(imageEvenement(type, true)).not.toBe(imageEvenement(type, false))
+    })
+
+  it('Noël a sa propre image, plus celle du Nouvel An', () => {
+    expect(imageEvenement('christmas', false)).not.toBe(imageEvenement('newyear', false))
   })
 
-  it('sans image (fête nationale, Toussaint, événement ordinaire) → null', () => {
-    expect(imageEvenement('bastille', false)).toBeNull()
+  it('le 8 mai et le 11 novembre partagent l\'image de commémoration', () => {
+    expect(imageEvenement('victory', false)).toBe(imageEvenement('armistice', false))
+  })
+
+  it('sans image (Toussaint, Carême, événement ordinaire) → null', () => {
     expect(imageEvenement('catholic', true)).toBeNull()
+    expect(imageEvenement('lent', false)).toBeNull()
     expect(imageEvenement('default', false)).toBeNull()
   })
 })
