@@ -59,8 +59,8 @@ export const ETIQUETTES: Record<Categorie, string> = {
   periscolaire: 'Périscolaire',
   cantine: 'Cantine',
   anniversaire: 'Anniversaire',
-  national: 'Fête nationale',
-  religieux: 'Fête religieuse',
+  national: '', // pas d'étiquette sur les cartes de fêtes : le titre (« Fête Nationale », « Noël »…) suffit
+  religieux: '',
   autre: '',
 }
 

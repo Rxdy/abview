@@ -63,6 +63,8 @@ describe('categorieEvenement', () => {
   it('a une étiquette pour chaque catégorie sauf « autre »', () => {
     expect(ETIQUETTES.rdv).toBe('Rendez-vous')
     expect(ETIQUETTES.autre).toBe('')
+    expect(ETIQUETTES.national).toBe('') // fêtes : pas d'étiquette au-dessus du titre
+    expect(ETIQUETTES.religieux).toBe('')
   })
 })
 
