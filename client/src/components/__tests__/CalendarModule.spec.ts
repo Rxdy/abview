@@ -373,6 +373,15 @@ describe('CalendarModule', () => {
       expect(fete.etiquette).toBe('') // le titre « Fête Nationale » suffit
     })
 
+    it('Noël (fête religieuse) n\'a pas d\'étiquette non plus', () => {
+      mockCalendarStore.allEvents = []
+      const vm = mount(CalendarModule, { stubs: ['ErrorDisplay'] }).vm as any
+
+      const [noel] = vm.getEventsForDay(new Date(new Date().getFullYear(), 11, 25))
+      expect(noel.categorie).toBe('religieux')
+      expect(noel.etiquette).toBe('')
+    })
+
     it('affiche l\'étiquette Travail sur une carte de travail, avec son poste', () => {
       const jour = new Date(); jour.setDate(jour.getDate() + 2) // pas aujourd'hui : un événement fini serait masqué
       const iso = jour.getFullYear() + '-' + String(jour.getMonth() + 1).padStart(2, '0') + '-' + String(jour.getDate()).padStart(2, '0')
