@@ -125,6 +125,57 @@ const herbe = (x0, x1, y, c, rnd) => {
   return s
 }
 
+
+let compteur = 0
+function flute(x, y, s, rot, P) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+    <path d="M-13,-84 L13,-84 L9,-34 Q0,-22 -9,-34Z" fill="${P.verre}" stroke="${P.contourVerre}" stroke-width="1.8"/>
+    <path d="M-11.4,-62 L11.4,-62 L9,-34 Q0,-22 -9,-34Z" fill="${P.champagne}"/>
+    <rect x="-2" y="-26" width="4" height="19" fill="${P.contourVerre}"/><ellipse cx="0" cy="-6" rx="15" ry="3.6" fill="${P.contourVerre}"/>
+    ${[[-4, -54, 1.8], [4, -46, 1.3], [-1, -40, 1.1], [3, -58, 1.4]].map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="#fff" opacity=".85"/>`).join('')}
+    <path d="M-9,-80 L-8,-48" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></g>`
+}
+function ballon(x, y, s, c, rot = 0) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+    <path d="M0,30 C-8,60 8,80 0,110" stroke="#8a8f99" stroke-width="1.4" fill="none" opacity=".8"/>
+    <ellipse cx="0" cy="0" rx="24" ry="30" fill="${c}"/><path d="M-4,30 L4,30 L0,37Z" fill="${c}"/>
+    <ellipse cx="-9" cy="-12" rx="5" ry="9" fill="#fff" opacity=".45" transform="rotate(20 -9 -12)"/></g>`
+}
+function oeuf(x, y, s, base, motif, accent, rot = 0) {
+  const id = `oe${compteur++}`
+  const deco = {
+    bandes: `<rect x="-30" y="-12" width="60" height="7" fill="${accent}"/><rect x="-30" y="2" width="60" height="7" fill="${accent}" opacity=".85"/>`,
+    pois: [[-8, -14], [8, -6], [-4, 6], [10, 14], [-12, 4], [2, -22]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.6" fill="${accent}"/>`).join(''),
+    zigzag: `<polyline points="-24,0 -16,-8 -8,0 0,-8 8,0 16,-8 24,0" fill="none" stroke="${accent}" stroke-width="5"/><polyline points="-24,14 -16,6 -8,14 0,6 8,14 16,6 24,14" fill="none" stroke="${accent}" stroke-width="3.5"/>`,
+  }[motif]
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><clipPath id="${id}"><ellipse cx="0" cy="0" rx="22" ry="28"/></clipPath>
+    <ellipse cx="0" cy="0" rx="22" ry="28" fill="${base}"/><g clip-path="url(#${id})">${deco}</g><ellipse cx="-8" cy="-14" rx="4" ry="8" fill="#fff" opacity=".35" transform="rotate(25 -8 -14)"/></g>`
+}
+function lapin(x, y, s, P, miroir = false) {
+  return `<g transform="translate(${x},${y}) scale(${miroir ? -s : s},${s})">
+    <ellipse cx="0" cy="2" rx="46" ry="7" fill="#000" opacity=".12"/>
+    <circle cx="-30" cy="-26" r="10" fill="#fff"/><ellipse cx="0" cy="-30" rx="32" ry="28" fill="${P.lapin}"/><ellipse cx="0" cy="-22" rx="20" ry="18" fill="${P.ventre}"/>
+    <ellipse cx="-12" cy="-112" rx="9" ry="28" fill="${P.lapin}" transform="rotate(-8 -12 -112)"/><ellipse cx="12" cy="-112" rx="9" ry="28" fill="${P.lapin}" transform="rotate(10 12 -112)"/>
+    <ellipse cx="-12" cy="-110" rx="4.5" ry="20" fill="${P.rose}" transform="rotate(-8 -12 -110)"/><ellipse cx="12" cy="-110" rx="4.5" ry="20" fill="${P.rose}" transform="rotate(10 12 -110)"/>
+    <circle cx="0" cy="-70" r="26" fill="${P.lapin}"/><circle cx="-9" cy="-74" r="3" fill="#2a2230"/><circle cx="9" cy="-74" r="3" fill="#2a2230"/>
+    <circle cx="-8.2" cy="-75" r="1" fill="#fff"/><circle cx="9.8" cy="-75" r="1" fill="#fff"/>
+    <path d="M-3.5,-66 L3.5,-66 L0,-61Z" fill="${P.rose}"/><path d="M0,-61 q-4,5 -8,2 M0,-61 q4,5 8,2" stroke="#8a6a5a" stroke-width="1.4" fill="none"/>
+    <circle cx="-17" cy="-64" r="5" fill="${P.rose}" opacity=".5"/><circle cx="17" cy="-64" r="5" fill="${P.rose}" opacity=".5"/>
+    <ellipse cx="-12" cy="-4" rx="9" ry="5" fill="${P.lapin}"/><ellipse cx="12" cy="-4" rx="9" ry="5" fill="${P.lapin}"/></g>`
+}
+function marguerite(x, y, s, P, tige = true) {
+  return `<g transform="translate(${x},${y}) scale(${s})">${tige ? `<path d="M0,0 C3,22 -3,40 0,60" stroke="${P.tigeFleur}" stroke-width="2.6" fill="none"/>` : ''}
+    ${Array.from({ length: 9 }, (_, i) => `<ellipse cx="0" cy="-13" rx="4.6" ry="9" fill="${P.petale}" transform="rotate(${i * 40})"/>`).join('')}<circle cx="0" cy="0" r="5.4" fill="${P.coeur}"/></g>`
+}
+function fanions(x0, y0, x1, y1, creux, couleurs, n = 7) {
+  let s = `<path d="M${x0},${y0} Q${(x0 + x1) / 2},${(y0 + y1) / 2 + creux} ${x1},${y1}" stroke="#8a8f99" stroke-width="1.4" fill="none"/>`
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, u = 1 - t, px = u * u * x0 + 2 * u * t * ((x0 + x1) / 2) + t * t * x1, py = u * u * y0 + 2 * u * t * ((y0 + y1) / 2 + creux) + t * t * y1
+    s += `<polygon points="${f(px - 9)},${f(py)} ${f(px + 9)},${f(py)} ${f(px)},${f(py + 22)}" fill="${couleurs[i % couleurs.length]}"/>`
+  }
+  return s
+}
+
 // ---------- scènes : { clair, sombre } → { fond: [haut, bas], draw(P, rnd) } ----------
 const SCENES = {
   christmas: {
@@ -188,6 +239,45 @@ const SCENES = {
       return etincelles(rnd, 40, [[0, 300], [670, 967]], P.etincelle, 2) + herbe(0, 290, 270, P.herbe, rnd) + herbe(680, 967, 270, P.herbe, rnd) +
         coquelicot(40, 190, 1.2, P) + bleuet(96, 200, 1.0, P) + coquelicot(150, 206, 0.9, P) + bleuet(206, 214, 0.8, P) +
         coquelicot(930, 190, 1.2, P) + bleuet(874, 200, 1.0, P) + coquelicot(818, 206, 0.9, P) + bleuet(762, 214, 0.8, P)
+    },
+  },
+
+  newyear: {
+    clair: { fond: ['#fdf3e0', '#e9efff'], P: { verre: '#ffffff55', contourVerre: '#b9a36a', champagne: '#f2c24a', feu: ['#d9a21b', '#3b6fd6', '#e0568a'], conf: ['#d9a21b', '#3b6fd6', '#e0568a'], etincelle: '#d9a21b' } },
+    sombre: { fond: ['#090d2a', '#1f2656'], P: { verre: '#ffffff22', contourVerre: '#e9dcae', champagne: '#ffcf4a', feu: ['#ffcf4a', '#5aa0ff', '#ff6fa8'], conf: ['#ffcf4a', '#5aa0ff', '#ff6fa8'], etincelle: '#ffe9a0' } },
+    draw(P, rnd) {
+      let confettis = ''
+      for (let i = 0; i < 50; i++) { const zone = i % 2 ? [670, 967] : [0, 300]; const x = zone[0] + rnd() * (zone[1] - zone[0]); confettis += `<rect x="${f(x)}" y="${f(rnd() * H)}" width="${f(4 + rnd() * 5)}" height="${f(2 + rnd() * 3)}" fill="${P.conf[i % 3]}" opacity=".8" transform="rotate(${f(rnd() * 180)} ${f(x)} 100)"/>` }
+      return etincelles(rnd, 50, [[0, 300], [670, 967]], P.etincelle, 2.4) + confettis +
+        feuDartifice(110, 66, 50, P.feu, rnd) + feuDartifice(215, 108, 32, P.feu, rnd) + feuDartifice(858, 74, 48, P.feu, rnd) + feuDartifice(752, 120, 30, P.feu, rnd) +
+        flute(66, 264, 1.5, 9, P) + flute(116, 264, 1.5, -9, P) + flute(901, 264, 1.5, -9, P) + flute(851, 264, 1.5, 9, P) +
+        `<g filter="url(#lueur)" fill="${P.champagne}"><polygon points="${etoile(150, 168, 8, 3.4)}"/><polygon points="${etoile(820, 176, 8, 3.4)}"/></g>`
+    },
+  },
+  paques: {
+    clair: { fond: ['#fde9f3', '#f0f8e6'], P: { lapin: '#d6b79a', ventre: '#f3e4d4', rose: '#f0a8b8', herbe: '#7cc66f', petale: '#ffffff', coeur: '#f6c445', tigeFleur: '#5fae58', etincelle: '#ffffff', oeufs: ['#f7a8c4', '#8fc7f2', '#ffd36a', '#b9a4ea', '#9fdcb0'] } },
+    sombre: { fond: ['#1b1740', '#2c2c58'], P: { lapin: '#c9a98c', ventre: '#e8d5c2', rose: '#f09ab0', herbe: '#2f8a4d', petale: '#f7f3ff', coeur: '#ffd155', tigeFleur: '#3f9a5a', etincelle: '#d8d0ff', oeufs: ['#f48fb6', '#6fb4f0', '#ffcc55', '#a690e8', '#7ed3a0'] } },
+    draw(P, rnd) {
+      const O = P.oeufs
+      return etincelles(rnd, 45, [[0, 300], [670, 967]], P.etincelle, 2.4) + herbe(0, 300, 270, P.herbe, rnd) + herbe(670, 967, 270, P.herbe, rnd) +
+        lapin(72, 262, 1.05, P) + oeuf(150, 244, 0.95, O[0], 'bandes', '#fff', 6) + oeuf(196, 252, 0.75, O[1], 'pois', '#fff', -8) + oeuf(236, 256, 0.6, O[2], 'zigzag', '#fff', 10) +
+        oeuf(735, 256, 0.6, O[3], 'zigzag', '#fff', -10) + oeuf(774, 252, 0.75, O[4], 'pois', '#fff', 8) + oeuf(822, 244, 0.95, O[1], 'bandes', '#fff', -6) + lapin(896, 262, 1.05, P, true) +
+        marguerite(30, 170, 1.0, P) + marguerite(272, 190, 0.8, P) + marguerite(700, 190, 0.8, P) + marguerite(940, 170, 1.0, P)
+    },
+  },
+  anniversaire: {
+    clair: { fond: ['#fff0f6', '#fffbe8'], P: { fanions: ['#f26a8d', '#ffc93c', '#4cc3d9', '#8e7cf0'], ballons: ['#f26a8d', '#ffc93c', '#4cc3d9', '#8e7cf0', '#6bd18a'], rouge: '#f26a8d', or: '#ffc93c', bleu: '#4cc3d9', etincelle: '#f0a0c0', conf: ['#f26a8d', '#ffc93c', '#4cc3d9', '#8e7cf0'] } },
+    sombre: { fond: ['#1c1434', '#3a2150'], P: { fanions: ['#ff7aa0', '#ffd24a', '#5fd6ec', '#a690ff'], ballons: ['#ff7aa0', '#ffd24a', '#5fd6ec', '#a690ff', '#7ee59d'], rouge: '#ff7aa0', or: '#ffd24a', bleu: '#5fd6ec', etincelle: '#ffd0e4', conf: ['#ff7aa0', '#ffd24a', '#5fd6ec', '#a690ff'] } },
+    draw(P, rnd) {
+      let confettis = ''
+      for (let i = 0; i < 60; i++) { const zone = i % 2 ? [670, 967] : [0, 300]; const x = zone[0] + rnd() * (zone[1] - zone[0]); confettis += `<rect x="${f(x)}" y="${f(rnd() * H)}" width="${f(4 + rnd() * 6)}" height="${f(2 + rnd() * 3)}" fill="${P.conf[i % 4]}" opacity=".8" transform="rotate(${f(rnd() * 180)} ${f(x)} 100)"/>` }
+      const B = P.ballons
+      return etincelles(rnd, 30, [[0, 300], [670, 967]], P.etincelle, 2) + confettis +
+        fanions(0, 6, 330, 14, 34, P.fanions, 8) + fanions(637, 14, 967, 6, 34, P.fanions, 8) +
+        ballon(46, 118, 1.15, B[0], -6) + ballon(104, 96, 1.0, B[1], 4) + ballon(158, 132, 0.9, B[2], -4) + ballon(214, 104, 0.8, B[3], 6) +
+        ballon(921, 118, 1.15, B[3], 6) + ballon(863, 96, 1.0, B[4], -4) + ballon(809, 132, 0.9, B[0], 4) + ballon(753, 104, 0.8, B[1], -6) +
+        cadeau(40, 232, 44, 36, P.rouge, P.or) + cadeau(92, 244, 32, 24, P.bleu, '#fff') + cadeau(138, 250, 24, 18, P.or, P.rouge) +
+        cadeau(883, 232, 44, 36, P.bleu, '#fff') + cadeau(843, 244, 32, 24, P.rouge, P.or) + cadeau(805, 250, 24, 18, P.or, P.bleu)
     },
   },
 }
