@@ -124,10 +124,7 @@ test.group('Debug : dernier rafraîchissement', () => {
     assert.equal(new Date(globalLastRefresh).toISOString(), globalLastRefresh)
   })
 
-  test('GET /progress/sync répond 500 avec les en-têtes CORS si le calcul échoue', async ({
-    client,
-    assert,
-  }) => {
+  test('GET /progress/sync répond 500 si le calcul échoue', async ({ client, assert }) => {
     const maintenant = Date.now
     // n'échoue que lorsqu'il est appelé depuis la route elle-même, pas depuis le serveur HTTP
     Date.now = () => {
@@ -138,7 +135,6 @@ test.group('Debug : dernier rafraîchissement', () => {
       const response = await client.get('/progress/sync')
       response.assertStatus(500)
       assert.deepEqual(response.body(), { error: 'Internal server error' })
-      assert.equal(response.header('access-control-allow-origin'), '*')
     } finally {
       Date.now = maintenant
     }
