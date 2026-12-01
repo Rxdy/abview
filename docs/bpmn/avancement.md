@@ -2,15 +2,15 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-01 : 13 processus, 77 étapes. **82 % du périmètre est fait**, 9 % partiel.
+Au 2026-12-01 : 13 processus, 77 étapes. **84 % du périmètre est fait**, 8 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 63 | 82 % |
-| Partiel | 7 | 9 % |
-| Non implémenté | 7 | 9 % |
+| Fait | 65 | 84 % |
+| Partiel | 6 | 8 % |
+| Non implémenté | 6 | 8 % |
 | Hors périmètre | 0 | 0 % |
 | **Total** | **77** | |
 
@@ -18,16 +18,16 @@ Au 2026-12-01 : 13 processus, 77 étapes. **82 % du périmètre est fait**, 9 % 
 
 | Section | Schémas | Part |
 |---|---|---|
-| Terminé | 4 | 31 % |
+| Terminé | 5 | 38 % |
 | Partiel | 2 | 15 % |
-| Non implémenté | 7 | 54 % |
+| Non implémenté | 6 | 46 % |
 
 ## Par processus
 
 | Processus | Section | Étapes | Fait | Partiel | Non implémenté | Avancement |
 |---|---|---|---|---|---|---|
 | [Afficher l’agenda sur 8 jours](partiel/agenda.svg) | Partiel | 11 | 9 | 2 | 0 | 82 % |
-| [Afficher les fêtes et jours fériés](non-implemente/fetes.svg) | Non implémenté | 5 | 3 | 1 | 1 | 60 % |
+| [Afficher les fêtes et jours fériés](termine/fetes.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
 | [Fêter les anniversaires](termine/anniversaires.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
 | [Afficher et cocher les tâches](non-implemente/taches.svg) | Non implémenté | 8 | 7 | 0 | 1 | 88 % |
 | [Afficher la météo](non-implemente/meteo.svg) | Non implémenté | 8 | 6 | 1 | 1 | 75 % |
@@ -44,8 +44,6 @@ Au 2026-12-01 : 13 processus, 77 étapes. **82 % du périmètre est fait**, 9 % 
 
 - **Afficher l’agenda sur 8 jours** : Garder les dernières données en cache (partiel) : Gestion d’erreur côté écran non vérifiée
 - **Afficher l’agenda sur 8 jours** : Étaler un événement sur plusieurs jours (partiel) : Bug ouvert : l’affichage multi-jours est à vérifier (TODO.md)
-- **Afficher les fêtes et jours fériés** : Calculer les dates du Ramadan (partiel) : Approximation lunaire : un à deux jours d’écart possibles
-- **Afficher les fêtes et jours fériés** : Ajouter Mardi gras, Saint-Valentin, fête des mères (non implémenté) : Absents de holidays.ts
 - **Afficher et cocher les tâches** : Gérer l’erreur réseau et le mode hors ligne (non implémenté) : TODO.md : améliorer la gestion des erreurs réseau
 - **Afficher la météo** : Choisir la ville à interroger (non implémenté) : Ville codée en dur (Saint-Just-Saint-Rambert), non configurable
 - **Afficher la météo** : Renvoyer une réponse vide (partiel) : weather.ts:111-114 : pas de repli sur la dernière donnée

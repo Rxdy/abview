@@ -223,6 +223,34 @@ function lys(x, y, s, rot, P) {
 }
 
 // ---------- scènes : { clair, sombre } → { fond: [haut, bas], draw(P, rnd) } ----------
+function coeur(x, y, s, c, rot = 0, reflet = true) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M0,26 C-46,-4 -26,-40 0,-16 C26,-40 46,-4 0,26Z" fill="${c}"/>${reflet ? '<ellipse cx="-15" cy="-14" rx="6" ry="10" fill="#fff" opacity=".4" transform="rotate(35 -15 -14)"/>' : ''}</g>`
+}
+function masque(x, y, s, P, rot = 0, miroir = false) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${miroir ? -s : s},${s})">
+    <path d="M12,10 C30,30 54,44 76,70" stroke="#8a6a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-34,0 C-34,-18 -12,-24 0,-10 C12,-24 34,-18 34,0 C34,14 16,20 9,6 L-9,6 C-16,20 -34,14 -34,0Z" fill="${P.masque}"/>
+    <ellipse cx="-19" cy="-1" rx="9" ry="6.5" fill="${P.fond}"/><ellipse cx="19" cy="-1" rx="9" ry="6.5" fill="${P.fond}"/>
+    <path d="M-34,-6 L-28,-9 M34,-6 L28,-9 M0,-12 L0,-6" stroke="${P.or}" stroke-width="3"/>
+    <circle cx="-30" cy="-12" r="3" fill="${P.or}"/><circle cx="30" cy="-12" r="3" fill="${P.or}"/><circle cx="0" cy="-10" r="3" fill="${P.or}"/>
+    <path d="M30,-8 C46,-44 62,-46 70,-70 C56,-56 48,-52 40,-34 M34,-14 C58,-30 72,-26 86,-44 C70,-40 58,-38 38,-22" fill="${P.plume}" stroke="${P.plume}" stroke-width="2"/></g>`
+}
+function chapeauPointu(x, y, s, c1, c2, rot = 0) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><polygon points="-26,0 26,0 0,-72" fill="${c1}"/>
+    <polygon points="-17,-20 17,-20 12,-34 -12,-34" fill="${c2}" opacity=".9"/><polygon points="-9,-42 9,-42 5,-56 -5,-56" fill="${c2}" opacity=".9"/>
+    <circle cx="0" cy="-74" r="7" fill="${c2}"/><ellipse cx="0" cy="1" rx="26" ry="5" fill="${c2}"/></g>`
+}
+function serpentin(x0, y0, x1, y1, amp, c, n = 6, ep = 4) {
+  let d = `M${x0},${y0}`
+  for (let i = 1; i <= n; i++) { const t = i / n, xm = x0 + (x1 - x0) * (t - 0.5 / n), xe = x0 + (x1 - x0) * t, ym = y0 + (y1 - y0) * (t - 0.5 / n) + (i % 2 ? -amp : amp), ye = y0 + (y1 - y0) * t; d += ` Q${f(xm)},${f(ym)} ${f(xe)},${f(ye)}` }
+  return `<path d="${d}" stroke="${c}" stroke-width="${ep}" fill="none" stroke-linecap="round"/>`
+}
+function rose(x, y, s, P, rot = 0, tige = true) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">${tige ? `<path d="M0,0 C4,26 -4,46 0,72" stroke="${P.tige}" stroke-width="3" fill="none"/><path d="M1,40 C14,30 24,34 28,24 C20,40 12,42 1,40Z" fill="${P.tige}"/>` : ''}
+    <circle r="17" fill="${P.rose2}"/><path d="M-14,-4 C-14,-18 14,-18 14,-4 C14,10 -14,10 -14,-4Z" fill="${P.rose}"/>
+    <path d="M-9,-3 C-9,-12 9,-12 9,-3 C9,5 -9,5 -9,-3Z" fill="${P.rose2}"/><path d="M-4,-2 C-4,-7 4,-7 4,-2 C4,2 -4,2 -4,-2Z" fill="${P.rose}"/></g>`
+}
+
 const SCENES = {
   christmas: {
     clair: { fond: ['#e6f1ff', '#fdfcff'], P: { vert: '#2f8f5b', vert2: '#267a4c', rouge: '#d93a3a', or: '#f2b632', bleu: '#3b7bd6', neige: '#ffffff', flocon: '#9ec3ea', etincelle: '#9ec3ea' } },
@@ -337,6 +365,46 @@ const SCENES = {
         fanous(206, 0, 40, 1.0, P) + fanous(268, 0, 96, 0.8, P) + fanous(756, 0, 96, 0.8, P) + fanous(818, 0, 40, 1.0, P) +
         mosquee(70, 270, 0.9, P.ville) + mosquee(897, 270, 0.9, P.ville, true) +
         `<rect y="262" width="${W}" height="8" fill="${P.ville}" opacity=".6"/>`
+    },
+  },
+  mardigras: {
+    clair: { fond: ['#fff3da', '#ffe9f3'], P: { fond: '#fff3da', masque: '#7b3fe4', plume: '#2fb36b', or: '#ffc93c', rose: '#f26a8d', vert: '#2fb36b', conf: ['#f26a8d', '#ffc93c', '#7b3fe4', '#2fb36b', '#4cc3d9'], etincelle: '#e0a040' } },
+    sombre: { fond: ['#1d1236', '#34204f'], P: { fond: '#241448', masque: '#a47cff', plume: '#4fd68f', or: '#ffd24a', rose: '#ff7aa0', vert: '#4fd68f', conf: ['#ff7aa0', '#ffd24a', '#a47cff', '#4fd68f', '#5fd6ec'], etincelle: '#ffd0a0' } },
+    draw(P, rnd) {
+      let confettis = ''
+      for (let i = 0; i < 70; i++) { const zone = i % 2 ? [670, 967] : [0, 300]; const x = zone[0] + rnd() * (zone[1] - zone[0]); confettis += `<rect x="${f(x)}" y="${f(rnd() * H)}" width="${f(4 + rnd() * 6)}" height="${f(2 + rnd() * 3)}" fill="${P.conf[i % P.conf.length]}" transform="rotate(${f(rnd() * 180)} ${f(x)} 0)"/>` }
+      return etincelles(rnd, 24, [[0, 300], [670, 967]], P.etincelle, 2) + confettis +
+        serpentin(0, 18, 300, 40, 12, P.rose, 9) + serpentin(0, 40, 250, 64, 10, P.or, 8, 3) + serpentin(967, 18, 667, 40, 12, P.vert, 9) + serpentin(967, 40, 717, 64, 10, P.masque, 8, 3) +
+        masque(60, 150, 1.0, P, -8) + chapeauPointu(190, 262, 1.0, P.rose, P.or, -6) + chapeauPointu(130, 266, 0.7, P.vert, P.or, 10) +
+        masque(907, 150, 1.0, P, 8, true) + chapeauPointu(777, 262, 1.0, P.masque, P.or, 6) + chapeauPointu(837, 266, 0.7, P.or, P.rose, -10)
+    },
+  },
+  valentin: {
+    clair: { fond: ['#ffe6ee', '#fff6f8'], P: { rouge: '#e8355a', rose: '#ff8fab', rose2: '#f8b4c8', or: '#ffc93c', etincelle: '#f08aa8', tige: '#5f9d6a' } },
+    sombre: { fond: ['#2a0a1c', '#4d1230'], P: { rouge: '#ff5a7e', rose: '#ff8fb0', rose2: '#d8648a', or: '#ffd24a', etincelle: '#ffc0d4', tige: '#6fb87c' } },
+    draw(P, rnd) {
+      let petits = ''
+      for (let i = 0; i < 16; i++) { const zone = i % 2 ? [690, 950] : [20, 280]; const x = zone[0] + rnd() * (zone[1] - zone[0]); petits += coeur(f(x), f(20 + rnd() * 230), f(0.14 + rnd() * 0.22), i % 3 ? P.rose : P.rouge, f(rnd() * 40 - 20), false).replace('<g ', '<g opacity=".7" ') }
+      return etincelles(rnd, 30, [[0, 300], [670, 967]], P.etincelle, 2) + petits +
+        `<circle cx="140" cy="120" r="120" fill="url(#halo)"/><circle cx="827" cy="120" r="120" fill="url(#halo)"/>` +
+        coeur(70, 120, 1.7, P.rouge, -10) + coeur(176, 80, 1.0, P.rose, 12) + coeur(150, 196, 0.8, P.rouge, -8) +
+        coeur(897, 120, 1.7, P.rouge, 10) + coeur(791, 80, 1.0, P.rose, -12) + coeur(817, 196, 0.8, P.rouge, 8) +
+        rose(238, 198, 0.9, P, -14) + rose(729, 198, 0.9, P, 14)
+    },
+  },
+  fetemeres: {
+    clair: { fond: ['#fff0f5', '#fff8e8'], P: { rose: '#f2688c', rose2: '#f9a9be', tige: '#5f9d6a', petale: '#ffffff', coeur: '#ffc93c', rouge: '#e8355a', ruban: '#8e7cf0', etincelle: '#f0a0c0' } },
+    sombre: { fond: ['#241030', '#3f1a45'], P: { rose: '#ff7aa0', rose2: '#d8648a', tige: '#6fb87c', petale: '#fff4f8', coeur: '#ffd24a', rouge: '#ff5a7e', ruban: '#b09aff', etincelle: '#ffd0e4' } },
+    draw(P, rnd) {
+      const bouquet = (x, miroir) => {
+        const m = miroir ? -1 : 1
+        return rose(x - 30 * m, 150, 1.0, P, -14 * m) + marguerite(x + 4 * m, 120, 1.3, P) + rose(x + 40 * m, 160, 0.9, P, 12 * m) + marguerite(x - 6 * m, 196, 1.0, P) +
+          `<path d="M${x - 30 * m},248 L${x + 40 * m},248 L${x + 6 * m},268Z" fill="${P.ruban}"/><circle cx="${x + 5 * m}" cy="252" r="6" fill="${P.coeur}"/>`
+      }
+      return etincelles(rnd, 36, [[0, 300], [670, 967]], P.etincelle, 2.4) +
+        `<circle cx="140" cy="120" r="120" fill="url(#halo)"/><circle cx="827" cy="120" r="120" fill="url(#halo)"/>` +
+        bouquet(86, false) + coeur(196, 70, 1.0, P.rouge, 10) + coeur(238, 150, 0.6, P.rose, -8) +
+        bouquet(881, true) + coeur(771, 70, 1.0, P.rouge, -10) + coeur(729, 150, 0.6, P.rose, 8)
     },
   },
   careme: {

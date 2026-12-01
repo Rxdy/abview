@@ -3,15 +3,15 @@
   "processus": 13,
   "etapes": 77,
   "couverture": {
-    "ok": 63,
-    "partiel": 7,
-    "manque": 7,
+    "ok": 65,
+    "partiel": 6,
+    "manque": 6,
     "hors": 0
   },
   "sections": {
-    "termine": 4,
+    "termine": 5,
     "partiel": 2,
-    "non-implemente": 7
+    "non-implemente": 6
   },
   "schemas": [
     {
@@ -28,13 +28,13 @@
     {
       "id": "fetes",
       "titre": "Afficher les fêtes et jours fériés",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 5,
-      "ok": 3,
-      "partiel": 1,
-      "manque": 1,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
       "hors": 0,
-      "avancement": 60
+      "avancement": 100
     },
     {
       "id": "anniversaires",
