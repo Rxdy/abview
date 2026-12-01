@@ -18,9 +18,9 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P2_fetes_d" name="Le calendrier s’affiche"><bpmn:outgoing>P2_fetes_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P2_fetes_t1" name="Calculer Pâques, Pentecôte, Carême et les fériés"><bpmn:documentation>Fait : holidays.ts:16-160 (Pâques par la méthode de Gauss)</bpmn:documentation><bpmn:incoming>P2_fetes_flux1</bpmn:incoming><bpmn:outgoing>P2_fetes_flux2</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P2_fetes_t2" name="Calculer les dates du Ramadan"><bpmn:documentation>Partiel : Approximation lunaire : un à deux jours d’écart possibles</bpmn:documentation><bpmn:incoming>P2_fetes_flux2</bpmn:incoming><bpmn:outgoing>P2_fetes_flux3</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P2_fetes_t3" name="Ajouter Mardi gras, Saint-Valentin, fête des mères"><bpmn:documentation>Non implémenté : Absents de holidays.ts</bpmn:documentation><bpmn:incoming>P2_fetes_flux3</bpmn:incoming><bpmn:outgoing>P2_fetes_flux4</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P2_fetes_t1" name="Calculer Pâques, Pentecôte, Carême et les fériés"><bpmn:documentation>Fait : holidays.ts : Pâques par la méthode de Gauss ; Pentecôte (dimanche) et lundi de Pentecôte (#103)</bpmn:documentation><bpmn:incoming>P2_fetes_flux1</bpmn:incoming><bpmn:outgoing>P2_fetes_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P2_fetes_t2" name="Calculer les dates du Ramadan"><bpmn:documentation>Fait : Calendrier islamic-umalqura d’Intl ; un Ramadan à cheval sur deux années ou deux fois dans l’année géré ; la France suit l’observation de la lune, d’où un jour d’écart possible</bpmn:documentation><bpmn:incoming>P2_fetes_flux2</bpmn:incoming><bpmn:outgoing>P2_fetes_flux3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P2_fetes_t3" name="Ajouter Mardi gras, Saint-Valentin, fête des mères"><bpmn:documentation>Fait : holidays.ts + images jour et nuit (scripts/cartes/generer.mjs)</bpmn:documentation><bpmn:incoming>P2_fetes_flux3</bpmn:incoming><bpmn:outgoing>P2_fetes_flux4</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P2_fetes_t4" name="Placer chaque fête dans la colonne de son jour"><bpmn:documentation>Fait : CalendarModule.vue:340-355</bpmn:documentation><bpmn:incoming>P2_fetes_flux4</bpmn:incoming><bpmn:outgoing>P2_fetes_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P2_fetes_t5" name="Choisir l’image de la fête selon le thème"><bpmn:documentation>Fait : categories.ts : 12 fonds clair et sombre en WebP</bpmn:documentation><bpmn:incoming>P2_fetes_flux5</bpmn:incoming><bpmn:outgoing>P2_fetes_flux6</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P2_fetes_f" name="Fêtes affichées"><bpmn:incoming>P2_fetes_flux6</bpmn:incoming></bpmn:endEvent>
@@ -46,10 +46,10 @@
       <bpmndi:BPMNShape id="P2_fetes_t1_di" bpmnElement="P2_fetes_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="330" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P2_fetes_t2_di" bpmnElement="P2_fetes_t2" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P2_fetes_t2_di" bpmnElement="P2_fetes_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="520" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P2_fetes_t3_di" bpmnElement="P2_fetes_t3" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P2_fetes_t3_di" bpmnElement="P2_fetes_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="710" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P2_fetes_t4_di" bpmnElement="P2_fetes_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">

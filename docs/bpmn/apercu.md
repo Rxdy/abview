@@ -2,7 +2,15 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (4)
+## Terminé (5)
+
+### Afficher les fêtes et jours fériés
+
+Tout est calculé côté écran : Pâques, Pentecôte, Carême, Ramadan et les fériés, puis injectés dans la colonne du bon jour avec leur image.
+
+![Afficher les fêtes et jours fériés](termine/fetes.svg)
+
+[Fichier BPMN](termine/fetes.bpmn)
 
 ### Fêter les anniversaires
 
@@ -54,15 +62,7 @@ Les horaires viennent d’un fichier JSON mis à jour à la main ; l’écran le
 
 [Fichier BPMN](partiel/horaires.bpmn)
 
-## Non implémenté (7)
-
-### Afficher les fêtes et jours fériés
-
-Tout est calculé côté écran : Pâques, Pentecôte, Carême, Ramadan et les fériés, puis injectés dans la colonne du bon jour avec leur image.
-
-![Afficher les fêtes et jours fériés](non-implemente/fetes.svg)
-
-[Fichier BPMN](non-implemente/fetes.bpmn)
+## Non implémenté (6)
 
 ### Afficher et cocher les tâches
 

@@ -51,9 +51,9 @@ export const PROCESSUS = [
     voies: ['ecran'],
     noeuds: [
       ['d', 'debut', 'ecran', 0, 0, 'Le calendrier s’affiche'],
-      ['t1', 'auto', 'ecran', 1, 0, 'Calculer Pâques, Pentecôte, Carême et les fériés', 'ok', 'holidays.ts:16-160 (Pâques par la méthode de Gauss)'],
-      ['t2', 'auto', 'ecran', 2, 0, 'Calculer les dates du Ramadan', 'partiel', 'Approximation lunaire : un à deux jours d’écart possibles'],
-      ['t3', 'auto', 'ecran', 3, 0, 'Ajouter Mardi gras, Saint-Valentin, fête des mères', 'manque', 'Absents de holidays.ts'],
+      ['t1', 'auto', 'ecran', 1, 0, 'Calculer Pâques, Pentecôte, Carême et les fériés', 'ok', 'holidays.ts : Pâques par la méthode de Gauss ; Pentecôte (dimanche) et lundi de Pentecôte (#103)'],
+      ['t2', 'auto', 'ecran', 2, 0, 'Calculer les dates du Ramadan', 'ok', 'Calendrier islamic-umalqura d’Intl ; un Ramadan à cheval sur deux années ou deux fois dans l’année géré ; la France suit l’observation de la lune, d’où un jour d’écart possible'],
+      ['t3', 'auto', 'ecran', 3, 0, 'Ajouter Mardi gras, Saint-Valentin, fête des mères', 'ok', 'holidays.ts + images jour et nuit (scripts/cartes/generer.mjs)'],
       ['t4', 'auto', 'ecran', 4, 0, 'Placer chaque fête dans la colonne de son jour', 'ok', 'CalendarModule.vue:340-355'],
       ['t5', 'auto', 'ecran', 5, 0, 'Choisir l’image de la fête selon le thème', 'ok', 'categories.ts : 12 fonds clair et sombre en WebP'],
       ['f', 'fin', 'ecran', 6, 0, 'Fêtes affichées'],
