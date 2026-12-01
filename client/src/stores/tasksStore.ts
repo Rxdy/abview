@@ -8,8 +8,14 @@ export const useTasksStore = defineStore('tasks', {
     error: null as string | null,
     lastHash: '' as string,
     lastRefresh: null as Date | null,
+    /** Heure du dernier chargement réussi : sert à dire depuis quand les tâches affichées sont périmées. */
+    derniereReussite: null as Date | null,
+    /** Message du dernier cochage refusé (réseau coupé) ; effacé au prochain cochage réussi. */
+    erreurCochage: null as string | null,
   }),
   getters: {
+    /** Le serveur ne répond plus mais des tâches sont encore à l'écran : on les garde et on le signale. */
+    horsLigne: (state) => Boolean(state.error) && state.tasks.length > 0,
     tasksData: (state) => {
       // Return processed tasks data for annual recap (placeholder - would need actual implementation)
       return {};
@@ -18,7 +24,8 @@ export const useTasksStore = defineStore('tasks', {
   actions: {
     async fetchTasks(isRefresh = false) {
       if (!isRefresh) this.loading = true;
-      this.error = null;
+      // L'erreur n'est pas effacée avant la réponse : l'indicateur « hors ligne » ne clignote pas
+      // à chaque nouvelle tentative, il disparaît seulement au retour du réseau.
       try {
         const result = await tasksService.getTasks();
         const newHash = JSON.stringify(result.tasks);
@@ -33,6 +40,8 @@ export const useTasksStore = defineStore('tasks', {
         if (result.lastRefresh) {
           this.lastRefresh = new Date(result.lastRefresh);
         }
+        this.error = null;
+        this.derniereReussite = new Date();
       } catch (error) {
         this.error = (error as Error).message;
       } finally {
@@ -43,10 +52,14 @@ export const useTasksStore = defineStore('tasks', {
     async updateTask(taskId: string, status: string) {
       try {
         await tasksService.updateTask(taskId, status);
+        this.erreurCochage = null;
         // Forcer un refresh immédiat après la mise à jour
         await this.fetchTasks(true);
       } catch (error) {
         console.error('Error updating task:', error);
+        // Refusé, pas mis en attente : une écriture différée risquerait d'écraser une modification faite
+        // entre-temps dans Google Tasks. La tâche reste telle quelle à l'écran.
+        this.erreurCochage = 'Tâche non mise à jour : pas de connexion au serveur.';
         throw error;
       }
     },

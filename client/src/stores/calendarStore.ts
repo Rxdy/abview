@@ -9,8 +9,12 @@ export const useCalendarStore = defineStore('calendar', {
     error: null as string | null,
     lastHash: '' as string,
     lastRefresh: null as Date | null,
+    /** Heure du dernier chargement réussi des événements Google : l'âge des données affichées en cas de panne. */
+    derniereReussite: null as Date | null,
   }),
   getters: {
+    /** Google (ou le serveur) ne répond plus mais des événements sont encore à l'écran : on les garde et on le signale. */
+    horsLigne: (state) => Boolean(state.error) && (state.calendarEvents.length > 0 || state.horaires.length > 0),
     allEvents: (state) => {
       // Transform raw horaires data into individual events for each day
       const planningEvents = transformHorairesToEvents(state.horaires);
@@ -78,8 +82,9 @@ export const useCalendarStore = defineStore('calendar', {
         this.horaires = data.horaires;
         // Ne pas mettre à jour lastRefresh pour horaires (pas lié aux APIs externes)
       } catch (error) {
+        // On garde les derniers horaires connus : une panne ne doit pas vider l'écran
         console.error('Failed to fetch horaires:', error);
-        this.horaires = [];
+        throw error;
       }
     },
     async fetchCalendarEvents() {
@@ -90,16 +95,21 @@ export const useCalendarStore = defineStore('calendar', {
         if (data.lastRefresh) {
           this.lastRefresh = new Date(data.lastRefresh);
         }
+        this.derniereReussite = new Date();
       } catch (error) {
+        // On garde les derniers événements connus : une panne de Google ne doit pas vider l'écran
         console.error('Failed to fetch calendar events:', error);
-        this.calendarEvents = [];
+        throw error;
       }
     },
     async fetchAll(isRefresh = false) {
       if (!isRefresh) this.loading = true;
-      this.error = null;
       try {
-        await Promise.all([this.fetchHoraires(), this.fetchCalendarEvents()]);
+        // Les deux sources sont indépendantes : l'une qui tombe ne doit pas masquer l'autre
+        const resultats = await Promise.allSettled([this.fetchHoraires(), this.fetchCalendarEvents()]);
+        const echec = resultats.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+        // L'erreur n'est effacée qu'au retour des deux sources : pas de clignotement entre deux tentatives
+        this.error = echec ? ((echec.reason as Error)?.message ?? String(echec.reason)) : null;
         const newData = { horaires: this.horaires, calendarEvents: this.calendarEvents };
         const newHash = JSON.stringify(newData);
         if (newHash !== this.lastHash) {

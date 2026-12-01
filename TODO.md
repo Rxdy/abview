@@ -18,7 +18,7 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 
 ### Améliorations Fonctionnelles
 - [ ] Optimiser les performances de rendu des événements
-- [ ] Améliorer la gestion des erreurs réseau
+- [x] Améliorer la gestion des erreurs réseau
 - [ ] Ajouter des tests unitaires pour les composants critiques
 
 ### Maintenance
@@ -56,7 +56,7 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 
 ## �🐛 Bugs à Corriger
 
-- [ ] Vérifier l'affichage des événements multi-jours
+- [x] Vérifier l'affichage des événements multi-jours
 - [ ] Tester la synchronisation horaire en conditions réelles
 
 ## 📝 Notes et Idées

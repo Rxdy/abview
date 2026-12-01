@@ -6,11 +6,13 @@
       <div class="loading-text">Chargement...</div>
     </div>
 
-    <!-- Error State -->
+    <!-- Error State : seulement s'il n'y a rien à montrer ; sinon on garde les derniers événements avec un badge -->
     <ErrorDisplay
-      v-else-if="calendarStore.error"
+      v-else-if="calendarStore.error && !calendarStore.horsLigne"
       type="network"
     />
+
+    <HorsLigneBadge v-if="calendarStore.horsLigne" :depuis="calendarStore.derniereReussite" />
 
     <!-- Calendar Content -->
     <div class="calendar-grid" :style="{ '--jours': nombreDeJours }">
@@ -52,6 +54,7 @@ import { useCalendarStore } from '../stores/calendarStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import ErrorDisplay from './ErrorDisplay.vue';
+import HorsLigneBadge from './HorsLigneBadge.vue';
 import { useAutoScroll } from '../composables/useAutoScroll';
 import { getAllSpecialEvents } from '../utils/holidays';
 import { categorieEvenement, imageEvenement, titreAffiche, ETIQUETTES } from '../utils/categories';
@@ -146,6 +149,34 @@ const weekDays = computed(() => {
   }
   return days;
 });
+
+// Date locale d'une valeur « 2026-07-06 » (jour entier) ou « 2026-07-06T10:00:00 » (horodatée)
+const jourLocal = (valeur: string): Date | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(valeur);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0));
+};
+
+/**
+ * « lun. 6 → mer. 8 » pour un événement qui s'étale sur plusieurs jours, sinon ''.
+ * Jour entier : la fin envoyée par Google est exclusive (un événement du lundi au mercredi finit « jeudi »).
+ * Les postes de nuit (moins de 24 h, fin le lendemain) et les plannings n'ont pas de plage : ils s'affichent le jour de leur début.
+ */
+const plageDates = (event: any): string => {
+  if (event.isPlanning || typeof event.start !== 'string' || typeof event.end !== 'string') return '';
+  const debut = jourLocal(event.start);
+  const fin = jourLocal(event.end);
+  if (!debut || !fin || fin.getTime() <= debut.getTime()) return '';
+  const jourEntier = !event.start.includes('T');
+  if (!jourEntier && fin.getTime() - debut.getTime() < 24 * 60 * 60 * 1000) return '';
+  const premier = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+  const dernier = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate());
+  // Fin exclusive (jour entier) ou à minuit pile : le dernier jour affiché est la veille
+  if (jourEntier || (fin.getHours() === 0 && fin.getMinutes() === 0)) dernier.setDate(dernier.getDate() - 1);
+  if (dernier.getTime() <= premier.getTime()) return '';
+  const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+  return `${fmt(premier)} → ${fmt(dernier)}`;
+};
 
 const getEventsForDay = (date: Date) => {
   // Create day boundaries in local time, then convert to UTC for comparison
@@ -311,6 +342,7 @@ const getEventsForDay = (date: Date) => {
       title,
       startTime: displayStartTime,
       endTime: displayEndTime,
+      dateRange: event.dateRange || plageDates(event),
       type: eventType,
       location: event.location
     };
@@ -468,6 +500,7 @@ setInterval(() => {
   color: var(--c-text);
   height: 100%;
   overflow: hidden;
+  position: relative;
 }
 
 /* 8 jours, chacun dans sa carte ; aujourd'hui en bleu léger, sans ombre. */
