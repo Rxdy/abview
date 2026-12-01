@@ -594,7 +594,7 @@ test.group('StatsService', (group) => {
     globalThis.Date.now = () => fixed.getTime()
 
     try {
-      ;(service as any).cleanOldWeatherData()
+      ;(service as any).meteo.cleanOldWeatherData()
     } finally {
       globalThis.Date = RealDate
     }
