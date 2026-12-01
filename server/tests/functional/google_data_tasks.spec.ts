@@ -46,6 +46,13 @@ test.group('Routes /tasks', (group) => {
     response.assertBody({ success: true })
   })
 
+  test('PATCH /tasks/:id refuse un statut inconnu sans appeler Google', async ({ client }) => {
+    for (const status of ['deleted', '', undefined, 42, { x: 1 }]) {
+      const response = await client.patch('/tasks/t1').json({ status })
+      response.assertStatus(400)
+    }
+  })
+
   test('PATCH /tasks/:id retourne 404 si la tâche est introuvable', async ({ client }) => {
     await client.get('/tasks')
 
