@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { google } from 'googleapis'
 import { updateGlobalLastRefresh } from '#start/routes'
+import { dossierRecap } from '#services/recap_dir'
 
 export interface Event {
   id: string
@@ -76,7 +77,7 @@ export default class GoogleCalendarService {
   }
 
   /** Dossier des archives annuelles (gardées hors du dépôt : voir .gitignore). */
-  dossierArchives = path.join(process.cwd(), 'app', 'database', 'recap')
+  dossierArchives = dossierRecap()
 
   private fichierArchive(annee: number): string {
     return path.join(this.dossierArchives, `events-${annee}.json`)

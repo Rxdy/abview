@@ -12,8 +12,12 @@ test.group('StatsService', (group) => {
     originalCwd = process.cwd()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-stats-'))
     process.chdir(tmpDir)
+    const recapAvant = process.env.RECAP_DIR
+    delete process.env.RECAP_DIR
     return () => {
       process.chdir(originalCwd)
+      if (recapAvant === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = recapAvant
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })

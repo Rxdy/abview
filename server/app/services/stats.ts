@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { dossierRecap } from '#services/recap_dir'
 
 export interface UserTaskStats {
   user: string
@@ -84,7 +85,7 @@ export interface TaskStats {
 }
 
 export default class StatsService {
-  private statsDir = path.join(process.cwd(), 'app', 'database', 'recap')
+  private statsDir = dossierRecap()
   private statsFile = path.join(this.statsDir, 'yearly-stats.json')
   private weatherStatsFile = path.join(this.statsDir, 'weather-yearly-stats.json')
 
