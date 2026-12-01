@@ -392,13 +392,8 @@ export default class StatsService {
       }
     }
 
-    // For development/testing: if no archived data exists, return current year data as past year
-    console.log(
-      `📊 No archived data for ${pastYear}, returning current year data as past year data`
-    )
-    const currentStats = this.getCurrentYearStats()
-    currentStats.year = pastYear // Pretend it's past year data
-    return currentStats
+    // Pas d'archive : aucune donnée à présenter (surtout pas celles de l'année en cours présentées comme passées)
+    return null
   }
 
   public recordWeatherDay(weatherDay: any): void {
@@ -467,6 +462,11 @@ export default class StatsService {
     this.saveWeatherStats(stats)
   }
 
+  /** Statistiques météo de l'année en cours (non archivées). */
+  public getCurrentYearWeatherStats(): WeatherYearStats {
+    return this.loadWeatherStats()
+  }
+
   public getPastYearWeatherStats(): WeatherYearStats | null {
     const currentYear = new Date().getFullYear()
     const pastYear = currentYear - 1
@@ -494,21 +494,28 @@ export default class StatsService {
       }
     }
 
-    // For development/testing: if no archived data exists, return current year data as past year
-    console.log(
-      `🌤️ No archived weather data for ${pastYear}, returning current year data as past year data`
-    )
-    const currentStats = this.loadWeatherStats()
-    currentStats.year = pastYear // Pretend it's past year data
-    return currentStats
+    // Pas d'archive : aucune donnée à présenter
+    return null
   }
 
   public archiveCurrentYear(): void {
+    this.archiveTaskStats()
+
+    // Archive weather data
+    this.archiveWeatherCurrentYear()
+
+    // Clean old weather data in February
+    this.cleanOldWeatherData()
+  }
+
+  /** Archive les statistiques de tâches de leur propre année (le 31 décembre, ou en rattrapage) puis repart de zéro. */
+  public archiveTaskStats(): void {
     const currentYear = new Date().getFullYear()
     const stats = this.loadStats()
 
-    if (stats.year === currentYear) {
-      const archiveFile = path.join(this.statsDir, `yearly-stats-${currentYear}.json`)
+    // On archive l'année des statistiques elles-mêmes : le 31 décembre, ou en rattrapage si le serveur n'a pas tourné ce jour-là
+    if (stats.year <= currentYear) {
+      const archiveFile = path.join(this.statsDir, `yearly-stats-${stats.year}.json`)
 
       // Convert Sets to arrays for JSON serialization
       const serializableStats = {
@@ -523,14 +530,13 @@ export default class StatsService {
       fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
 
       // Reset for new year
-      this.saveStats({ year: currentYear + 1, tasks: [], userStats: [], listStats: [] })
+      this.saveStats({
+        year: Math.max(stats.year + 1, currentYear),
+        tasks: [],
+        userStats: [],
+        listStats: [],
+      })
     }
-
-    // Archive weather data
-    this.archiveWeatherCurrentYear()
-
-    // Clean old weather data in February
-    this.cleanOldWeatherData()
   }
 
   public archiveWeatherCurrentYear(): void {
@@ -563,10 +569,15 @@ export default class StatsService {
     const currentMonth = now.getMonth() + 1 // 1-12
     const currentDay = now.getDate()
 
-    // Archive at the end of the year (December 31st)
+    // Archive le 31 décembre, ou tout de suite si les statistiques en cours sont celles d'une année révolue (serveur arrêté le 31)
+    // (la météo se rattrape seule : loadWeatherStats archive une année révolue dès qu'elle la lit)
     if (currentMonth === 12 && currentDay === 31) {
-      console.log(`📅 Fin d'année ${currentYear} détectée - Archiving des données...`)
+      console.log(`📅 Fin d'année ${currentYear} détectée - archivage des données...`)
       this.archiveCurrentYear()
+    } else if (this.loadStats().year < currentYear) {
+      console.log('📅 Statistiques d’une année révolue détectées - archivage en rattrapage...')
+      this.archiveTaskStats()
+      this.loadWeatherStats()
     }
   }
 

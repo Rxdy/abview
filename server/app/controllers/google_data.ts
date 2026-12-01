@@ -141,9 +141,15 @@ export default class GoogleDataController {
 
       return response.json({
         year: new Date().getFullYear() - 1, // Année passée
-        tasks: pastYearStats, // Données archivées de l'année passée
-        weather: weatherStats, // Données archivées de l'année passée
-        events: events, // Événements de l'année passée
+        tasks: pastYearStats, // Données archivées de l'année passée, null sans archive
+        weather: weatherStats, // Données archivées de l'année passée, null sans archive
+        events: events, // Événements archivés de l'année civile passée
+        // Quelle source a des données : l'écran saute les diapositives sans données au lieu d'afficher des valeurs inventées
+        disponible: {
+          tasks: Boolean(pastYearStats && pastYearStats.tasks?.length),
+          weather: Boolean(weatherStats && weatherStats.days?.length),
+          events: events.length > 0,
+        },
         generatedAt: new Date().toISOString(),
       })
     } catch (error) {
