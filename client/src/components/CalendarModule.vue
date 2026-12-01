@@ -274,7 +274,7 @@ const getEventsForDay = (date: Date) => {
     // Clean up birthday titles - extract only the name
     if ((event.title || event.summary || '').toLowerCase().includes('anniversaire') || 
         (event.title || event.summary || '').toLowerCase().includes('birthday')) {
-      const fullTitle = event.title || event.summary || '';
+      const fullTitle = event.title || event.summary;
       // Extract name after "anniversaire de" or similar patterns
       const nameMatch = fullTitle.match(/(?:anniversaire de|birthday of)\s+(.+)/i) || 
                        fullTitle.match(/anniversaire\s+(.+)/i) ||

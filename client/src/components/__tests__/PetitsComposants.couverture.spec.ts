@@ -62,6 +62,18 @@ describe('WeatherSlide : valeurs de repli', () => {
     expect(texte).toContain('19:15')
   })
 
+  it('retient les jours extrêmes quel que soit leur ordre dans l’année', () => {
+    const jour = (date: string, tempMax: number, precip: number) =>
+      ({ date, tempMin: 0, tempMax, feelsLike: tempMax, humidity: 50, windSpeed: 10, windGust: 20, precip, description: 'x', sunrise: '06:00', sunset: '20:00' })
+    // chaud, froid, tiède : chaque comparaison tombe tour à tour des deux côtés
+    const days = [jour('2025-07-01', 35, 0), jour('2025-01-01', -5, 30), jour('2025-04-01', 12, 10)]
+    const wrapper = mount(WeatherSlide, { props: { ...base, weatherStats: { days } } as never })
+    const texte = wrapper.text()
+    expect(texte).toContain('-5°C')
+    expect(texte).toContain('35°C')
+    expect(texte).toContain('30mm')
+  })
+
   it("une date vide pour le jour le plus pluvieux retombe sur « Automne »", () => {
     const jour = { date: '', tempMin: 1, tempMax: 10, feelsLike: 8, humidity: 50, windSpeed: 10, windGust: 20, precip: 5, description: 'pluie', sunrise: '06:45', sunset: '19:15' }
     const wrapper = mount(WeatherSlide, { props: { ...base, weatherStats: { days: [jour] } } as never })

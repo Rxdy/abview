@@ -65,9 +65,9 @@ const emplacements = computed(() =>
         composant,
         carte: def.carte,
         animation: def.animation,
-        // La variante n'est transmise qu'aux modules qui en ont plusieurs : eux seuls adaptent leur affichage.
+        // Chaque module du registre a plusieurs tailles : il reçoit la variante choisie, sinon la première.
         props: {
-          ...(def.variantes.length > 1 ? { variante: p.variante ?? def.variantes[0]!.id } : {}),
+          variante: p.variante ?? def.variantes[0]!.id,
           ...p.reglages,
         },
         style: { gridColumn: `${r.x} / span ${r.largeur}`, gridRow: `${r.y} / span ${r.hauteur}` },

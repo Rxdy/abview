@@ -50,9 +50,9 @@ import type { PhotoAffichee } from '../utils/photosDemo'
 const props = defineProps<{ variante?: string }>()
 
 const disposition = computed(() => DISPOSITIONS[props.variante ?? DISPOSITION_PAR_DEFAUT] ?? DISPOSITIONS[DISPOSITION_PAR_DEFAUT]!)
-const photos = ref<(PhotoAffichee | undefined)[]>([])
+const photos = ref<PhotoAffichee[]>([])
 
-const identifiantsAffiches = () => photos.value.flatMap((p) => (p ? [p.id] : []))
+const identifiantsAffiches = () => photos.value.map((p) => p.id)
 
 /** Attend que l'image soit prête pour que le fondu ne montre pas un cadre vide (3 s au plus). */
 function precharger(url: string): Promise<void> {

@@ -57,6 +57,20 @@ describe('CalendarModule : cas limites des évènements', () => {
     for (const titre of ['Annee seule', 'Mois seul', 'Non numerique']) expect(w.text()).not.toContain(titre)
   })
 
+  it('une date de début sans année est ignorée', () => {
+    const w = monter([{ id: 'a', title: 'Sans annee', start: '-06-10' }])
+    expect(w.text()).not.toContain('Sans annee')
+  })
+
+  it('affiche la plage de dates d’un évènement, sauf pour un anniversaire', () => {
+    const w = monter([
+      { id: 'a', title: 'Congrès', date: AUJOURDHUI, dateRange: 'Du 10 au 12 juin' },
+      { id: 'b', title: 'Anniversaire de Zoé', date: AUJOURDHUI, dateRange: 'Plage cachée' },
+    ])
+    expect(w.text()).toContain('Du 10 au 12 juin')
+    expect(w.text()).not.toContain('Plage cachée')
+  })
+
   it('accepte un début { dateTime } sans heure dans la chaîne et une fin invalide', () => {
     const w = monter([
       { id: 'a', title: 'Objet', start: { dateTime: `${AUJOURDHUI}T08:00:00` }, end: { dateTime: `${AUJOURDHUI}T09:00:00` } },
