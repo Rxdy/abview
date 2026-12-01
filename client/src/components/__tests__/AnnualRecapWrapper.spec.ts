@@ -444,4 +444,25 @@ describe('AnnualRecapWrapper', () => {
       window.dispatchEvent(new Event('resize'))
     }).not.toThrow()
   })
+
+  it('affiche la slide météo avec les statistiques du store', async () => {
+    const wrapper = mount(AnnualRecapWrapper)
+    ;(window as any).showAnnualRecap()
+    await wrapper.vm.$nextTick()
+
+    wrapper.vm.currentSlide = 3
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.text()).toContain('climat agréable')
+    wrapper.unmount()
+  })
+
+  it('détecte le plein écran quand un élément est en plein écran', () => {
+    const wrapper = mount(AnnualRecapWrapper)
+    Object.defineProperty(document, 'fullscreenElement', { value: document.body, configurable: true })
+    document.dispatchEvent(new Event('fullscreenchange'))
+    Object.defineProperty(document, 'fullscreenElement', { value: null, configurable: true })
+    wrapper.unmount()
+    expect(() => document.dispatchEvent(new Event('fullscreenchange'))).not.toThrow()
+  })
 })

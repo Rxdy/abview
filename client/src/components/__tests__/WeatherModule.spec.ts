@@ -288,4 +288,29 @@ describe('WeatherModule', () => {
       expect(w.find('.details').exists()).toBe(true)
     })
   })
+
+  describe('données partielles et langue', () => {
+    it('sans aucun champ météo, affiche des valeurs neutres', () => {
+      mockWeatherStore.weather = { current: {}, forecast: [] }
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      expect(w.find('.time').text()).toContain('N/A')
+      expect(w.find('.temp').text()).toBe('0°')
+      expect(w.find('.forecast').attributes('style')).toContain('--jours: 4')
+    })
+
+    it('sans prévisions dans la réponse, aucune carte de jour', () => {
+      mockWeatherStore.weather = { current: fullWeather.current }
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      expect(w.findAll('.forecast-day')).toHaveLength(0)
+    })
+
+    it('en anglais, les jours suivants sont nommés en anglais', async () => {
+      mockWeatherStore.weather = fullWeather
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      const { useLanguageStore } = await import('../../stores/languageStore')
+      useLanguageStore().language = 'en'
+      await w.vm.$nextTick()
+      expect(w.findAll('.forecast-day .day-name')[1]!.text()).toBe('Fri')
+    })
+  })
 })

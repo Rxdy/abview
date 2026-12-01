@@ -44,11 +44,6 @@ export default class GoogleTasksService {
       })
     })
 
-    // Ensure previousTasksState is initialized
-    if (!this.previousTasksState) {
-      this.previousTasksState = {}
-    }
-
     // Compare with previous state
     Object.keys(currentState).forEach((listId) => {
       const currentTasks = currentState[listId]

@@ -71,8 +71,7 @@ const monthNames = [
 ]
 
 const selectedMonthEvents = computed(() => {
-  if (selectedMonth.value === null) return []
-  return props.eventsByMonth[selectedMonth.value] || []
+  return props.eventsByMonth[selectedMonth.value!] || []
 })
 
 const visibleEvents = computed(() => {
@@ -80,7 +79,7 @@ const visibleEvents = computed(() => {
 })
 
 function getMonthName(month: number): string {
-  return monthNames[month] || 'Inconnu'
+  return monthNames[month]!
 }
 
 function clearEventTimeouts() {

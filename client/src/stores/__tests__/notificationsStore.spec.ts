@@ -44,6 +44,18 @@ describe('notificationsStore', () => {
     expect(store.notifications[0].shown).toBe(false)
   })
 
+  it('affiche le rappel 1h quand son délai est écoulé', () => {
+    const calendarStore = useCalendarStore()
+    calendarStore.calendarEvents = [eventIn(45)]
+
+    const store = useNotificationsStore()
+    store.checkUpcomingEvents()
+    vi.advanceTimersByTime(1000)
+
+    expect(store.currentNotification).toMatchObject({ type: '1h', shown: true })
+    expect(store.isModalVisible).toBe(true)
+  })
+
   it('programme un rappel 30min pour un événement dans 20 minutes', () => {
     const calendarStore = useCalendarStore()
     calendarStore.calendarEvents = [eventIn(20)]

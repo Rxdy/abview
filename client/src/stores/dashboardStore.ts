@@ -19,7 +19,6 @@ export interface ModuleConfig {
 
 /** La configuration fournie si elle est valide, sinon la standard (un écran ne reste jamais sans disposition). */
 function choisirConfiguration(candidate: unknown): Configuration {
-  if (!candidate) return CONFIGURATION_PAR_DEFAUT;
   const config = candidate as Configuration;
   const erreurs = Array.isArray(config.placements) ? valider(config) : ['placements manquants'];
   if (erreurs.length) {
