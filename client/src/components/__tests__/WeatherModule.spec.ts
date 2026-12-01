@@ -127,13 +127,13 @@ describe('WeatherModule', () => {
     expect(days[1].text()).toContain('Neige')
   })
 
-  it('met à jour les heures de soleil du themeStore au montage', () => {
+  it('indique quand les données sont les dernières connues (service injoignable)', () => {
+    mockWeatherStore.weather = { ...fullWeather, stale: true }
+    const wrapper = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+    expect(wrapper.find('.stale').text()).toContain('données anciennes')
+
     mockWeatherStore.weather = fullWeather
-
-    mount(WeatherModule, { stubs: ['ErrorDisplay'] })
-
-    const themeStore = useThemeStore()
-    expect(themeStore.sunTimes).toEqual({ sunrise: '06:15', sunset: '21:30' })
+    expect(mount(WeatherModule, { stubs: ['ErrorDisplay'] }).find('.stale').exists()).toBe(false)
   })
 
   it('lance le fetch au montage, sans minuteur propre (la barre pilote le rechargement)', async () => {

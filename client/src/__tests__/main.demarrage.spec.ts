@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 const loadConfig = vi.fn().mockResolvedValue(undefined)
-const setTheme = vi.fn()
+const startAutoThemeUpdate = vi.fn()
 const fetchTasks = vi.fn().mockResolvedValue(undefined)
 const fetchWeather = vi.fn().mockResolvedValue(undefined)
 const fetchAll = vi.fn().mockResolvedValue(undefined)
 
 vi.mock('../stores/dashboardStore', () => ({ useDashboardStore: () => ({ loadConfig }) }))
-vi.mock('../stores/themeStore', () => ({ useThemeStore: () => ({ setTheme }) }))
+vi.mock('../stores/themeStore', () => ({ useThemeStore: () => ({ startAutoThemeUpdate }) }))
 vi.mock('../stores/notificationsStore', () => ({ useNotificationsStore: () => ({}) }))
 vi.mock('../stores/tasksStore', () => ({ useTasksStore: () => ({ fetchTasks }) }))
 vi.mock('../stores/weatherStore', () => ({ useWeatherStore: () => ({ fetchWeather }) }))
@@ -55,6 +55,6 @@ describe('main : démarrage selon le mode', () => {
     await demarrer()
 
     for (const o of outils) expect((window as any)[o], o).toBeUndefined()
-    expect(setTheme).toHaveBeenCalledWith(false)
+    expect(startAutoThemeUpdate).toHaveBeenCalledOnce()
   })
 })

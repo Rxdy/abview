@@ -51,7 +51,10 @@
             <div class="temp num">{{ Math.round(weatherStore.weather.current?.temperature || 0) }}°</div>
           </div>
           <div class="condition">{{ translateCondition(weatherStore.weather.current?.conditions) }}</div>
-          <div class="time">{{ languageStore.t('updated') }} {{ weatherStore.weather.current?.datetime || 'N/A' }}</div>
+          <div class="time">
+            {{ languageStore.t('updated') }} {{ weatherStore.weather.current?.datetime || 'N/A' }}
+            <span v-if="weatherStore.weather.stale" class="stale">· {{ languageStore.t('staleData') }}</span>
+          </div>
         </div>
         <div v-if="variante !== 'compact'" class="details">
           <div>{{ languageStore.t('feelsLike') }} <b class="num">{{ Math.round(weatherStore.weather.current?.feelsLike || 0) }}°</b></div>
@@ -87,10 +90,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useWeatherStore } from '../stores/weatherStore';
 import { useLanguageStore } from '../stores/languageStore';
-import { useThemeStore } from '../stores/themeStore';
 import ErrorDisplay from './ErrorDisplay.vue';
 import ClearDayIcon from './icons/ClearDayIcon.vue';
 import CloudyIcon from './icons/CloudyIcon.vue';
@@ -107,7 +109,6 @@ import MoonIcon from './icons/MoonIcon.vue';
 
 const weatherStore = useWeatherStore();
 const languageStore = useLanguageStore();
-const themeStore = useThemeStore();
 
 /**
  * progress : avancement de la rotation (barre du bas).
@@ -123,27 +124,6 @@ onMounted(async () => {
   weatherStore.fetchWeather();
   // Le rechargement périodique est piloté par la barre d'actualisation (progressStore)
 });
-
-// Watch for weather data changes to emit sun times
-watch(() => weatherStore.weather?.current, (current) => {
-  if (current?.sunrise && current?.sunset) {
-    const formatSunTime = (timeStr: string) => {
-      const parts = timeStr.split(':');
-      return `${parts[0]}:${parts[1]}`;
-    };
-    
-    const sunTimes = {
-      sunrise: formatSunTime(current.sunrise),
-      sunset: formatSunTime(current.sunset)
-    };
-    
-    // console.log('WeatherModule: Emitting sun times to theme store:', sunTimes);
-    themeStore.updateSunTimes(sunTimes);
-    
-    // Update theme immediately when we get real sun times
-    themeStore.updateThemeBasedOnTime();
-  }
-}, { immediate: true });
 
 const forecastDays = computed(() => {
   if (!weatherStore.weather?.forecast) return [];
@@ -226,7 +206,9 @@ const getWeatherIcon = (conditions: string) => {
   if (!conditions) return ClearDayIcon;
 
   // Take the first condition from comma-separated list
-  const firstCondition = conditions.split(',')[0]!.trim().toLowerCase();
+  const firstCondition = conditions.split(',')[0]?.trim().toLowerCase() || '';
+
+  if (firstCondition.includes('clear')) return ClearDayIcon;
 
   if (firstCondition.includes('clear')) return ClearDayIcon;
   if (firstCondition.includes('partly cloudy')) return PartlyCloudyDayIcon;

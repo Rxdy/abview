@@ -36,6 +36,17 @@ describe('App', () => {
     expect(fetchWeather).toHaveBeenCalledTimes(1)
   })
 
+  it('applique les heures du soleil de la météo même sans module météo à l’écran', async () => {
+    vi.spyOn(useWeatherStore(), 'fetchWeather').mockResolvedValue(undefined as never)
+    const weather = useWeatherStore()
+    mount(App, { global: { stubs } }) // les stubs ne contiennent aucun module météo
+
+    weather.weather = { current: { sunrise: '06:12:00', sunset: '21:47:30' } }
+    await Promise.resolve()
+
+    expect(useThemeStore().sunTimes).toEqual({ sunrise: '06:12', sunset: '21:47' })
+  })
+
   it('suit le thème : classe light-theme seulement hors thème sombre', async () => {
     vi.spyOn(useWeatherStore(), 'fetchWeather').mockResolvedValue(undefined as never)
     const theme = useThemeStore()
