@@ -2,7 +2,15 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (6)
+## Terminé (11)
+
+### Afficher l’agenda sur 8 jours
+
+Toutes les minutes, l’écran récupère les événements des 8 prochains jours, les classe par catégorie et les affiche en colonnes.
+
+![Afficher l’agenda sur 8 jours](termine/agenda.svg)
+
+[Fichier BPMN](termine/agenda.bpmn)
 
 ### Afficher les fêtes et jours fériés
 
@@ -19,6 +27,38 @@ Un événement dont le titre contient « anniversaire » devient une carte festi
 ![Fêter les anniversaires](termine/anniversaires.svg)
 
 [Fichier BPMN](termine/anniversaires.bpmn)
+
+### Afficher et cocher les tâches
+
+Les listes Google Tasks sont lues toutes les minutes ; une tâche cochée à l’écran est mise à jour chez Google et comptée dans les statistiques.
+
+![Afficher et cocher les tâches](termine/taches.svg)
+
+[Fichier BPMN](termine/taches.bpmn)
+
+### Afficher la météo
+
+Le serveur interroge Visual Crossing pour une ville fixe, garde un cache et archive le jour ; l’écran affiche météo courante et prévisions.
+
+![Afficher la météo](termine/meteo.svg)
+
+[Fichier BPMN](termine/meteo.bpmn)
+
+### Basculer entre thème clair et sombre
+
+Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.
+
+![Basculer entre thème clair et sombre](termine/theme.svg)
+
+[Fichier BPMN](termine/theme.bpmn)
+
+### Rappeler un événement proche
+
+La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.
+
+![Rappeler un événement proche](termine/notifications.svg)
+
+[Fichier BPMN](termine/notifications.bpmn)
 
 ### Changer la disposition de l’écran
 
@@ -52,41 +92,7 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 
 [Fichier BPMN](termine/date-heure.bpmn)
 
-## Partiel (1)
-
-### Afficher l’agenda sur 8 jours
-
-Toutes les minutes, l’écran récupère les événements des 8 prochains jours, les classe par catégorie et les affiche en colonnes.
-
-![Afficher l’agenda sur 8 jours](partiel/agenda.svg)
-
-[Fichier BPMN](partiel/agenda.bpmn)
-
-## Non implémenté (5)
-
-### Afficher et cocher les tâches
-
-Les listes Google Tasks sont lues toutes les minutes ; une tâche cochée à l’écran est mise à jour chez Google et comptée dans les statistiques.
-
-![Afficher et cocher les tâches](non-implemente/taches.svg)
-
-[Fichier BPMN](non-implemente/taches.bpmn)
-
-### Afficher la météo
-
-Le serveur interroge Visual Crossing pour une ville fixe, garde un cache et archive le jour ; l’écran affiche météo courante et prévisions.
-
-![Afficher la météo](non-implemente/meteo.svg)
-
-[Fichier BPMN](non-implemente/meteo.bpmn)
-
-### Basculer entre thème clair et sombre
-
-Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.
-
-![Basculer entre thème clair et sombre](non-implemente/theme.svg)
-
-[Fichier BPMN](non-implemente/theme.bpmn)
+## Non implémenté (1)
 
 ### Récap de fin d’année
 
@@ -95,11 +101,3 @@ Archivage quotidien des tâches et de la météo, puis affichage des cinq diapos
 ![Récap de fin d’année](non-implemente/recap-annuel.svg)
 
 [Fichier BPMN](non-implemente/recap-annuel.bpmn)
-
-### Rappeler un événement proche
-
-La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.
-
-![Rappeler un événement proche](non-implemente/notifications.svg)
-
-[Fichier BPMN](non-implemente/notifications.bpmn)

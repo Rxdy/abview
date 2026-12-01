@@ -29,7 +29,7 @@
     <bpmn:startEvent id="P4_taches_d" name="Une minute s’est écoulée"><bpmn:outgoing>P4_taches_flux1</bpmn:outgoing></bpmn:startEvent>
     <bpmn:exclusiveGateway id="P4_taches_v" name="Réseau disponible ?"><bpmn:incoming>P4_taches_flux1</bpmn:incoming><bpmn:outgoing>P4_taches_flux2</bpmn:outgoing><bpmn:outgoing>P4_taches_flux3</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="P4_taches_t1" name="Demander les listes de tâches"><bpmn:documentation>Fait : tasksStore.ts:54-58</bpmn:documentation><bpmn:incoming>P4_taches_flux2</bpmn:incoming><bpmn:outgoing>P4_taches_flux4</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P4_taches_t8" name="Gérer l’erreur réseau et le mode hors ligne"><bpmn:documentation>Non implémenté : TODO.md : améliorer la gestion des erreurs réseau</bpmn:documentation><bpmn:incoming>P4_taches_flux3</bpmn:incoming><bpmn:outgoing>P4_taches_flux11</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P4_taches_t8" name="Gérer l’erreur réseau et le mode hors ligne"><bpmn:documentation>Fait : tasksStore.ts : horsLigne, derniereReussite</bpmn:documentation><bpmn:incoming>P4_taches_flux3</bpmn:incoming><bpmn:outgoing>P4_taches_flux11</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t2" name="Lire toutes les listes de tâches"><bpmn:documentation>Fait : tasks.ts</bpmn:documentation><bpmn:incoming>P4_taches_flux4</bpmn:incoming><bpmn:outgoing>P4_taches_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t3" name="Fournir les tâches"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P4_taches_flux5</bpmn:incoming><bpmn:outgoing>P4_taches_flux6</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t4" name="Afficher en fondu ou en défilement"><bpmn:documentation>Fait : TasksModule.vue:28-32</bpmn:documentation><bpmn:incoming>P4_taches_flux6</bpmn:incoming><bpmn:outgoing>P4_taches_flux7</bpmn:outgoing></bpmn:serviceTask>
@@ -77,7 +77,7 @@
       <bpmndi:BPMNShape id="P4_taches_t1_di" bpmnElement="P4_taches_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="520" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P4_taches_t8_di" bpmnElement="P4_taches_t8" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P4_taches_t8_di" bpmnElement="P4_taches_t8" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="520" y="180" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_t2_di" bpmnElement="P4_taches_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">

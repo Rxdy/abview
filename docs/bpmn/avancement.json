@@ -3,27 +3,27 @@
   "processus": 12,
   "etapes": 73,
   "couverture": {
-    "ok": 63,
-    "partiel": 5,
-    "manque": 5,
+    "ok": 70,
+    "partiel": 2,
+    "manque": 1,
     "hors": 0
   },
   "sections": {
-    "termine": 6,
-    "partiel": 1,
-    "non-implemente": 5
+    "termine": 11,
+    "partiel": 0,
+    "non-implemente": 1
   },
   "schemas": [
     {
       "id": "agenda",
       "titre": "Afficher l’agenda sur 8 jours",
-      "section": "partiel",
+      "section": "termine",
       "etapes": 11,
-      "ok": 9,
-      "partiel": 2,
+      "ok": 11,
+      "partiel": 0,
       "manque": 0,
       "hors": 0,
-      "avancement": 82
+      "avancement": 100
     },
     {
       "id": "fetes",
@@ -50,35 +50,35 @@
     {
       "id": "taches",
       "titre": "Afficher et cocher les tâches",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 8,
-      "ok": 7,
+      "ok": 8,
       "partiel": 0,
-      "manque": 1,
+      "manque": 0,
       "hors": 0,
-      "avancement": 88
+      "avancement": 100
     },
     {
       "id": "meteo",
       "titre": "Afficher la météo",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 8,
-      "ok": 6,
-      "partiel": 1,
-      "manque": 1,
+      "ok": 8,
+      "partiel": 0,
+      "manque": 0,
       "hors": 0,
-      "avancement": 75
+      "avancement": 100
     },
     {
       "id": "theme",
       "titre": "Basculer entre thème clair et sombre",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 4,
-      "ok": 3,
+      "ok": 4,
       "partiel": 0,
-      "manque": 1,
+      "manque": 0,
       "hors": 0,
-      "avancement": 75
+      "avancement": 100
     },
     {
       "id": "recap-annuel",
@@ -94,13 +94,13 @@
     {
       "id": "notifications",
       "titre": "Rappeler un événement proche",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 4,
-      "ok": 3,
+      "ok": 4,
       "partiel": 0,
-      "manque": 1,
+      "manque": 0,
       "hors": 0,
-      "avancement": 75
+      "avancement": 100
     },
     {
       "id": "configuration",

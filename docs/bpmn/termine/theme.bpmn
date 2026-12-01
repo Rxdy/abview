@@ -20,7 +20,7 @@
     <bpmn:serviceTask id="P6_theme_t0" name="Forcer le thème clair au démarrage"><bpmn:documentation>Fait : main.ts:26</bpmn:documentation><bpmn:incoming>P6_theme_flux1</bpmn:incoming><bpmn:outgoing>P6_theme_flux2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P6_theme_t1" name="Transmettre lever et coucher du soleil au thème"><bpmn:documentation>Fait : WeatherModule.vue:125-146</bpmn:documentation><bpmn:incoming>P6_theme_flux2</bpmn:incoming><bpmn:outgoing>P6_theme_flux3</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P6_theme_t2" name="Passer en sombre hors du jour"><bpmn:documentation>Fait : themeStore.ts:20-40</bpmn:documentation><bpmn:incoming>P6_theme_flux3</bpmn:incoming><bpmn:outgoing>P6_theme_flux4</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P6_theme_t3" name="Basculer à l’heure exacte, sans attendre la météo"><bpmn:documentation>Non implémenté : Minuteur désactivé (main.ts:50) ; sans module météo, aucune bascule</bpmn:documentation><bpmn:incoming>P6_theme_flux4</bpmn:incoming><bpmn:outgoing>P6_theme_flux5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t3" name="Basculer à l’heure exacte, sans attendre la météo"><bpmn:documentation>Fait : themeStore.ts : minuteur chaque minute, heures du soleil gardées</bpmn:documentation><bpmn:incoming>P6_theme_flux4</bpmn:incoming><bpmn:outgoing>P6_theme_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P6_theme_f" name="Thème appliqué"><bpmn:incoming>P6_theme_flux5</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="P6_theme_flux1" sourceRef="P6_theme_d" targetRef="P6_theme_t0" />
     <bpmn:sequenceFlow id="P6_theme_flux2" sourceRef="P6_theme_t0" targetRef="P6_theme_t1" />
@@ -49,7 +49,7 @@
       <bpmndi:BPMNShape id="P6_theme_t2_di" bpmnElement="P6_theme_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="710" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P6_theme_t3_di" bpmnElement="P6_theme_t3" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P6_theme_t3_di" bpmnElement="P6_theme_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="900" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P6_theme_f_di" bpmnElement="P6_theme_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">

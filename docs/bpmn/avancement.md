@@ -2,15 +2,15 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-01 : 12 processus, 73 étapes. **86 % du périmètre est fait**, 7 % partiel.
+Au 2026-12-01 : 12 processus, 73 étapes. **96 % du périmètre est fait**, 3 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 63 | 86 % |
-| Partiel | 5 | 7 % |
-| Non implémenté | 5 | 7 % |
+| Fait | 70 | 96 % |
+| Partiel | 2 | 3 % |
+| Non implémenté | 1 | 1 % |
 | Hors périmètre | 0 | 0 % |
 | **Total** | **73** | |
 
@@ -18,22 +18,22 @@ Au 2026-12-01 : 12 processus, 73 étapes. **86 % du périmètre est fait**, 7 % 
 
 | Section | Schémas | Part |
 |---|---|---|
-| Terminé | 6 | 50 % |
-| Partiel | 1 | 8 % |
-| Non implémenté | 5 | 42 % |
+| Terminé | 11 | 92 % |
+| Partiel | 0 | 0 % |
+| Non implémenté | 1 | 8 % |
 
 ## Par processus
 
 | Processus | Section | Étapes | Fait | Partiel | Non implémenté | Avancement |
 |---|---|---|---|---|---|---|
-| [Afficher l’agenda sur 8 jours](partiel/agenda.svg) | Partiel | 11 | 9 | 2 | 0 | 82 % |
+| [Afficher l’agenda sur 8 jours](termine/agenda.svg) | Terminé | 11 | 11 | 0 | 0 | 100 % |
 | [Afficher les fêtes et jours fériés](termine/fetes.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
 | [Fêter les anniversaires](termine/anniversaires.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
-| [Afficher et cocher les tâches](non-implemente/taches.svg) | Non implémenté | 8 | 7 | 0 | 1 | 88 % |
-| [Afficher la météo](non-implemente/meteo.svg) | Non implémenté | 8 | 6 | 1 | 1 | 75 % |
-| [Basculer entre thème clair et sombre](non-implemente/theme.svg) | Non implémenté | 4 | 3 | 0 | 1 | 75 % |
+| [Afficher et cocher les tâches](termine/taches.svg) | Terminé | 8 | 8 | 0 | 0 | 100 % |
+| [Afficher la météo](termine/meteo.svg) | Terminé | 8 | 8 | 0 | 0 | 100 % |
+| [Basculer entre thème clair et sombre](termine/theme.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
 | [Récap de fin d’année](non-implemente/recap-annuel.svg) | Non implémenté | 7 | 4 | 2 | 1 | 57 % |
-| [Rappeler un événement proche](non-implemente/notifications.svg) | Non implémenté | 4 | 3 | 0 | 1 | 75 % |
+| [Rappeler un événement proche](termine/notifications.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
 | [Changer la disposition de l’écran](termine/configuration.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
 | [Passer en mode veille avec photos](termine/veille.svg) | Terminé | 7 | 7 | 0 | 0 | 100 % |
 | [Publier une modification sur le Pi](termine/deploiement.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
@@ -41,13 +41,6 @@ Au 2026-12-01 : 12 processus, 73 étapes. **86 % du périmètre est fait**, 7 % 
 
 ## Reste à faire
 
-- **Afficher l’agenda sur 8 jours** : Garder les dernières données en cache (partiel) : Gestion d’erreur côté écran non vérifiée
-- **Afficher l’agenda sur 8 jours** : Étaler un événement sur plusieurs jours (partiel) : Bug ouvert : l’affichage multi-jours est à vérifier (TODO.md)
-- **Afficher et cocher les tâches** : Gérer l’erreur réseau et le mode hors ligne (non implémenté) : TODO.md : améliorer la gestion des erreurs réseau
-- **Afficher la météo** : Choisir la ville à interroger (non implémenté) : Ville codée en dur (Saint-Just-Saint-Rambert), non configurable
-- **Afficher la météo** : Renvoyer une réponse vide (partiel) : weather.ts:111-114 : pas de repli sur la dernière donnée
-- **Basculer entre thème clair et sombre** : Basculer à l’heure exacte, sans attendre la météo (non implémenté) : Minuteur désactivé (main.ts:50) ; sans module météo, aucune bascule
 - **Récap de fin d’année** : Lister les événements des 12 derniers mois (partiel) : calendar.ts:84-92 : mois glissants, pas d’archive
 - **Récap de fin d’année** : Renvoyer l’année en cours à la place (partiel) : stats.ts:395 : comportement de test resté en production
 - **Récap de fin d’année** : Afficher un repli pour la source vide (non implémenté) : PENDING_WORK.md, tâche 7
-- **Rappeler un événement proche** : Déclencher le contrôle des événements proches (non implémenté) : checkUpcomingEvents n’est appelé nulle part, sauf par les tests
