@@ -34,4 +34,20 @@ test.group('Route /recap', () => {
       GoogleCalendarService.prototype.listPastYearEvents = origine
     }
   })
+
+  test('GET /calendar/past-year retourne les événements de l’année passée', async ({
+    client,
+    assert,
+  }) => {
+    const origine = GoogleCalendarService.prototype.listPastYearEvents
+    GoogleCalendarService.prototype.listPastYearEvents = async () =>
+      [{ id: 'e1', summary: 'Un événement' }] as any
+    try {
+      const response = await client.get('/calendar/past-year')
+      response.assertStatus(200)
+      assert.deepEqual(response.body(), { events: [{ id: 'e1', summary: 'Un événement' }] })
+    } finally {
+      GoogleCalendarService.prototype.listPastYearEvents = origine
+    }
+  })
 })

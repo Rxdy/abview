@@ -1,9 +1,9 @@
 {
   "check-coverage": true,
-  "lines": 97,
-  "statements": 97,
-  "functions": 95,
-  "branches": 87,
+  "lines": 99,
+  "statements": 99,
+  "functions": 97,
+  "branches": 92,
   "reporter": [
     "text-summary"
   ]

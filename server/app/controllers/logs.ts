@@ -136,8 +136,7 @@ export default class LogsController {
   }
 
   private cleanupOldLogs(category: string) {
-    const logDir = path.join(process.cwd(), 'logs')
-    if (!fs.existsSync(logDir)) return
+    const logDir = path.join(process.cwd(), 'logs') // créé par createLog juste avant l'appel
 
     const files = fs
       .readdirSync(logDir)

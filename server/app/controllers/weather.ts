@@ -18,7 +18,7 @@ export default class WeatherController {
     const weather = await weatherService.getWeather()
 
     return response.json({
-      weather: weather || null,
+      weather,
       lastRefresh: globalLastRefresh,
     })
   }
