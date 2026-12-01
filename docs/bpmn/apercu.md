@@ -44,7 +44,7 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 
 [Fichier BPMN](termine/date-heure.bpmn)
 
-## Partiel (3)
+## Partiel (2)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -53,14 +53,6 @@ Toutes les minutes, l’écran récupère les événements des 8 prochains jours
 ![Afficher l’agenda sur 8 jours](partiel/agenda.svg)
 
 [Fichier BPMN](partiel/agenda.bpmn)
-
-### Afficher le planning de travail et de garde
-
-Les horaires viennent d’un fichier JSON mis à jour à la main ; l’écran les transforme en événements et les fusionne avec l’agenda.
-
-![Afficher le planning de travail et de garde](partiel/horaires.svg)
-
-[Fichier BPMN](partiel/horaires.bpmn)
 
 ### Passer en mode veille avec photos
 

@@ -14,7 +14,6 @@ vi.mock('../../services/weatherService', () => ({
 }))
 vi.mock('../../services/calendarService', () => ({
   calendarService: {
-    getHoraires: vi.fn(),
     getCalendarEvents: vi.fn(),
     getRecapData: vi.fn(),
   },
@@ -30,7 +29,6 @@ describe('progressStore', () => {
     vi.useFakeTimers()
     vi.mocked(tasksService.getTasks).mockResolvedValue({ tasks: [], lastRefresh: null })
     vi.mocked(weatherService.getWeather).mockResolvedValue({ weather: null, lastRefresh: null })
-    vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [], lastRefresh: null })
     vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({
       events: [],
       lastRefresh: null,
@@ -81,7 +79,6 @@ describe('progressStore', () => {
 
     expect(tasksService.getTasks).toHaveBeenCalled()
     expect(weatherService.getWeather).toHaveBeenCalled()
-    expect(calendarService.getHoraires).toHaveBeenCalled()
     expect(store.progress).toBe(0) // cycle reparti
 
     store.stopProgress()
@@ -109,7 +106,6 @@ describe('progressStore', () => {
     // Rechargement bloqué : aucune promesse ne se résout
     vi.mocked(tasksService.getTasks).mockReturnValue(new Promise(() => {}))
     vi.mocked(weatherService.getWeather).mockReturnValue(new Promise(() => {}))
-    vi.mocked(calendarService.getHoraires).mockReturnValue(new Promise(() => {}))
     vi.mocked(calendarService.getCalendarEvents).mockReturnValue(new Promise(() => {}))
 
     const store = useProgressStore()

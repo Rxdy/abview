@@ -3,10 +3,10 @@
  * image de fond éventuelle. Seul endroit où un événement est classé (specs/refonte-graphique.md).
  *
  * Ordre de décision, du plus fiable au moins fiable :
- *  1. la catégorie déclarée par la source : champ « categorie » du JSON des horaires, ou propriété
+ *  1. la catégorie déclarée par la source : propriété
  *     privée « categorie » de l'événement Google (posée par l'outil qui l'a écrit, ex. planning-relay) ;
  *  2. la couleur de l'événement dans Google Agenda, associée à une catégorie dans config.json ;
- *  3. le type que l'app connaît déjà (anniversaire, fêtes, poubelle, postes et garde des horaires) ;
+ *  3. le type que l'app connaît déjà (anniversaire, fêtes, poubelle, postes de travail et garde) ;
  *  4. les mots-clés du titre, définis dans config.json (santé, rendez-vous).
  * Jamais de prénom ni de titre précis codé ici.
  */

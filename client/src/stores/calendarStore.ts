@@ -1,11 +1,9 @@
 import { defineStore } from 'pinia';
 import { calendarService } from '../services/calendarService';
-import { transformHorairesToEvents } from '../utils/calendrier/horaires';
 import { fusionnerEvenements, transformCalendarEvents } from '../utils/calendrier/agenda';
 
 export const useCalendarStore = defineStore('calendar', {
   state: () => ({
-    horaires: [] as any[],
     calendarEvents: [] as any[],
     loading: false,
     error: null as string | null,
@@ -16,10 +14,9 @@ export const useCalendarStore = defineStore('calendar', {
   }),
   getters: {
     /** Google (ou le serveur) ne répond plus mais des événements sont encore à l'écran : on les garde et on le signale. */
-    horsLigne: (state) => Boolean(state.error) && (state.calendarEvents.length > 0 || state.horaires.length > 0),
-    // Planning de travail et agenda réunis, sans doublons, sans les événements terminés, par ordre de début
-    allEvents: (state) =>
-      fusionnerEvenements(transformHorairesToEvents(state.horaires), transformCalendarEvents(state.calendarEvents)),
+    horsLigne: (state) => Boolean(state.error) && (state.calendarEvents.length > 0),
+    // Agenda sans les événements terminés, par ordre de début (le planning y est publié par planning-relay)
+    allEvents: (state) => fusionnerEvenements(transformCalendarEvents(state.calendarEvents)),
     pastYearEvents: (state) => {
       // Return events from the past year (placeholder - would need actual implementation)
       return [] as any[];
@@ -30,17 +27,6 @@ export const useCalendarStore = defineStore('calendar', {
     },
   },
   actions: {
-    async fetchHoraires() {
-      try {
-        const data = await calendarService.getHoraires();
-        this.horaires = data.horaires;
-        // Ne pas mettre à jour lastRefresh pour horaires (pas lié aux APIs externes)
-      } catch (error) {
-        // On garde les derniers horaires connus : une panne ne doit pas vider l'écran
-        console.error('Failed to fetch horaires:', error);
-        throw error;
-      }
-    },
     async fetchCalendarEvents() {
       try {
         const data = await calendarService.getCalendarEvents();
@@ -59,12 +45,10 @@ export const useCalendarStore = defineStore('calendar', {
     async fetchAll(isRefresh = false) {
       if (!isRefresh) this.loading = true;
       try {
-        // Les deux sources sont indépendantes : l'une qui tombe ne doit pas masquer l'autre
-        const resultats = await Promise.allSettled([this.fetchHoraires(), this.fetchCalendarEvents()]);
-        const echec = resultats.find((r): r is PromiseRejectedResult => r.status === 'rejected');
-        // L'erreur n'est effacée qu'au retour des deux sources : pas de clignotement entre deux tentatives
-        this.error = echec ? ((echec.reason as Error)?.message ?? String(echec.reason)) : null;
-        const newData = { horaires: this.horaires, calendarEvents: this.calendarEvents };
+        // L'erreur n'est effacée qu'au retour de la source : pas de clignotement entre deux tentatives
+        const [resultat] = await Promise.allSettled([this.fetchCalendarEvents()]);
+        this.error = resultat.status === 'rejected' ? ((resultat.reason as Error)?.message ?? String(resultat.reason)) : null;
+        const newData = { calendarEvents: this.calendarEvents };
         const newHash = JSON.stringify(newData);
         if (newHash !== this.lastHash) {
           this.lastHash = newHash;

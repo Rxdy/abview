@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Capteur de présence d'AbView : met l'écran en veille quand plus personne ne bouge, le rallume au retour.
 
-Tourne sur le Raspberry Pi de l'écran (voir specs/capteur-presence.md). Lit un détecteur de mouvement (PIR) sur une broche
-GPIO et appelle PUT /veille d'AbView avec le jeton d'administration.
+Tourne sur le Raspberry Pi de l'écran (voir specs/capteur-presence.md). Lit la sortie OUT d'un radar de présence LD2410C sur une
+broche GPIO et appelle PUT /veille d'AbView avec le jeton d'administration.
 
-- Mouvement : l'écran revient tout de suite au tableau de bord.
-- Aucun mouvement pendant TEMPORISATION_S (10 minutes par défaut) : veille.
+- Présence (mouvement ou personne immobile) : l'écran revient tout de suite au tableau de bord.
+- Aucune présence pendant TEMPORISATION_S (10 minutes par défaut) : veille.
 - Pendant la veille, la demande est renouvelée toutes les RENOUVELLEMENT_S avec une validité de VALIDITE_S : si ce
   service ou le Pi s'arrête, le serveur met fin à la veille tout seul et l'écran se rallume.
 - Capteur illisible : mode dégradé, l'écran reste allumé.

@@ -9,7 +9,7 @@
 <rect x="70" y="400" width="1980" height="240"/><line x1="100" y1="400" x2="100" y2="640"/>
 </g>
 <text transform="translate(59,340) rotate(-90)" text-anchor="middle" font-size="13" fill="#22242a">Passer en mode veille avec photos</text>
-<text transform="translate(89,100) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Capteur de présence (prévu)</text>
+<text transform="translate(89,100) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Capteur de présence (radar LD2410C)</text>
 <text transform="translate(89,220) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Utilisateur</text>
 <text transform="translate(89,340) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Serveur AdonisJS</text>
 <text transform="translate(89,520) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Écran (client Vue)</text>

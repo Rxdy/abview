@@ -16,5 +16,5 @@
 Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères). Voir `AUDIT_EVENTS_SPECIAUX.md`.
 
 ### Autres processus (#115, #117)
-- **Veille par capteur de présence** (#115) : le script, le service systemd et l’expiration côté serveur sont écrits et testés en simulation (`specs/capteur-presence.md`) ; reste à brancher un HC-SR501 sur le Pi et à valider la lecture de la broche.
-- **Horaires** (#117) : `horaires.json` est mis à jour à la main ; une source automatique reste à choisir.
+- **Veille par capteur de présence** (#115) : le script, le service systemd et l’expiration côté serveur sont écrits et testés en simulation (`specs/capteur-presence.md`) ; reste à brancher le radar LD2410C sur le Pi et à valider la lecture de la broche.
+- **Horaires** (#117) : fait. Le planning est publié dans l’agenda par `planning-relay` (autre dépôt) ; la route `/horaires`, `horaires.json` et le code de transformation sont retirés. La garde alternée et « Echange enfants » ne sont plus affichés (échange abandonné ; garde alternée à publier par `planning-relay` si on la veut).

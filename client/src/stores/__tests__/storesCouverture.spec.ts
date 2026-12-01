@@ -9,7 +9,7 @@ import { calendarService } from '../../services/calendarService'
 vi.mock('../../services/tasksService', () => ({ tasksService: { getTasks: vi.fn(), updateTask: vi.fn() } }))
 vi.mock('../../services/weatherService', () => ({ weatherService: { getWeather: vi.fn() } }))
 vi.mock('../../services/calendarService', () => ({
-  calendarService: { getHoraires: vi.fn(), getCalendarEvents: vi.fn(), getRecapData: vi.fn() },
+  calendarService: { getCalendarEvents: vi.fn(), getRecapData: vi.fn() },
 }))
 vi.mock('../../utils/nouvelleVersion', () => ({ rechargerSiNouvelleVersion: vi.fn().mockResolvedValue(false) }))
 
@@ -25,7 +25,6 @@ describe('progressStore : un rechargement à la fois', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.mocked(weatherService.getWeather).mockResolvedValue({ weather: null, lastRefresh: null })
-    vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [], lastRefresh: null })
     vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({ events: [], lastRefresh: null })
   })
 
