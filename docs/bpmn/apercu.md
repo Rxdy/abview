@@ -2,7 +2,7 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (5)
+## Terminé (6)
 
 ### Afficher les fêtes et jours fériés
 
@@ -28,6 +28,14 @@ L’éditeur compose une grille de modules ; l’enregistrement exige un jeton, 
 
 [Fichier BPMN](termine/configuration.bpmn)
 
+### Passer en mode veille avec photos
+
+Une commande ou le capteur de présence met l’écran en veille : un mur de photos remplace le tableau de bord.
+
+![Passer en mode veille avec photos](termine/veille.svg)
+
+[Fichier BPMN](termine/veille.bpmn)
+
 ### Publier une modification sur le Pi
 
 Une fusion dans dev construit les images modifiées une seule fois, les promeut sans reconstruire, puis Watchtower met le Pi à jour.
@@ -44,7 +52,7 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 
 [Fichier BPMN](termine/date-heure.bpmn)
 
-## Partiel (2)
+## Partiel (1)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -53,14 +61,6 @@ Toutes les minutes, l’écran récupère les événements des 8 prochains jours
 ![Afficher l’agenda sur 8 jours](partiel/agenda.svg)
 
 [Fichier BPMN](partiel/agenda.bpmn)
-
-### Passer en mode veille avec photos
-
-Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.
-
-![Passer en mode veille avec photos](partiel/veille.svg)
-
-[Fichier BPMN](partiel/veille.bpmn)
 
 ## Non implémenté (5)
 

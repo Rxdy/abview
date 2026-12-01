@@ -2,14 +2,14 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-01 : 12 processus, 73 étapes. **85 % du périmètre est fait**, 8 % partiel.
+Au 2026-12-01 : 12 processus, 73 étapes. **86 % du périmètre est fait**, 7 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 62 | 85 % |
-| Partiel | 6 | 8 % |
+| Fait | 63 | 86 % |
+| Partiel | 5 | 7 % |
 | Non implémenté | 5 | 7 % |
 | Hors périmètre | 0 | 0 % |
 | **Total** | **73** | |
@@ -18,8 +18,8 @@ Au 2026-12-01 : 12 processus, 73 étapes. **85 % du périmètre est fait**, 8 % 
 
 | Section | Schémas | Part |
 |---|---|---|
-| Terminé | 5 | 42 % |
-| Partiel | 2 | 17 % |
+| Terminé | 6 | 50 % |
+| Partiel | 1 | 8 % |
 | Non implémenté | 5 | 42 % |
 
 ## Par processus
@@ -35,7 +35,7 @@ Au 2026-12-01 : 12 processus, 73 étapes. **85 % du périmètre est fait**, 8 % 
 | [Récap de fin d’année](non-implemente/recap-annuel.svg) | Non implémenté | 7 | 4 | 2 | 1 | 57 % |
 | [Rappeler un événement proche](non-implemente/notifications.svg) | Non implémenté | 4 | 3 | 0 | 1 | 75 % |
 | [Changer la disposition de l’écran](termine/configuration.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
-| [Passer en mode veille avec photos](partiel/veille.svg) | Partiel | 7 | 6 | 1 | 0 | 86 % |
+| [Passer en mode veille avec photos](termine/veille.svg) | Terminé | 7 | 7 | 0 | 0 | 100 % |
 | [Publier une modification sur le Pi](termine/deploiement.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
 | [Afficher la date, l’heure et l’actualisation](termine/date-heure.svg) | Terminé | 3 | 3 | 0 | 0 | 100 % |
 
@@ -51,4 +51,3 @@ Au 2026-12-01 : 12 processus, 73 étapes. **85 % du périmètre est fait**, 8 % 
 - **Récap de fin d’année** : Renvoyer l’année en cours à la place (partiel) : stats.ts:395 : comportement de test resté en production
 - **Récap de fin d’année** : Afficher un repli pour la source vide (non implémenté) : PENDING_WORK.md, tâche 7
 - **Rappeler un événement proche** : Déclencher le contrôle des événements proches (non implémenté) : checkUpcomingEvents n’est appelé nulle part, sauf par les tests
-- **Passer en mode veille avec photos** : Appeler la route /veille (partiel) : scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)

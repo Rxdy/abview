@@ -3,14 +3,14 @@
   "processus": 12,
   "etapes": 73,
   "couverture": {
-    "ok": 62,
-    "partiel": 6,
+    "ok": 63,
+    "partiel": 5,
     "manque": 5,
     "hors": 0
   },
   "sections": {
-    "termine": 5,
-    "partiel": 2,
+    "termine": 6,
+    "partiel": 1,
     "non-implemente": 5
   },
   "schemas": [
@@ -116,13 +116,13 @@
     {
       "id": "veille",
       "titre": "Passer en mode veille avec photos",
-      "section": "partiel",
+      "section": "termine",
       "etapes": 7,
-      "ok": 6,
-      "partiel": 1,
+      "ok": 7,
+      "partiel": 0,
       "manque": 0,
       "hors": 0,
-      "avancement": 86
+      "avancement": 100
     },
     {
       "id": "deploiement",
