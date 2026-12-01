@@ -5,9 +5,9 @@
     <bpmn:participant id="P10_veille_pool" name="Passer en mode veille avec photos" processRef="P10_veille" />
   </bpmn:collaboration>
   <bpmn:process id="P10_veille" name="Passer en mode veille avec photos" isExecutable="false">
-    <bpmn:documentation>Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.</bpmn:documentation>
+    <bpmn:documentation>Une commande ou le capteur de présence met l’écran en veille : un mur de photos remplace le tableau de bord.</bpmn:documentation>
     <bpmn:laneSet id="P10_veille_voies">
-      <bpmn:lane id="P10_veille_voie_capteur" name="Capteur de présence (radar LD2410C)">
+      <bpmn:lane id="P10_veille_voie_capteur" name="Capteur de présence (LD2410C)">
         <bpmn:flowNodeRef>P10_veille_d2</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P10_veille_t7</bpmn:flowNodeRef>
       </bpmn:lane>
@@ -30,7 +30,7 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P10_veille_d2" name="Présence ou absence détectée"><bpmn:outgoing>P10_veille_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P10_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Partiel : scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)</bpmn:documentation><bpmn:incoming>P10_veille_flux1</bpmn:incoming><bpmn:outgoing>P10_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P10_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Fait : scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (specs/capteur-presence.md)</bpmn:documentation><bpmn:incoming>P10_veille_flux1</bpmn:incoming><bpmn:outgoing>P10_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:startEvent id="P10_veille_d" name="Veille demandée"><bpmn:outgoing>P10_veille_flux3</bpmn:outgoing></bpmn:startEvent>
     <bpmn:manualTask id="P10_veille_t1" name="Lancer make veille-on ou veille-off"><bpmn:documentation>Fait : Makefile:28-37</bpmn:documentation><bpmn:incoming>P10_veille_flux3</bpmn:incoming><bpmn:outgoing>P10_veille_flux4</bpmn:outgoing></bpmn:manualTask>
     <bpmn:serviceTask id="P10_veille_t2" name="Enregistrer l’état de veille"><bpmn:documentation>Fait : veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée</bpmn:documentation><bpmn:incoming>P10_veille_flux12</bpmn:incoming><bpmn:outgoing>P10_veille_flux5</bpmn:outgoing></bpmn:serviceTask>
@@ -77,7 +77,7 @@
       <bpmndi:BPMNShape id="P10_veille_d2_di" bpmnElement="P10_veille_d2" bioc:stroke="#1b5e34" bioc:fill="#43a763">
         <dc:Bounds x="197" y="82" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P10_veille_t7_di" bpmnElement="P10_veille_t7" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P10_veille_t7_di" bpmnElement="P10_veille_t7" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="330" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P10_veille_d_di" bpmnElement="P10_veille_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">

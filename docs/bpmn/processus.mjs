@@ -9,7 +9,7 @@ export const NAMESPACE = 'https://abview.rxdy.fr/bpmn'
 
 export const VOIES = {
   utilisateur: 'Utilisateur',
-  capteur: 'Capteur de présence (radar LD2410C)',
+  capteur: 'Capteur de présence (LD2410C)',
   ecran: 'Écran (client Vue)',
   serveur: 'Serveur AdonisJS',
   google: 'Google (Agenda, Tâches)',
@@ -196,11 +196,11 @@ export const PROCESSUS = [
   {
     id: 'veille',
     titre: 'Passer en mode veille avec photos',
-    resume: 'Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.',
+    resume: 'Une commande ou le capteur de présence met l’écran en veille : un mur de photos remplace le tableau de bord.',
     voies: ['capteur', 'utilisateur', 'serveur', 'ecran'],
     noeuds: [
       ['d2', 'debut', 'capteur', 0, 0, 'Présence ou absence détectée'],
-      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'partiel', 'scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)'],
+      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'ok', 'scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (specs/capteur-presence.md)'],
       ['d', 'debut', 'utilisateur', 0, 0, 'Veille demandée'],
       ['t1', 'manuel', 'utilisateur', 1, 0, 'Lancer make veille-on ou veille-off', 'ok', 'Makefile:28-37'],
       ['t2', 'auto', 'serveur', 2, 0, 'Enregistrer l’état de veille', 'ok', 'veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée'],

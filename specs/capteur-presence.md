@@ -1,64 +1,60 @@
 # Capteur de présence : veille de l'écran
 
-Statut : écrit et testé en simulation. **Pas encore validé sur le Raspberry Pi** (le capteur n'est pas encore branché) : voir « À valider sur le Pi ».
+Statut : **en service sur le Pi** depuis le 13/11/2026 (service `abview-veille`). Le script et l'unité systemd sont versionnés ici depuis le 01/12/2026, tels qu'ils tournent : le dépôt suit le Pi, pas l'inverse.
 
-## Décision
+## Matériel
 
-| Question | Choix | Pourquoi |
-|---|---|---|
-| Capteur | Radar à ondes millimétriques 24 GHz **HLK-LD2410C** (détecteur de présence humaine) | C'est le matériel réel. Il détecte aussi une personne **immobile** (assise, lisant) : un PIR couperait l'écran sous ses yeux. Sortie numérique 3,3 V sur la broche OUT, lisible directement par le Pi |
-| Branchement | VCC → 5 V (broche 2), GND → masse (broche 6), OUT → **GPIO 17** (broche 11) ; TX et RX (liaison série) non branchés | L'alimentation est en 5 V, la sortie OUT est à 3,3 V : pas de pont diviseur. OUT est haut tant qu'une présence (en mouvement ou immobile) est détectée |
-| Lecture | Commande `gpioget` (paquet `gpiod`), libgpiod 2 puis 1 | Aucune dépendance Python ; la commande fait déjà l'interface avec le noyau (le pilote `sysfs` est retiré) |
-| Programme | `scripts/capteur-presence/capteur_presence.py`, Python standard, service systemd sur le Pi (hors conteneur) | Le conteneur d'AbView n'a pas accès aux broches ; le script n'a que du HTTP à faire |
-| Appel | `PUT /veille` avec le jeton d'administration | La route existait déjà (`make veille-on`) |
-
-Tout autre capteur à sortie numérique se branche de la même façon : seule la broche change (`CAPTEUR_GPIO`).
+| Élément | Choix |
+|---|---|
+| Capteur | Radar à ondes millimétriques 24 GHz **HLK-LD2410C** (détecteur de présence humaine) : il voit aussi une personne **immobile** (assise, lisant), ce qu'un détecteur infrarouge (PIR) ne fait pas |
+| Branchement | **USB**, par un adaptateur série CP2102 (Silicon Labs). Aucune broche GPIO. Il apparaît en `/dev/ttyUSB0` ; le nom stable est `/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0` |
+| Liaison | 256000 bauds (réglage d'usine du LD2410C), lue avec `pyserial` (paquet Debian `python3-serial`) |
 
 ## Fonctionnement
 
-1. Le script lit la broche toutes les secondes (`SONDAGE_S`).
-2. **Présence** (le radar voit quelqu'un, même immobile) : si l'écran est en veille, il revient aussitôt au tableau de bord.
-3. **Aucune présence pendant 10 minutes** (`TEMPORISATION_S`, 600 par défaut) : veille (mur de photos). La temporisation repart de zéro au démarrage du service.
-4. Pendant la veille, la demande est **renouvelée toutes les 30 s** (`RENOUVELLEMENT_S`) avec une validité de 90 s (`VALIDITE_S`).
+Le script `scripts/capteur-presence/ld2410_veille.py` lit les trames du radar (une dizaine par seconde : état de la cible, distances en cm) et appelle `PUT /veille` avec le jeton d'administration.
 
-Réglages du LD2410C : le module garde de lui-même OUT à l'état haut quelques secondes après la dernière détection (délai d'absence, 5 s par défaut) ; le délai de 10 minutes reste géré par le script. La portée maximale et la sensibilité se règlent par la liaison série (application HLKRadarTool), pas par la broche OUT : à ajuster si le radar voit à travers une cloison ou un couloir.
+1. **Quelqu'un à moins de `SEUIL_CM` (120 cm par défaut) de l'écran**, en mouvement ou immobile : l'écran est (ou reste) sur le tableau de bord.
+2. **Personne à moins de ce seuil pendant `DELAI_S` (30 s par défaut)** : veille, c'est-à-dire le mur de photos.
+3. Le script envoie l'état au changement, puis le vérifie toutes les 60 s auprès du serveur (`GET /veille`) et le renvoie s'il diffère (serveur redémarré, veille lancée à la main avec `make veille-on`).
 
-## Pannes : l'écran reste allumé
+Une personne plus loin que le seuil (dans la pièce, mais pas devant l'écran) ne maintient donc pas l'écran allumé : c'est voulu.
 
-- **Capteur illisible** (fil débranché, `gpioget` absent ou en erreur) : le script rallume l'écran et ne demande plus la veille tant que la lecture échoue.
-- **Service arrêté, Pi éteint, réseau coupé** : plus de renouvellement, donc le serveur met fin à la veille tout seul au bout de 90 s (`expireLe` dans `GET /veille`). À l'arrêt propre, le script rallume l'écran lui-même.
-- **Serveur injoignable au moment du réveil** : la demande de sortie est répétée à chaque tour jusqu'à confirmation ; la veille aura de toute façon expiré.
-- Limite : un capteur resté bloqué à l'état haut (défaut du radar) garde l'écran allumé, ce qui est le bon sens ; resté bas, il met l'écran en veille après 10 minutes et le laisse ainsi. Un mouvement devant l'écran le rallume dès que le capteur redevient lisible.
+## Pannes
 
-## L'état survit au redémarrage du serveur
+- **Radar muet ou adaptateur débranché** : `pyserial` lève une erreur, le service s'arrête et systemd le relance au bout de 5 s (`Restart=always`). L'état de veille reste celui demandé en dernier.
+- **Serveur injoignable** : l'échec est journalisé, l'envoi est retenté au tour suivant.
+- **Limite connue** : le script n'envoie pas `valideSecondes`. Si le service s'arrête alors que la veille est active, l'écran reste en veille jusqu'à ce que le service revienne (ou qu'on lance `make veille-off`). Le serveur sait expirer une veille qui n'est pas renouvelée (voir plus bas) ; le script pourrait s'en servir.
 
-L'état de la veille est écrit dans `veille.json` du volume des données (`DONNEES_DIR`). Après un redémarrage du serveur, l'écran reste en veille si elle était en cours et si sa validité n'est pas dépassée.
+## Côté serveur
+
+L'état de la veille est écrit dans `veille.json` du volume des données (`DONNEES_DIR`) : après un redémarrage du serveur, l'écran reste en veille si elle était en cours. Une veille demandée avec `valideSecondes` expire seule si elle n'est pas renouvelée.
 
 ## Installation sur le Pi
 
 ```bash
-sudo apt install gpiod
-sudo useradd --system --groups gpio abview          # ou un utilisateur existant du groupe gpio
-sudo mkdir -p /opt/abview/scripts /etc/abview
-sudo cp -r scripts/capteur-presence /opt/abview/scripts/
-sudo tee /etc/abview/capteur-presence.env >/dev/null <<'EOF'
-ABVIEW_URL=http://127.0.0.1:3333
+sudo apt install python3-serial
+mkdir -p ~/abview-veille && cp scripts/capteur-presence/ld2410_veille.py ~/abview-veille/
+sudo tee /etc/abview-veille.env >/dev/null <<'ENV'
+ABVIEW_URL=http://localhost:3333
 ABVIEW_ADMIN_TOKEN=<jeton d'administration du serveur>
-EOF
-sudo chmod 600 /etc/abview/capteur-presence.env
-sudo cp scripts/capteur-presence/capteur-presence.service /etc/systemd/system/
-sudo systemctl enable --now capteur-presence
-journalctl -u capteur-presence -f
+SEUIL_CM=120
+DELAI_S=30
+ENV
+sudo chmod 600 /etc/abview-veille.env
+sudo cp scripts/capteur-presence/abview-veille.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now abview-veille
+journalctl -u abview-veille -f
 ```
 
-`ABVIEW_URL` : l'adresse de l'API (le port 3333 est publié sur 127.0.0.1 par le compose de production). Le fichier d'environnement doit appartenir à root seul : il contient le jeton.
+Le service tourne sous l'utilisateur `rudya`, membre du groupe `dialout` (accès au port série). Le fichier d'environnement contient le jeton : lisible par root seul.
+
+**Un seul lecteur à la fois sur le port.** Ne pas ouvrir `/dev/ttyUSB0` pendant que le service tourne (sonde, `cat`, application de réglage du radar) : les deux processus se volent les trames et `pyserial` fait planter le service (« multiple access on port »). Arrêter le service d'abord (`sudo systemctl stop abview-veille`), puis le relancer.
+
+## Réglages du radar
+
+La portée maximale, la sensibilité et le délai d'absence du LD2410C se règlent par la liaison série (application HLKRadarTool de Hi-Link, sur le même adaptateur USB, service arrêté). Le seuil de distance de la veille (`SEUIL_CM`) est celui du script, pas celui du radar.
 
 ## Tests
 
-`python3 -m unittest discover -s scripts/capteur-presence` (machine d'états, lecture de la broche, appel HTTP) ; côté serveur, `server/tests/functional/veille.spec.ts` (persistance, expiration, validation de `valideSecondes`).
-
-## À valider sur le Pi
-
-- La commande `gpioget` rend bien `"17"=active` / `inactive` (libgpiod 2) ou `1` / `0` (libgpiod 1) : le script gère les deux, mais seul un essai sur le Pi le confirme.
-- La portée et la sensibilité du LD2410C depuis l'emplacement de l'écran (rien ne doit le déclencher derrière une cloison), et le délai d'absence réel de OUT.
-- Le délai réel entre un mouvement et le retour du tableau de bord (sondage 1 s + lecture de l'état par l'écran toutes les 3 s).
+`python3 -m unittest discover -s scripts/capteur-presence` : analyse des trames (état, distances, trames coupées, octets perdus) et appels au serveur. `pyserial` est remplacé par un module vide : aucun port n'est ouvert. Côté serveur : `server/tests/functional/veille.spec.ts` (persistance, expiration).
