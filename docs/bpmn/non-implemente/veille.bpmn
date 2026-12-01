@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P11_veille_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
+  <bpmn:collaboration id="P11_veille_collab">
+    <bpmn:participant id="P11_veille_pool" name="Passer en mode veille avec photos" processRef="P11_veille" />
+  </bpmn:collaboration>
+  <bpmn:process id="P11_veille" name="Passer en mode veille avec photos" isExecutable="false">
+    <bpmn:documentation>Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.</bpmn:documentation>
+    <bpmn:laneSet id="P11_veille_voies">
+      <bpmn:lane id="P11_veille_voie_capteur" name="Capteur de présence (prévu)">
+        <bpmn:flowNodeRef>P11_veille_d2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_t7</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P11_veille_voie_utilisateur" name="Utilisateur">
+        <bpmn:flowNodeRef>P11_veille_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_t1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P11_veille_voie_serveur" name="Serveur AdonisJS">
+        <bpmn:flowNodeRef>P11_veille_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_t5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_gj1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P11_veille_voie_ecran" name="Écran (client Vue)">
+        <bpmn:flowNodeRef>P11_veille_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_v</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_t6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_f</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P11_veille_gj2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P11_veille_d2" name="Présence ou absence détectée"><bpmn:outgoing>P11_veille_flux1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:serviceTask id="P11_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Non implémenté : Prévu par veille.ts:6-7, jamais construit</bpmn:documentation><bpmn:incoming>P11_veille_flux1</bpmn:incoming><bpmn:outgoing>P11_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:startEvent id="P11_veille_d" name="Veille demandée"><bpmn:outgoing>P11_veille_flux3</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:manualTask id="P11_veille_t1" name="Lancer make veille-on ou veille-off"><bpmn:documentation>Fait : Makefile:28-37</bpmn:documentation><bpmn:incoming>P11_veille_flux3</bpmn:incoming><bpmn:outgoing>P11_veille_flux4</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:serviceTask id="P11_veille_t2" name="Enregistrer l’état de veille"><bpmn:documentation>Fait : veille.ts : en mémoire, perdu au redémarrage</bpmn:documentation><bpmn:incoming>P11_veille_flux12</bpmn:incoming><bpmn:outgoing>P11_veille_flux5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P11_veille_t3" name="Interroger l’état toutes les 3 s"><bpmn:documentation>Fait : dashboardStore.ts:71-75</bpmn:documentation><bpmn:incoming>P11_veille_flux5</bpmn:incoming><bpmn:outgoing>P11_veille_flux6</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P11_veille_v" name="Veille active ?"><bpmn:incoming>P11_veille_flux6</bpmn:incoming><bpmn:outgoing>P11_veille_flux7</bpmn:outgoing><bpmn:outgoing>P11_veille_flux8</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P11_veille_t4" name="Afficher le mur de sept photos"><bpmn:documentation>Fait : VeilleView.vue</bpmn:documentation><bpmn:incoming>P11_veille_flux7</bpmn:incoming><bpmn:outgoing>P11_veille_flux9</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P11_veille_t5" name="Servir des photos réduites à 1600 px"><bpmn:documentation>Fait : photos.ts : source abflow, cache disque</bpmn:documentation><bpmn:incoming>P11_veille_flux9</bpmn:incoming><bpmn:outgoing>P11_veille_flux10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P11_veille_t6" name="Afficher le tableau de bord"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P11_veille_flux8</bpmn:incoming><bpmn:outgoing>P11_veille_flux11</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P11_veille_f" name="Écran à jour"><bpmn:incoming>P11_veille_flux13</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="P11_veille_gj1" name=""><bpmn:incoming>P11_veille_flux2</bpmn:incoming><bpmn:incoming>P11_veille_flux4</bpmn:incoming><bpmn:outgoing>P11_veille_flux12</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P11_veille_gj2" name=""><bpmn:incoming>P11_veille_flux10</bpmn:incoming><bpmn:incoming>P11_veille_flux11</bpmn:incoming><bpmn:outgoing>P11_veille_flux13</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="P11_veille_flux1" sourceRef="P11_veille_d2" targetRef="P11_veille_t7" />
+    <bpmn:sequenceFlow id="P11_veille_flux2" sourceRef="P11_veille_t7" targetRef="P11_veille_gj1" />
+    <bpmn:sequenceFlow id="P11_veille_flux3" sourceRef="P11_veille_d" targetRef="P11_veille_t1" />
+    <bpmn:sequenceFlow id="P11_veille_flux4" sourceRef="P11_veille_t1" targetRef="P11_veille_gj1" />
+    <bpmn:sequenceFlow id="P11_veille_flux5" sourceRef="P11_veille_t2" targetRef="P11_veille_t3" />
+    <bpmn:sequenceFlow id="P11_veille_flux6" sourceRef="P11_veille_t3" targetRef="P11_veille_v" />
+    <bpmn:sequenceFlow id="P11_veille_flux7" name="Oui" sourceRef="P11_veille_v" targetRef="P11_veille_t4" />
+    <bpmn:sequenceFlow id="P11_veille_flux8" name="Non" sourceRef="P11_veille_v" targetRef="P11_veille_t6" />
+    <bpmn:sequenceFlow id="P11_veille_flux9" sourceRef="P11_veille_t4" targetRef="P11_veille_t5" />
+    <bpmn:sequenceFlow id="P11_veille_flux10" sourceRef="P11_veille_t5" targetRef="P11_veille_gj2" />
+    <bpmn:sequenceFlow id="P11_veille_flux11" sourceRef="P11_veille_t6" targetRef="P11_veille_gj2" />
+    <bpmn:sequenceFlow id="P11_veille_flux12" sourceRef="P11_veille_gj1" targetRef="P11_veille_t2" />
+    <bpmn:sequenceFlow id="P11_veille_flux13" sourceRef="P11_veille_gj2" targetRef="P11_veille_f" />
+    <bpmn:textAnnotation id="P11_veille_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P11_veille_diagram">
+    <bpmndi:BPMNPlane id="P11_veille_plane" bpmnElement="P11_veille_collab">
+      <bpmndi:BPMNShape id="P11_veille_pool_di" bpmnElement="P11_veille_pool" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="2010" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_voie_capteur_di" bpmnElement="P11_veille_voie_capteur" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="1980" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_voie_utilisateur_di" bpmnElement="P11_veille_voie_utilisateur" isHorizontal="true">
+        <dc:Bounds x="70" y="160" width="1980" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_voie_serveur_di" bpmnElement="P11_veille_voie_serveur" isHorizontal="true">
+        <dc:Bounds x="70" y="280" width="1980" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_voie_ecran_di" bpmnElement="P11_veille_voie_ecran" isHorizontal="true">
+        <dc:Bounds x="70" y="400" width="1980" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_d2_di" bpmnElement="P11_veille_d2" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t7_di" bpmnElement="P11_veille_t7" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+        <dc:Bounds x="330" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_d_di" bpmnElement="P11_veille_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t1_di" bpmnElement="P11_veille_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="330" y="180" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t2_di" bpmnElement="P11_veille_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t3_di" bpmnElement="P11_veille_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="900" y="420" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_v_di" bpmnElement="P11_veille_v" isMarkerVisible="true">
+        <dc:Bounds x="1140" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1068" y="416" width="95" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t4_di" bpmnElement="P11_veille_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1280" y="420" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t5_di" bpmnElement="P11_veille_t5" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1470" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_t6_di" bpmnElement="P11_veille_t6" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1280" y="540" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_f_di" bpmnElement="P11_veille_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1907" y="442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_gj1_di" bpmnElement="P11_veille_gj1" isMarkerVisible="true">
+        <dc:Bounds x="570" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P11_veille_gj2_di" bpmnElement="P11_veille_gj2" isMarkerVisible="true">
+        <dc:Bounds x="1710" y="435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P11_veille_flux1_di" bpmnElement="P11_veille_flux1">
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="330" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux2_di" bpmnElement="P11_veille_flux2">
+        <di:waypoint x="480" y="100" />
+        <di:waypoint x="545" y="100" />
+        <di:waypoint x="545" y="340" />
+        <di:waypoint x="570" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux3_di" bpmnElement="P11_veille_flux3">
+        <di:waypoint x="233" y="220" />
+        <di:waypoint x="330" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux4_di" bpmnElement="P11_veille_flux4">
+        <di:waypoint x="480" y="220" />
+        <di:waypoint x="545" y="220" />
+        <di:waypoint x="545" y="340" />
+        <di:waypoint x="570" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux5_di" bpmnElement="P11_veille_flux5">
+        <di:waypoint x="860" y="340" />
+        <di:waypoint x="875" y="340" />
+        <di:waypoint x="875" y="460" />
+        <di:waypoint x="900" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux6_di" bpmnElement="P11_veille_flux6">
+        <di:waypoint x="1050" y="460" />
+        <di:waypoint x="1140" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux7_di" bpmnElement="P11_veille_flux7">
+        <di:waypoint x="1190" y="460" />
+        <di:waypoint x="1280" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1196" y="441" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux8_di" bpmnElement="P11_veille_flux8">
+        <di:waypoint x="1165" y="485" />
+        <di:waypoint x="1165" y="580" />
+        <di:waypoint x="1280" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1169" y="491" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux9_di" bpmnElement="P11_veille_flux9">
+        <di:waypoint x="1430" y="460" />
+        <di:waypoint x="1445" y="460" />
+        <di:waypoint x="1445" y="340" />
+        <di:waypoint x="1470" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux10_di" bpmnElement="P11_veille_flux10">
+        <di:waypoint x="1620" y="340" />
+        <di:waypoint x="1685" y="340" />
+        <di:waypoint x="1685" y="460" />
+        <di:waypoint x="1710" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux11_di" bpmnElement="P11_veille_flux11">
+        <di:waypoint x="1430" y="580" />
+        <di:waypoint x="1685" y="580" />
+        <di:waypoint x="1685" y="460" />
+        <di:waypoint x="1710" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux12_di" bpmnElement="P11_veille_flux12">
+        <di:waypoint x="620" y="340" />
+        <di:waypoint x="710" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P11_veille_flux13_di" bpmnElement="P11_veille_flux13">
+        <di:waypoint x="1760" y="460" />
+        <di:waypoint x="1907" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P11_veille_legende_di" bpmnElement="P11_veille_legende">
+        <dc:Bounds x="70" y="660" width="760" height="30" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
