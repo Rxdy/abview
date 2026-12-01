@@ -31,6 +31,14 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'jsdom'
+    environment: 'jsdom',
+    // Mesurée par `npm run coverage` (CI). Seuils réglés un peu sous le niveau atteint le 01/12/2026
+    // (lignes 94,6 %, branches 87,6 %, fonctions 93,6 %, instructions 93,6 %) : ils empêchent de reculer.
+    // À relever quand le niveau monte, jamais à baisser pour faire passer un changement.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'json-summary'],
+      thresholds: { lines: 94, branches: 86, functions: 92, statements: 93 },
+    },
   },
 })

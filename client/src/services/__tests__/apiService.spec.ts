@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { apiService } from '../apiService'
+import { apiService, urlApi } from '../apiService'
 
 // Mock fetch globally
 global.fetch = vi.fn()
@@ -221,6 +221,67 @@ describe('apiService', () => {
 
         await expect(apiService.get('/test')).rejects.toThrow(`HTTP error! status: ${status}`)
       }
+    })
+  })
+
+  describe('PUT requests', () => {
+    it('envoie le corps en JSON, avec les en-têtes ajoutés (jeton)', async () => {
+      ;(global.fetch as any).mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'x' }) })
+
+      const result = await apiService.put('/configurations/x', { nom: 'X' }, { Authorization: 'Bearer secret' })
+
+      expect(result).toEqual({ id: 'x' })
+      const [url, options] = (global.fetch as any).mock.calls[0]
+      expect(url).toContain('/configurations/x')
+      expect(options.method).toBe('PUT')
+      expect(options.headers).toEqual({ 'Content-Type': 'application/json', Authorization: 'Bearer secret' })
+      expect(JSON.parse(options.body)).toEqual({ nom: 'X' })
+    })
+
+    it('sans en-tête supplémentaire : seulement le type JSON', async () => {
+      ;(global.fetch as any).mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+      await apiService.put('/x', {})
+
+      expect((global.fetch as any).mock.calls[0][1].headers).toEqual({ 'Content-Type': 'application/json' })
+    })
+
+    it('lève l’erreur HTTP (jeton refusé, écriture désactivée)', async () => {
+      for (const status of [401, 503]) {
+        ;(global.fetch as any).mockResolvedValueOnce({ ok: false, status })
+        await expect(apiService.put('/x', {})).rejects.toThrow(`HTTP error! status: ${status}`)
+      }
+    })
+
+    it('réseau coupé : l’erreur du navigateur remonte telle quelle', async () => {
+      ;(global.fetch as any).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      await expect(apiService.put('/x', {})).rejects.toThrow('Failed to fetch')
+    })
+  })
+
+  describe('DELETE avec en-têtes', () => {
+    it('transmet les en-têtes (jeton)', async () => {
+      ;(global.fetch as any).mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+      await apiService.delete('/configurations/x', { Authorization: 'Bearer secret' })
+
+      expect((global.fetch as any).mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer secret' })
+    })
+
+    it('sans en-tête : une liste vide, pas d’erreur', async () => {
+      ;(global.fetch as any).mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+      await apiService.delete('/x')
+
+      expect((global.fetch as any).mock.calls[0][1].headers).toEqual({})
+    })
+  })
+
+  describe('urlApi', () => {
+    it('un chemin du serveur prend l’adresse de l’API', () => {
+      expect(urlApi('/photos/1.jpg')).toMatch(/\/photos\/1\.jpg$/)
+    })
+
+    it('une adresse complète ou une image intégrée reste telle quelle', () => {
+      expect(urlApi('https://exemple.fr/a.jpg')).toBe('https://exemple.fr/a.jpg')
+      expect(urlApi('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
     })
   })
 })
