@@ -28,6 +28,8 @@ services:
             - NODE_ENV=production
             - PORT=3333
             - HOST=0.0.0.0
+            # Statistiques et archives du récap annuel : dans le volume ./donnees, gardées entre deux mises à jour de l'image
+            - RECAP_DIR=/app/donnees/recap
             - LOG_LEVEL=info
             - APP_KEY=${APP_KEY:?APP_KEY manquant (Doppler, projet abview)}
             - DB_HOST=${DB_HOST:-127.0.0.1}

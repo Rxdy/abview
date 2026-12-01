@@ -2,6 +2,7 @@ import router from '@adonisjs/core/services/router'
 import server from '@adonisjs/core/services/server'
 import WeatherService from '#services/weather'
 import StatsService from '#services/stats'
+import GoogleCalendarService from '#services/calendar'
 
 /**
  * Error handler
@@ -36,3 +37,8 @@ WeatherService.startRefresh()
  * Start stats archiving check
  */
 StatsService.startArchivingCheck()
+
+/**
+ * Start events archiving check (agenda de l'année qui se termine, pour le récap annuel)
+ */
+GoogleCalendarService.startArchivingCheck()

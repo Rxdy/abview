@@ -12,8 +12,12 @@ test.group('StatsService', (group) => {
     originalCwd = process.cwd()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-stats-'))
     process.chdir(tmpDir)
+    const recapAvant = process.env.RECAP_DIR
+    delete process.env.RECAP_DIR
     return () => {
       process.chdir(originalCwd)
+      if (recapAvant === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = recapAvant
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })
@@ -106,13 +110,71 @@ test.group('StatsService', (group) => {
     assert.equal(stats.tasks[0].completed, 0)
   })
 
-  test('getPastYearStats retourne les données courantes si aucune archive', ({ assert }) => {
+  test('getPastYearStats retourne null sans archive : jamais les données de l’année en cours', ({
+    assert,
+  }) => {
     const service = new StatsService()
     service.recordTaskCreated('list-1', 'Rudy', 'task-1')
 
-    const past = service.getPastYearStats()
-    assert.isNotNull(past)
-    assert.equal(past!.year, new Date().getFullYear() - 1)
+    assert.isNull(service.getPastYearStats())
+  })
+
+  test('getPastYearWeatherStats retourne null sans archive', ({ assert }) => {
+    const service = new StatsService()
+    service.recordWeatherDay({
+      datetime: '2026-06-01',
+      temp: 20,
+      tempmax: 25,
+      tempmin: 15,
+      humidity: 50,
+      precip: 0,
+      precipProb: 10,
+      windSpeed: 5,
+      windGust: 8,
+      description: 'Clear sky',
+      icon: 'clear-day',
+      sunrise: '06:00',
+      sunset: '21:00',
+    })
+
+    assert.isNull(service.getPastYearWeatherStats())
+  })
+
+  test('archiveTaskStats archive les tâches de leur propre année (rattrapage) et repart de l’année en cours', ({
+    assert,
+  }) => {
+    const service = new StatsService()
+    const anneeCourante = new Date().getFullYear()
+    const recapDir = path.join(tmpDir, 'app', 'database', 'recap')
+    fs.writeFileSync(
+      path.join(recapDir, 'yearly-stats.json'),
+      JSON.stringify({
+        year: anneeCourante - 1,
+        tasks: [
+          {
+            listId: 'l1',
+            listTitle: 'Courses',
+            created: 3,
+            completed: 2,
+            createdIds: ['a'],
+            completedIds: ['b'],
+          },
+        ],
+        userStats: [],
+        listStats: [],
+      })
+    )
+
+    service.checkAndArchiveIfNeeded()
+
+    const archive = JSON.parse(
+      fs.readFileSync(path.join(recapDir, `yearly-stats-${anneeCourante - 1}.json`), 'utf8')
+    )
+    assert.equal(archive.year, anneeCourante - 1)
+    assert.equal(archive.tasks[0].created, 3)
+    assert.equal(service.getCurrentYearStats().year, anneeCourante)
+    assert.lengthOf(service.getCurrentYearStats().tasks, 0)
+    assert.isNotNull(service.getPastYearStats())
   })
 
   test('getPastYearStats lit une archive existante et génère userStats/listStats', ({ assert }) => {
@@ -193,8 +255,7 @@ test.group('StatsService', (group) => {
       sunset: '21:00',
     })
 
-    const weatherStats = service.getPastYearWeatherStats()
-    // Pas d'archive l'an dernier -> retombe sur les données courantes
+    const weatherStats = service.getCurrentYearWeatherStats()
     assert.isNotNull(weatherStats)
     assert.equal(weatherStats!.days.length, 1)
     assert.isTrue(weatherStats!.days[0].isSunny)
@@ -222,7 +283,7 @@ test.group('StatsService', (group) => {
       sunset: '21:00',
     })
 
-    const weatherStats = service.getPastYearWeatherStats()
+    const weatherStats = service.getCurrentYearWeatherStats()
     assert.isTrue(weatherStats!.days[0].isRainy)
     assert.isFalse(weatherStats!.days[0].isSunny)
     assert.equal(weatherStats!.rainyDays, 1)
@@ -248,7 +309,7 @@ test.group('StatsService', (group) => {
     service.recordWeatherDay(day)
     service.recordWeatherDay(day)
 
-    const weatherStats = service.getPastYearWeatherStats()
+    const weatherStats = service.getCurrentYearWeatherStats()
     assert.equal(weatherStats!.days.length, 1)
   })
 
@@ -350,9 +411,8 @@ test.group('StatsService', (group) => {
       })
     )
 
-    // Pas d'archive pour pastYear : getPastYearWeatherStats retombe sur le fichier
-    // courant, qui doit être archivé automatiquement puis repartir vierge.
-    const stats = service.getPastYearWeatherStats()
+    // Le fichier courant date de l'an dernier : à la lecture il est archivé automatiquement puis repart vierge.
+    const stats = service.getCurrentYearWeatherStats()
 
     assert.isNotNull(stats)
     assert.deepEqual(stats!.days, [])
@@ -370,7 +430,7 @@ test.group('StatsService', (group) => {
       '{invalid'
     )
 
-    const stats = service.getPastYearWeatherStats()
+    const stats = service.getCurrentYearWeatherStats()
     assert.isNotNull(stats)
     assert.deepEqual(stats!.days, [])
     assert.equal(stats!.averageTemp, 15)
@@ -438,7 +498,7 @@ test.group('StatsService', (group) => {
     })
 
     // 1 jour ensoleillé sur 2 = 50 % → entre 40 et 60 %
-    const stats = service.getPastYearWeatherStats()
+    const stats = service.getCurrentYearWeatherStats()
     assert.equal(stats!.description, 'ensoleillée avec quelques nuages')
   })
 
@@ -462,7 +522,7 @@ test.group('StatsService', (group) => {
     })
 
     // Ni pluvieux ni ensoleillé → 0 % des deux côtés
-    const stats = service.getPastYearWeatherStats()
+    const stats = service.getCurrentYearWeatherStats()
     assert.isFalse(stats!.days[0].isRainy)
     assert.isFalse(stats!.days[0].isSunny)
     assert.equal(stats!.description, 'variable')

@@ -15,9 +15,13 @@ test.group('GoogleTasksService', (group) => {
     originalCwd = process.cwd()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-tasks-'))
     process.chdir(tmpDir)
+    const recapAvant = process.env.RECAP_DIR
+    delete process.env.RECAP_DIR
     return () => {
       google.tasks = originalTasks
       process.chdir(originalCwd)
+      if (recapAvant === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = recapAvant
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })
