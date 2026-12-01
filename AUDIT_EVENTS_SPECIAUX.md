@@ -1,60 +1,43 @@
-# Audit des Événements Spéciaux (Jours Fériés & Fêtes)
+# Audit des événements spéciaux (jours fériés et fêtes)
 
-## ✅ Fonctions Implémentées
+*État de `dev` au 01/12/2026. Fichiers : `client/src/utils/holidays.ts` (dates), `client/src/utils/categories.ts` (image par catégorie), `scripts/cartes/generer.mjs` (génération des images).*
 
-### Calculs de Dates
-- `calculateEasterDate(year)`: Calcul précis de Pâques (algorithme de Gauss)
-- `calculateRamadanDates(year)`: Approximation Ramadan (cycles lunaires)
-- `calculateLentStart(year)`: Calcul du Carême (40 jours avant Pâques)
-- `getFrenchHolidays(year)`: Tous les jours fériés français officiels
-- `isHoliday(date, year)`: Vérification si une date est fériée
-- `getAllSpecialEvents(year)`: Récupération de tous les événements spéciaux
+## Ce qui existe
 
-### Événements Couvert
-- **Religieux**: Pâques, Lundi de Pâques, Ascension, Pentecôte, Assomption, Toussaint, Noël, Ramadan, Carême
-- **Nationaux**: Jour de l'An, Fête du Travail, Victoire 1945, Fête Nationale, Armistice 1918
+### Calculs de dates (`holidays.ts`)
+- `calculateEasterDate(year)` : Pâques, algorithme de Gauss.
+- `calculateRamadanDates(year)` et `calculateRamadanStart(year)` : Ramadan, **approximation lunaire** (voir « Écarts connus »).
+- `calculateLentStart(year)` : début du Carême.
+- `getFrenchHolidays(year)` : **toutes** les fêtes de l'année, fériés comme fêtes religieuses (début du Carême, début et fin du Ramadan) et Halloween.
+- `getAllSpecialEvents(year)` : simple alias de `getFrenchHolidays`.
+- `isHoliday(date)` : la fête d'un jour donné (jour et mois, sans l'année), sinon `null`.
 
-## 🖼️ Images Disponibles vs Manquantes
+### Fêtes couvertes et leur image
+| Fête | Catégorie | Image (`assets/card/{light,dark}/`) |
+|---|---|---|
+| Jour de l'An | `newyear` | `newyear.webp` |
+| Pâques, lundi de Pâques | `easter` | `paques.webp` |
+| Fête du Travail | `labor` | `labor.webp` |
+| Victoire 1945, Armistice 1918 | `victory`, `armistice` | `memorial.webp` (commune) |
+| Fête Nationale | `bastille` | `bastille.webp` |
+| Ascension, Assomption, Toussaint | `catholic` | `catholique.webp` |
+| Pentecôte | `pentecote` | `pentecote.webp` |
+| Halloween | `halloween` | `halloween.webp` |
+| Noël | `christmas` | `christmas.webp` |
+| Début du Carême | `lent` | `careme.webp` |
+| Début et fin du Ramadan | `ramadan` | `ramadan.webp` |
+| Anniversaires | `birthday` | `anniversaire.webp` |
 
-### Images Existantes (`/clientv3/src/assets/card/light/`)
-- ✅ anniversaire.png
-- ✅ newyear.png
-- ✅ paques.png (easter)
+Les 12 images existent en version jour et nuit et sont branchées. Le test « toutes les catégories de `getFrenchHolidays` ont une image jour et nuit » (`holidays.spec.ts`) échoue si une fête n'en a pas.
 
-### Images Manquantes (Catégories sans image dédiée)
-- ❌ newyear (Jour de l'An)
-- ❌ labor (Fête du Travail)
-- ❌ victory (Victoire 1945)
-- ❌ bastille (Fête Nationale)
-- ❌ armistice (Armistice 1918)
-- ❌ catholic (Assomption, Toussaint, Ascension, Pentecôte)
-- ❌ caresme (lent)
-- ❌ national (générique national)
-- ❌ noel (christmas)
-- ❌ paques (easter)
-- ❌ ramadan
+### Tests
+`holidays.spec.ts` (36 tests) couvre les calculs de dates et le lien avec les images ; `categories.spec.ts` couvre le choix de l'image.
 
-## 📋 TODO - Images Manquantes
+## Écarts connus (suivis dans des issues)
+- **Pentecôte** (#103) : le code calcule Pâques + 49 jours, soit le **dimanche** de Pentecôte, alors que le jour férié est le **lundi** (Pâques + 50). Le commentaire dit l'inverse du calcul.
+- **Ramadan** (#114) : dates par approximation lunaire, un à deux jours d'écart possibles. Piste : le calendrier `islamic-umalqura` de `Intl.DateTimeFormat`.
+- **Fêtes absentes** (#114) : Mardi gras, Saint-Valentin, fête des mères.
 
-- [ ] Créer image pour "labor" (Fête du Travail)
-- [ ] Créer image pour "victory" (Victoire 1945)
-- [ ] Créer image pour "bastille" (Fête Nationale)
-- [ ] Créer image pour "armistice" (Armistice 1918)
-- [ ] Créer image générique pour "catholic" (fêtes religieuses chrétiennes)
-- [ ] Créer image pour "caresme" (lent)
-- [ ] Créer image pour "national" (générique national)
-- [ ] Créer image pour "noel" (christmas)
-- [ ] Créer image pour "ramadan"
-
-## 🔍 État du Système
-
-- **Fonctionnalité**: ✅ Complète et opérationnelle
-- **Images**: ⚠️ Partiellement complète (3/12 catégories)
-- **Tests**: ❌ Aucun test spécifique pour les fonctions holidays
-- **Performance**: ✅ Calculs optimisés (cache possible)
-
-## 🎯 Recommandations
-
-1. **Priorité haute**: Créer les images manquantes pour une expérience visuelle complète
-2. **Priorité moyenne**: Ajouter des tests unitaires pour les fonctions de calcul de dates
-3. **Priorité basse**: Optimiser avec cache pour les calculs répétés
+## Recommandations
+1. Traiter #114 et #103 ensemble (même fichier).
+2. Pas de cache à ajouter : les calculs sont instantanés.

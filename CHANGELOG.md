@@ -15,7 +15,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ### Modifié
 - **Node 26** pour l'image et la CI (AdonisJS 7 demande Node 24 ou plus)
 - **Dépendances à jour** : googleapis 190, vite 7.3, vitest 5, jsdom 31, vue 3.5
-- **Publication par version** : les images ne sont construites que sur un tag `vX.Y.Z` (`scripts/release.sh X.Y.Z`), avec une Release GitHub ; un push sur `main` ne déploie plus rien
+- **Publication par version** : les images sont construites **une seule fois**, à la fusion dans `dev` (seuls les services dont les sources ont changé), puis promues par étiquettes sans être reconstruites : `staging` (fusion dans `staging`), `prod` et `latest` (fusion dans `main`). Une version (`scripts/release.sh X.Y.Z`) pose le tag `vX.Y.Z` sur `main` ; la CI crée alors la Release GitHub, sans rien reconstruire
 
 ---
 

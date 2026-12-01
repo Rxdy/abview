@@ -91,7 +91,6 @@ router.get('/logs-files', logsController.getLogFiles.bind(logsController))
 
 // Route de debug pour voir globalLastRefresh
 router.get('/debug/last-refresh', async ({ response }) => {
-  response.header('Access-Control-Allow-Origin', '*')
   return response.json({ globalLastRefresh })
 })
 
@@ -109,32 +108,13 @@ router.get('/progress/sync', async ({ response }) => {
       progress: Math.min((elapsed / PROGRESS_CYCLE_DURATION) * 100, 100),
     }
 
-    // Headers CORS explicites
-    response.header('Access-Control-Allow-Origin', '*')
-    response.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-    response.header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-
     console.log('Progress sync response:', data)
     return response.json(data)
   } catch (error) {
     console.error('Erreur dans /progress/sync:', error)
 
-    // Headers CORS même en cas d'erreur
-    response.header('Access-Control-Allow-Origin', '*')
-    response.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-    response.header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-
     return response.status(500).json({ error: 'Internal server error' })
   }
-})
-
-// Nouvelle route temporaire pour capturer le code d'autorisation OAuth
-router.get('/oauth2callback', async ({ request, response }) => {
-  const code = request.input('code')
-  if (code) {
-    return response.send(`Code d'autorisation : ${code}`)
-  }
-  return response.status(400).send("Aucun code d'autorisation fourni")
 })
 
 // Exports pour les contrôleurs

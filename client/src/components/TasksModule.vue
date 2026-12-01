@@ -6,9 +6,9 @@
       <div class="loading-text">Chargement...</div>
     </div>
 
-    <!-- Error State -->
+    <!-- Error State : seulement s'il n'y a rien à montrer ; sinon on garde les dernières tâches avec un badge -->
     <ErrorDisplay
-      v-else-if="tasksStore.error"
+      v-else-if="tasksStore.error && !tasksStore.horsLigne"
       type="network"
     />
 
@@ -17,6 +17,8 @@
       v-else-if="groupedLists.length === 0"
       type="no-data"
     />
+
+    <HorsLigneBadge v-if="tasksStore.horsLigne" :depuis="tasksStore.derniereReussite" />
 
     <!-- Tasks Content -->
     <div class="progress-bar" v-if="showProgress" :class="{ 'progress-left': progressSide === 'left', 'progress-right': progressSide === 'right' }">
@@ -56,6 +58,7 @@ import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { largeurCartes, CARTE_MINI, ECART } from '../utils/cartesTaches';
 import { useTasksStore } from '../stores/tasksStore';
 import ErrorDisplay from './ErrorDisplay.vue';
+import HorsLigneBadge from './HorsLigneBadge.vue';
 import TaskList from './TaskList.vue';
 
 /**

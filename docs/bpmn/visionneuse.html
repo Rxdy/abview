@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schémas BPMN</title>
+<style>
+:root{--fond:#fff;--texte:#1d1d1f;--bord:#d0d0d5;--panneau:#f5f5f7;--accent:#2563eb}
+@media (prefers-color-scheme:dark){:root{--fond:#1c1c1e;--texte:#f2f2f7;--bord:#3a3a3c;--panneau:#2c2c2e;--accent:#6ea8fe}}
+*{box-sizing:border-box}body{margin:0;display:flex;height:100vh;font:14px system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+nav{width:270px;overflow:auto;background:var(--panneau);border-right:1px solid var(--bord);padding:8px;flex:none}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:7px 9px;border-radius:6px;cursor:pointer;font:inherit}
+nav input{width:100%;margin:2px 0 6px;padding:7px 9px;border:1px solid var(--bord);border-radius:6px;background:var(--fond);color:var(--texte);font:inherit;position:sticky;top:0;z-index:2}
+nav summary{cursor:pointer;font-weight:600;padding:8px 6px 6px;list-style:none;display:flex;align-items:center;gap:6px;background:var(--panneau)}nav summary::-webkit-details-marker{display:none}nav summary::before{content:'▸';font-size:11px;transition:transform .15s}nav details[open]>summary::before{transform:rotate(90deg)}
+nav summary::after{content:'';width:9px;height:9px;border-radius:50%;margin-left:auto}nav summary.s-termine::after{background:#2e7d32}nav summary.s-partiel::after{background:#d08a00}nav summary.s-non-implemente::after{background:#c62828}
+nav button.actif{background:var(--accent);color:#fff}nav button:hover:not(.actif){background:var(--bord)}nav .tab{font-weight:600;margin-bottom:4px}
+main{flex:1;position:relative;overflow:hidden;cursor:grab;background:#fff}main.glisse{cursor:grabbing}
+img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.barre{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:2}
+.barre button{border:1px solid var(--bord);background:var(--panneau);color:var(--texte);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+.aide{position:absolute;left:12px;bottom:10px;color:#555;font-size:12px;background:#fffc;padding:3px 8px;border-radius:6px}
+kbd{font:10px/1 ui-monospace,monospace;opacity:.55;border:1px solid currentColor;border-radius:3px;padding:1px 4px;margin-left:7px;vertical-align:1px}.actif kbd{opacity:.8}
+#tableau{flex:1;overflow:auto;padding:20px 28px 40px;display:none}#tableau.visible{display:block}
+#tableau h1{font-size:20px;margin:0}#tableau h2{font-size:14px;margin:26px 0 8px}
+.tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tete .etat{border:1px solid var(--bord);background:var(--panneau);border-radius:6px;padding:6px 10px;font-size:12px}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.kpi{background:var(--panneau);border:1px solid var(--bord);border-radius:8px;padding:10px 14px;min-width:150px}.kpi b{display:block;font-size:26px;font-weight:600}.kpi span{font-size:12px;opacity:.75}
+.bar{display:flex;gap:2px;height:14px;margin:6px 0}.bar span{border-radius:3px;min-width:3px}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}.legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tableau table{border-collapse:collapse;width:100%;font-size:13px}#tableau th{text-align:left;cursor:pointer;padding:6px 8px;border-bottom:1px solid var(--bord);user-select:none}#tableau td{padding:6px 8px;border-bottom:1px solid var(--bord)}
+#tableau tr.ligne{cursor:pointer}#tableau tr.ligne:hover td{background:var(--panneau)}#tableau td .bar{margin:0;min-width:120px}.cel{display:flex;align-items:center;gap:8px}.cel .bar{flex:1}.cel em{font-style:normal;min-width:38px;text-align:right}
+#tableau details{border-bottom:1px solid var(--bord);padding:6px 0}#tableau summary{cursor:pointer}#tableau li{margin:3px 0}
+.ax{stroke:var(--bord);stroke-width:1}.tx{fill:var(--texte);font-size:11px;opacity:.8}.tx.fort{opacity:1;font-weight:600;font-size:12px}.courbe{fill:none;stroke:var(--accent);stroke-width:2}.pt{fill:var(--accent);stroke:var(--fond);stroke-width:2}
+@media (max-width:700px){nav{width:150px}}
+</style></head><body>
+<nav><button id="btn-tab" class="tab" title="Tableau de bord (T)">📊 Tableau de bord<kbd>T</kbd></button><input id="cherche" type="search" placeholder="Rechercher un processus ( / )" autocomplete="off"><div id="liste"></div></nav>
+<main id="zone"><div class="barre"><button id="moins" title="Dézoomer (-)">−<kbd>-</kbd></button><button id="plus" title="Zoomer (+)">+<kbd>+</kbd></button><button id="ajuster" title="Ajuster (F)">Ajuster<kbd>F</kbd></button><button id="cent" title="Taille réelle (N)">100 %<kbd>N</kbd></button></div>
+<img id="img" alt=""><div class="aide">Molette : zoom · glisser : déplacer · double-clic : ajuster · ↑ ↓ : schéma suivant ou précédent · / : rechercher</div></main>
+<section id="tableau"></section>
+<script>
+const SCHEMAS=[{"id":"anniversaires","titre":"Fêter les anniversaires","cle":"termine","statut":"Terminé","src":"termine/anniversaires.svg"},{"id":"configuration","titre":"Changer la disposition de l’écran","cle":"termine","statut":"Terminé","src":"termine/configuration.svg"},{"id":"deploiement","titre":"Publier une modification sur le Pi","cle":"termine","statut":"Terminé","src":"termine/deploiement.svg"},{"id":"date-heure","titre":"Afficher la date, l’heure et l’actualisation","cle":"termine","statut":"Terminé","src":"termine/date-heure.svg"},{"id":"agenda","titre":"Afficher l’agenda sur 8 jours","cle":"partiel","statut":"Partiel","src":"partiel/agenda.svg"},{"id":"horaires","titre":"Afficher le planning de travail et de garde","cle":"partiel","statut":"Partiel","src":"partiel/horaires.svg"},{"id":"fetes","titre":"Afficher les fêtes et jours fériés","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/fetes.svg"},{"id":"taches","titre":"Afficher et cocher les tâches","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/taches.svg"},{"id":"meteo","titre":"Afficher la météo","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/meteo.svg"},{"id":"theme","titre":"Basculer entre thème clair et sombre","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/theme.svg"},{"id":"recap-annuel","titre":"Récap de fin d’année","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/recap-annuel.svg"},{"id":"notifications","titre":"Rappeler un événement proche","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/notifications.svg"},{"id":"veille","titre":"Passer en mode veille avec photos","cle":"non-implemente","statut":"Non implémenté","src":"non-implemente/veille.svg"}];
+const SECTIONS=[["termine","Terminé"],["partiel","Partiel"],["non-implemente","Non implémenté"]];
+const IDS=SCHEMAS.map((s)=>s.id);
+const T={"date":"2026-12-01","couverture":{"ok":63,"partiel":7,"manque":7,"hors":0},"statuts":[["termine","Terminé",4],["partiel","Partiel",2],["non-implemente","Non implémenté",7]],"schemas":[{"id":"agenda","titre":"Afficher l’agenda sur 8 jours","statut":"partiel","etapes":11,"ok":9,"partiel":2,"manque":0,"hors":0,"avancement":82},{"id":"fetes","titre":"Afficher les fêtes et jours fériés","statut":"non-implemente","etapes":5,"ok":3,"partiel":1,"manque":1,"hors":0,"avancement":60},{"id":"anniversaires","titre":"Fêter les anniversaires","statut":"termine","etapes":4,"ok":4,"partiel":0,"manque":0,"hors":0,"avancement":100},{"id":"taches","titre":"Afficher et cocher les tâches","statut":"non-implemente","etapes":8,"ok":7,"partiel":0,"manque":1,"hors":0,"avancement":88},{"id":"meteo","titre":"Afficher la météo","statut":"non-implemente","etapes":8,"ok":6,"partiel":1,"manque":1,"hors":0,"avancement":75},{"id":"theme","titre":"Basculer entre thème clair et sombre","statut":"non-implemente","etapes":4,"ok":3,"partiel":0,"manque":1,"hors":0,"avancement":75},{"id":"recap-annuel","titre":"Récap de fin d’année","statut":"non-implemente","etapes":7,"ok":4,"partiel":2,"manque":1,"hors":0,"avancement":57},{"id":"notifications","titre":"Rappeler un événement proche","statut":"non-implemente","etapes":4,"ok":3,"partiel":0,"manque":1,"hors":0,"avancement":75},{"id":"horaires","titre":"Afficher le planning de travail et de garde","statut":"partiel","etapes":4,"ok":3,"partiel":1,"manque":0,"hors":0,"avancement":75},{"id":"configuration","titre":"Changer la disposition de l’écran","statut":"termine","etapes":6,"ok":6,"partiel":0,"manque":0,"hors":0,"avancement":100},{"id":"veille","titre":"Passer en mode veille avec photos","statut":"non-implemente","etapes":7,"ok":6,"partiel":0,"manque":1,"hors":0,"avancement":86},{"id":"deploiement","titre":"Publier une modification sur le Pi","statut":"termine","etapes":6,"ok":6,"partiel":0,"manque":0,"hors":0,"avancement":100},{"id":"date-heure","titre":"Afficher la date, l’heure et l’actualisation","statut":"termine","etapes":3,"ok":3,"partiel":0,"manque":0,"hors":0,"avancement":100}],"reste":[["agenda","Afficher l’agenda sur 8 jours","Garder les dernières données en cache","partiel","Gestion d’erreur côté écran non vérifiée"],["agenda","Afficher l’agenda sur 8 jours","Étaler un événement sur plusieurs jours","partiel","Bug ouvert : l’affichage multi-jours est à vérifier (TODO.md)"],["fetes","Afficher les fêtes et jours fériés","Calculer les dates du Ramadan","partiel","Approximation lunaire : un à deux jours d’écart possibles"],["fetes","Afficher les fêtes et jours fériés","Ajouter Mardi gras, Saint-Valentin, fête des mères","manque","Absents de holidays.ts"],["taches","Afficher et cocher les tâches","Gérer l’erreur réseau et le mode hors ligne","manque","TODO.md : améliorer la gestion des erreurs réseau"],["meteo","Afficher la météo","Choisir la ville à interroger","manque","Ville codée en dur (Saint-Just-Saint-Rambert), non configurable"],["meteo","Afficher la météo","Renvoyer une réponse vide","partiel","weather.ts:111-114 : pas de repli sur la dernière donnée"],["theme","Basculer entre thème clair et sombre","Basculer à l’heure exacte, sans attendre la météo","manque","Minuteur désactivé (main.ts:50) ; sans module météo, aucune bascule"],["recap-annuel","Récap de fin d’année","Lister les événements des 12 derniers mois","partiel","calendar.ts:84-92 : mois glissants, pas d’archive"],["recap-annuel","Récap de fin d’année","Renvoyer l’année en cours à la place","partiel","stats.ts:395 : comportement de test resté en production"],["recap-annuel","Récap de fin d’année","Afficher un repli pour la source vide","manque","PENDING_WORK.md, tâche 7"],["notifications","Rappeler un événement proche","Déclencher le contrôle des événements proches","manque","checkUpcomingEvents n’est appelé nulle part, sauf par les tests"],["horaires","Afficher le planning de travail et de garde","Mettre à jour horaires.json à la main","partiel","Pas de synchronisation automatique ; planning-relay est un outil externe"],["veille","Passer en mode veille avec photos","Appeler la route /veille","manque","Prévu par veille.ts:6-7, jamais construit"]],"historique":[["2026-12-01",82]]};
+const zone=document.getElementById('zone'),img=document.getElementById('img'),liste=document.getElementById('liste'),tab=document.getElementById('tableau'),btnTab=document.getElementById('btn-tab');
+let k=1,x=0,y=0,courant=0,filtre='';
+const norme=(t)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const appliquer=()=>{img.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'};
+const ajuster=()=>{const w=img.naturalWidth||1,h=img.naturalHeight||1;k=Math.min(zone.clientWidth/w,zone.clientHeight/h)*.97;x=(zone.clientWidth-w*k)/2;y=(zone.clientHeight-h*k)/2;appliquer()};
+const zoomer=(f,cx=zone.clientWidth/2,cy=zone.clientHeight/2)=>{const n=Math.min(12,Math.max(.05,k*f));x=cx-(cx-x)*(n/k);y=cy-(cy-y)*(n/k);k=n;appliquer()};
+const choisir=(i)=>{tab.classList.remove('visible');zone.style.display='';btnTab.classList.remove('actif');courant=(i+SCHEMAS.length)%SCHEMAS.length;img.src=SCHEMAS[courant].src;if(img.complete&&img.naturalWidth)ajuster();liste.querySelectorAll('button[data-i]').forEach((b)=>b.classList.toggle('actif',Number(b.dataset.i)===courant));try{history.replaceState(null,'','#'+IDS[courant])}catch(e){}};
+const replies=(()=>{try{return JSON.parse(localStorage.getItem('bpmn-sections-fermees')||'[]')}catch(e){return[]}})();
+const dessinerListe=()=>{liste.innerHTML='';SECTIONS.forEach(([cle,libelle])=>{const tous=SCHEMAS.map((s,i)=>i).filter((i)=>SCHEMAS[i].cle===cle);const mots=norme(filtre).split(/\s+/).filter(Boolean);const index=tous.filter((i)=>mots.every((m)=>norme(SCHEMAS[i].titre).includes(m)));if(!index.length)return;
+const d=document.createElement('details');d.open=!replies.includes(cle)||mots.length>0;
+d.ontoggle=()=>{const f=new Set(replies);d.open?f.delete(cle):f.add(cle);replies.length=0;replies.push(...f);try{localStorage.setItem('bpmn-sections-fermees',JSON.stringify(replies))}catch(e){}};
+const t=document.createElement('summary');t.textContent=libelle+' ('+(index.length===tous.length?index.length:index.length+' sur '+tous.length)+')';t.className='s-'+cle;d.append(t);
+index.forEach((i)=>{const b=document.createElement('button');b.dataset.i=i;b.textContent=SCHEMAS[i].titre;b.onclick=()=>choisir(i);d.append(b)});liste.append(d)});
+if(!liste.children.length){const v=document.createElement('p');v.textContent='Aucun processus ne correspond.';v.style.cssText='padding:8px;opacity:.7';liste.append(v)}
+if(!tab.classList.contains('visible'))liste.querySelectorAll('button[data-i]').forEach((b)=>b.classList.toggle('actif',Number(b.dataset.i)===courant))};
+dessinerListe();
+img.onload=ajuster;
+zone.addEventListener('wheel',(e)=>{e.preventDefault();const r=zone.getBoundingClientRect();zoomer(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let pris=null;
+zone.addEventListener('pointerdown',(e)=>{if(e.target.closest('.barre'))return;pris={x:e.clientX-x,y:e.clientY-y};zone.setPointerCapture(e.pointerId);zone.classList.add('glisse')});
+zone.addEventListener('pointermove',(e)=>{if(!pris)return;x=e.clientX-pris.x;y=e.clientY-pris.y;appliquer()});
+zone.addEventListener('pointerup',()=>{pris=null;zone.classList.remove('glisse')});
+zone.addEventListener('dblclick',ajuster);
+document.getElementById('plus').onclick=()=>zoomer(1.3);document.getElementById('moins').onclick=()=>zoomer(1/1.3);
+document.getElementById('ajuster').onclick=ajuster;
+document.getElementById('cent').onclick=()=>{const cx=zone.clientWidth/2,cy=zone.clientHeight/2;zoomer(1/k,cx,cy)};
+addEventListener('resize',ajuster);
+const cherche=document.getElementById('cherche');
+cherche.oninput=()=>{filtre=cherche.value;dessinerListe()};
+cherche.onkeydown=(e)=>{e.stopPropagation();if(e.key==='Escape'){cherche.value='';filtre='';dessinerListe();cherche.blur()}if(e.key==='Enter'){const b=liste.querySelector('button[data-i]');if(b)choisir(Number(b.dataset.i))}};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e};
+const COUL={ok:'#2e7d32',partiel:'#d08a00',manque:'#c62828',hors:'#8a8a8a'},NOMS={ok:'Fait',partiel:'Partiel',manque:'Non implémenté',hors:'Hors périmètre'};
+const COULSECTION={termine:COUL.ok,partiel:COUL.partiel,'non-implemente':COUL.manque};
+const segments=(parts)=>{const b=el('div','bar');parts.forEach((p)=>{if(!p[1])return;const s=el('span');s.style.flex=String(p[1]);s.style.background=p[0];s.title=p[2]+' : '+p[1];b.append(s)});return b};
+const legende=(parts)=>{const l=el('div','legende');parts.forEach((p)=>{const s=el('span');const i=el('i');i.style.background=p[0];s.append(i,p[2]+' : '+p[1]);l.append(s)});return l};
+const NS='http://www.w3.org/2000/svg';
+const noeud=(n,a)=>{const e=document.createElementNS(NS,n);for(const c in a)e.setAttribute(c,a[c]);return e};
+const courbe=()=>{const h=T.historique,w=620,hh=170,g=40,py=(v)=>hh-24-(v/100)*(hh-44);const svg=noeud('svg',{viewBox:'0 0 '+w+' '+hh});svg.style.cssText='width:100%;max-width:'+w+'px';
+[0,50,100].forEach((v)=>{svg.append(noeud('line',{x1:g,x2:w-10,y1:py(v),y2:py(v),class:'ax'}));const t=noeud('text',{x:g-6,y:py(v)+4,'text-anchor':'end',class:'tx'});t.textContent=v+' %';svg.append(t)});
+const t0=Date.parse(h[0][0]),t1=Date.parse(h[h.length-1][0]);const px=(d)=>h.length<2||t1===t0?(g+w-10)/2:g+((Date.parse(d)-t0)/(t1-t0))*(w-10-g);
+svg.append(noeud('polyline',{points:h.map((p)=>px(p[0])+','+py(p[1])).join(' '),class:'courbe'}));
+h.forEach((p)=>{const c=noeud('circle',{cx:px(p[0]),cy:py(p[1]),r:4,class:'pt'});const ti=noeud('title',{});ti.textContent=p[0]+' : '+p[1]+' % fait';c.append(ti);svg.append(c)});
+const d=noeud('text',{x:g,y:hh-6,class:'tx'});d.textContent=h[0][0];svg.append(d);
+if(h.length>1){const f=noeud('text',{x:w-10,y:hh-6,'text-anchor':'end',class:'tx'});f.textContent=h[h.length-1][0];svg.append(f)}
+const dernier=h[h.length-1],l=noeud('text',{x:Math.min(px(dernier[0]),w-40),y:py(dernier[1])-10,'text-anchor':'middle',class:'tx fort'});l.textContent=dernier[1]+' %';svg.append(l);return svg};
+let tri='statut',sens=1;
+const ORDRE=SECTIONS.map((s)=>s[0]);
+const VAL={statut:(s)=>ORDRE.indexOf(s.statut),titre:(s)=>norme(s.titre),etapes:(s)=>s.etapes,avancement:(s)=>s.avancement};
+const dessinerTableau=()=>{tab.innerHTML='';
+const tete=el('div','tete');tete.append(el('h1',null,'Tableau de bord'),el('span','etat','au '+T.date));tab.append(tete);
+const c=T.couverture,perim=c.ok+c.partiel+c.manque,etapes=perim+c.hors,fait=Math.round(c.ok/Math.max(1,perim)*100);
+const termines=T.statuts.find((s)=>s[0]==='termine')[2];
+const kpis=el('div','kpis');[[fait+' %','du périmètre est fait'],[String(c.partiel+c.manque),'étapes à faire ou à finir'],[termines+' / '+SCHEMAS.length,'schémas terminés']].forEach((k)=>{const d=el('div','kpi');d.append(el('b',null,k[0]),el('span',null,k[1]));kpis.append(d)});tab.append(kpis);
+tab.append(el('h2',null,'Couverture des '+etapes+' étapes'));const cp=['ok','partiel','manque','hors'].map((k)=>[COUL[k],c[k],NOMS[k]]);tab.append(segments(cp),legende(cp));
+tab.append(el('h2',null,'Les '+SCHEMAS.length+' schémas par section'));const sp=T.statuts.map((s)=>[COULSECTION[s[0]],s[2],s[1]]);tab.append(segments(sp),legende(sp));
+tab.append(el('h2',null,'Part du périmètre fait, au fil du temps'));tab.append(courbe());
+if(T.historique.length<2)tab.append(el('p','etat','Un seul point pour l’instant : la courbe se dessine à mesure que l’avancement change.'));
+tab.append(el('h2',null,'Par processus'));
+const table=el('table'),thead=el('tr');[['titre','Processus'],['statut','Section'],['etapes','Étapes'],['avancement','Avancement']].forEach(([cle,lib])=>{const th=el('th',null,lib+(tri===cle?(sens>0?' ▲':' ▼'):''));th.onclick=()=>{if(tri===cle)sens=-sens;else{tri=cle;sens=1}dessinerTableau()};thead.append(th)});table.append(thead);
+T.schemas.slice().sort((a,b)=>{const x=VAL[tri](a),y=VAL[tri](b);return (x<y?-1:x>y?1:VAL.titre(a)<VAL.titre(b)?-1:1)*sens}).forEach((s)=>{const tr=el('tr','ligne');tr.onclick=()=>choisir(IDS.indexOf(s.id));
+const lib=SECTIONS.find((x)=>x[0]===s.statut)[1],td=el('td'),cel=el('div','cel');cel.append(segments([[COUL.ok,s.ok,NOMS.ok],[COUL.partiel,s.partiel,NOMS.partiel],[COUL.manque,s.manque,NOMS.manque],[COUL.hors,s.hors,NOMS.hors]]),el('em',null,s.avancement+' %'));td.append(cel);
+tr.append(el('td',null,s.titre),el('td',null,lib),el('td',null,String(s.etapes)),td);table.append(tr)});tab.append(table);
+tab.append(el('h2',null,'Reste à faire ('+T.reste.length+' étapes)'));
+const groupes=new Map();T.reste.forEach((r)=>{if(!groupes.has(r[0]))groupes.set(r[0],[r[1],[]]);groupes.get(r[0])[1].push(r)});
+groupes.forEach((g)=>{const d=document.createElement('details'),su=el('summary',null,g[0]+' ('+g[1].length+')'),ul=el('ul');g[1].forEach((r)=>ul.append(el('li',null,r[2]+' — '+NOMS[r[3]].toLowerCase()+(r[4]?' : '+r[4]:''))));d.append(su,ul);tab.append(d)});
+if(!groupes.size)tab.append(el('p',null,'Rien : tout le périmètre est fait.'))};
+const montrerTableau=()=>{zone.style.display='none';tab.classList.add('visible');btnTab.classList.add('actif');liste.querySelectorAll('button[data-i]').forEach((b)=>b.classList.remove('actif'));try{history.replaceState(null,'','#tableau')}catch(e){}dessinerTableau()};
+btnTab.onclick=montrerTableau;
+addEventListener('keydown',(e)=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+const touche=e.key.length===1?e.key.toLowerCase():e.key,surTableau=tab.classList.contains('visible');let cible=null;
+if(touche==='/'){e.preventDefault();cherche.focus();return}
+if(touche==='t')cible=btnTab;
+else if(!surTableau&&touche==='f')cible=document.getElementById('ajuster');
+else if(!surTableau&&touche==='n')cible=document.getElementById('cent');
+else if(!surTableau&&touche==='-')cible=document.getElementById('moins');
+else if(!surTableau&&(touche==='+'||touche==='='))cible=document.getElementById('plus');
+else if(!surTableau&&touche==='ArrowDown'){choisir(courant+1);return}
+else if(!surTableau&&touche==='ArrowUp'){choisir(courant-1);return}
+if(cible){e.preventDefault();cible.click()}});
+const consigne=decodeURIComponent(location.hash.slice(1));const depart=IDS.indexOf(consigne);
+if(consigne===''||consigne==='tableau'){choisir(0);montrerTableau()}else choisir(depart>=0?depart:0);
+</script></body></html>

@@ -7,12 +7,16 @@ import CalendarModule from '../CalendarModule.vue'
 const mockCalendarStore: {
   loading: boolean;
   error: string | null;
+  horsLigne: boolean;
+  derniereReussite: Date | null;
   allEvents: any[];
   fetchAll: () => void;
   startPolling: () => void;
 } = {
   loading: false,
   error: null,
+  horsLigne: false,
+  derniereReussite: null,
   allEvents: [
     {
       id: 'shift-Luis-2026-01-20-08:00-16:00',
@@ -65,6 +69,24 @@ describe('CalendarModule', () => {
     })
 
     expect(wrapper.findComponent({ name: 'ErrorDisplay' }).exists()).toBe(true)
+  })
+
+  it('panne de Google avec des événements affichés : garde la grille et signale l\'ancienneté', () => {
+    mockCalendarStore.loading = false
+    mockCalendarStore.error = 'Google indisponible'
+    mockCalendarStore.horsLigne = true
+    mockCalendarStore.derniereReussite = new Date('2026-12-01T09:42:00')
+
+    const wrapper = mount(CalendarModule, { stubs: ['ErrorDisplay'] })
+
+    expect(wrapper.findComponent({ name: 'ErrorDisplay' }).exists()).toBe(false)
+    expect(wrapper.find('.calendar-grid').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Hors ligne')
+    expect(wrapper.text()).toContain('09:42')
+
+    mockCalendarStore.error = null
+    mockCalendarStore.horsLigne = false
+    mockCalendarStore.derniereReussite = null
   })
 
   it('renders calendar module component', () => {
@@ -292,6 +314,46 @@ describe('CalendarModule', () => {
       ])
 
       expect(vm.getEventsForDay(today).map((e: any) => e.id)).toContain('vacances')
+    })
+
+    it('un événement du lundi au mercredi apparaît dans les trois colonnes, avec début et fin lisibles', () => {
+      // Google envoie une fin exclusive : lundi → mercredi inclus = end le jeudi
+      const lundi = new Date(today)
+      lundi.setDate(today.getDate() + 1)
+      const fmt = (d: Date) =>
+        d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+      const plus = (n: number) => {
+        const d = new Date(lundi)
+        d.setDate(lundi.getDate() + n)
+        return d
+      }
+      const vm = mountVm([{ id: 'stage', summary: 'Stage', start: fmt(plus(0)), end: fmt(plus(3)) }])
+
+      for (const n of [0, 1, 2]) {
+        const evenements = vm.getEventsForDay(plus(n))
+        expect(evenements.map((e: any) => e.id)).toContain('stage')
+      }
+      expect(vm.getEventsForDay(plus(3)).map((e: any) => e.id)).not.toContain('stage')
+      expect(vm.getEventsForDay(plus(-1)).map((e: any) => e.id)).not.toContain('stage')
+
+      const plage = vm.getEventsForDay(plus(1)).find((e: any) => e.id === 'stage').dateRange as string
+      const jour = (d: Date) => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })
+      expect(plage).toBe(`${jour(plus(0))} → ${jour(plus(2))}`)
+    })
+
+    it('un événement d\'un seul jour ou un poste de nuit n\'a pas de plage de dates', () => {
+      const demain = new Date(today)
+      demain.setDate(today.getDate() + 1)
+      const fmt = (d: Date) =>
+        d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+      const vm = mountVm([
+        { id: 'un-jour', summary: 'Férié', start: todayStr, end: fmt(demain) },
+        { id: 'nuit', summary: 'Nuit', start: `${todayStr}T22:45:00`, end: `${fmt(demain)}T07:00:00`, startTime: '22:45', endTime: '07:00' },
+      ])
+      const evenements = vm.getEventsForDay(today)
+
+      expect(evenements.find((e: any) => e.id === 'un-jour').dateRange).toBe('')
+      expect(evenements.find((e: any) => e.id === 'nuit').dateRange).toBe('')
     })
 
     it('un événement tout-jour (date seule, sans end) apparaît sur son jour', () => {
