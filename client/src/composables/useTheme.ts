@@ -7,7 +7,7 @@ export function useTheme() {
   const themeStore = useThemeStore();
   const currentTime = ref(new Date());
 
-  let interval: ReturnType<typeof setInterval> | null = null;
+  let interval: ReturnType<typeof setInterval> | undefined;
 
   onMounted(() => {
     // Update every minute
@@ -17,9 +17,7 @@ export function useTheme() {
   });
 
   onUnmounted(() => {
-    if (interval) {
-      clearInterval(interval);
-    }
+    clearInterval(interval);
   });
 
   const isDark = computed(() => {

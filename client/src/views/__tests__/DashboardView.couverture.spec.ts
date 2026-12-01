@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import DashboardView from '../DashboardView.vue'
@@ -40,5 +40,14 @@ describe('DashboardView : placements particuliers', () => {
   it('la météo est toujours affichée (un seul créneau de rotation)', () => {
     const w = montee([{ id: 'meteo', module: 'meteo', x: 1, y: 6 }])
     expect(w.find('[data-module=meteo] weather-module-stub').exists()).toBe(true)
+  })
+
+  it('arrête le suivi de la configuration au démontage', () => {
+    const arreter = vi.fn()
+    const store = useDashboardStore()
+    vi.spyOn(store, 'suivreConfiguration').mockReturnValue(arreter)
+    const w = montee([{ id: 'meteo', module: 'meteo', x: 1, y: 6 }])
+    w.unmount()
+    expect(arreter).toHaveBeenCalledOnce()
   })
 })

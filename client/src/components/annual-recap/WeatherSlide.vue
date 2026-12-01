@@ -66,7 +66,7 @@
                 <div class="record-value">{{ maxPrecip }}mm</div>
                 <div class="record-label">Journée la plus pluvieuse</div>
                 <div class="record-date">{{ maxPrecipDate ? formatDate(maxPrecipDate) : 'Automne' }}</div>
-                <div class="record-condition">{{ maxPrecipDesc || 'Pluie' }}</div>
+                <div class="record-condition">{{ maxPrecipDesc }}</div>
               </div>
             </div>
           </div>
@@ -315,7 +315,6 @@ interface Props {
 const props = defineProps<Props>()
 
 function formatDate(dateString: string): string {
-  if (!dateString) return ''
   const date = new Date(dateString)
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 }

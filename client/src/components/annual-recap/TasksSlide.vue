@@ -182,14 +182,6 @@ const bestList = computed(() => {
   })
 })
 
-// Liste la plus productive (plus de tâches terminées)
-const mostProductiveList = computed(() => {
-  if (!props.tasksByList.length) return null
-  return props.tasksByList.reduce((most, current) => {
-    return current.completed > most.completed ? current : most
-  })
-})
-
 // Nombre de listes actives (avec au moins une tâche)
 const activeListsCount = computed(() => {
   return props.tasksByList.filter(list => list.created > 0).length

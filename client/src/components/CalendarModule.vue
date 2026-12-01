@@ -69,17 +69,6 @@ const setDayColumnRef = (index: number, el: any) => {
 
 const { initAutoScroll, equalizeEventHeights } = useAutoScroll(dayColumns);
 
-// Function to trigger birthday animation for testing
-const triggerBirthdayAnimation = () => {
-  // Cette fonction est maintenant supprimée - on utilise seulement l'effet global
-  // console.log('🎂 Effets sur cartes supprimés - seul l\'effet global est actif');
-};
-
-// Expose function to window for console testing
-if (typeof window !== 'undefined') {
-  (window as any).triggerBirthdayAnimation = triggerBirthdayAnimation;
-}
-
 // Function to schedule next date update at midnight
 const scheduleDateUpdate = () => {
   if (dateUpdateTimer) {
@@ -160,7 +149,6 @@ const getEventsForDay = (date: Date) => {
   // Get all events for this day + daily events (no date)
   const dayEvents = calendarStore.allEvents.filter(event => {
     const getDateFrom = (value: any) => {
-      if (!value) return null;
       if (typeof value === 'object' && value.dateTime) return new Date(value.dateTime);
       if (typeof value === 'string' && !value.includes('T')) {
         const partsStr = value.split('-');
@@ -264,7 +252,6 @@ const getEventsForDay = (date: Date) => {
     let eventType = event.type || 'unknown';
 
     const getDateFrom = (value: any) => {
-      if (!value) return null;
       if (typeof value === 'object' && value.dateTime) return new Date(value.dateTime);
       return new Date(value);
     };
@@ -369,7 +356,7 @@ const getEventsForDay = (date: Date) => {
       title,
       categorie,
       // Pas d'étiquette qui répète le titre (« Poubelle » / POUBELLE)
-      etiquette: ETIQUETTES[categorie].toLowerCase() === String(title || '').trim().toLowerCase() ? '' : ETIQUETTES[categorie],
+      etiquette: ETIQUETTES[categorie].toLowerCase() === title.trim().toLowerCase() ? '' : ETIQUETTES[categorie],
       image: imageEvenement(event.type, themeStore.isDark),
     };
   });
