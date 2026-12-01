@@ -141,7 +141,8 @@ test.group('Routes /logs', (group) => {
     fs.mkdirSync(dossier, { recursive: true })
     for (let jour = 1; jour <= 9; jour++) {
       const nom = path.join(dossier, `api_2020-01-0${jour}.log`)
-      if (jour <= 2) fs.mkdirSync(path.join(nom, 'contenu'), { recursive: true }) // impossible à supprimer comme un fichier
+      if (jour <= 2)
+        fs.mkdirSync(path.join(nom, 'contenu'), { recursive: true }) // impossible à supprimer comme un fichier
       else fs.writeFileSync(nom, ligne(`jour ${jour}`))
     }
     fs.writeFileSync(path.join(dossier, 'api_sans-date.log'), 'x')
