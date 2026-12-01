@@ -36,7 +36,7 @@
     <bpmn:serviceTask id="P1_agenda_t2" name="Servir le cache de 30 s ou appeler Google"><bpmn:documentation>Fait : calendar.ts : cache de 30 s, appel unique partagé</bpmn:documentation><bpmn:incoming>P1_agenda_flux2</bpmn:incoming><bpmn:outgoing>P1_agenda_flux3</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P1_agenda_v0" name="Google répond ?"><bpmn:incoming>P1_agenda_flux3</bpmn:incoming><bpmn:outgoing>P1_agenda_flux4</bpmn:outgoing><bpmn:outgoing>P1_agenda_flux5</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="P1_agenda_t3" name="Fournir les événements des 8 prochains jours"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P1_agenda_flux4</bpmn:incoming><bpmn:outgoing>P1_agenda_flux6</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P1_agenda_t3b" name="Garder les dernières données en cache"><bpmn:documentation>Partiel : Gestion d’erreur côté écran non vérifiée</bpmn:documentation><bpmn:incoming>P1_agenda_flux5</bpmn:incoming><bpmn:outgoing>P1_agenda_flux7</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P1_agenda_t3b" name="Garder les dernières données en cache"><bpmn:documentation>Fait : calendarStore.ts : horsLigne et derniereReussite, testés</bpmn:documentation><bpmn:incoming>P1_agenda_flux5</bpmn:incoming><bpmn:outgoing>P1_agenda_flux7</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P1_agenda_t4" name="Déplier les événements multi-jours et dédoublonner"><bpmn:documentation>Fait : google_data.ts:36-80</bpmn:documentation><bpmn:incoming>P1_agenda_flux17</bpmn:incoming><bpmn:outgoing>P1_agenda_flux8</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P1_agenda_t5" name="Fusionner avec le planning et dédoublonner"><bpmn:documentation>Fait : calendarStore.ts:14-37</bpmn:documentation><bpmn:incoming>P1_agenda_flux8</bpmn:incoming><bpmn:outgoing>P1_agenda_flux9</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P1_agenda_t6" name="Classer chaque événement dans une catégorie"><bpmn:documentation>Fait : categories.ts : couleur Google, mots-clés, propriété « categorie »</bpmn:documentation><bpmn:incoming>P1_agenda_flux9</bpmn:incoming><bpmn:outgoing>P1_agenda_flux10</bpmn:outgoing></bpmn:serviceTask>
@@ -44,7 +44,7 @@
     <bpmn:serviceTask id="P1_agenda_t7" name="Afficher l’événement avec ses horaires"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P1_agenda_flux12</bpmn:incoming><bpmn:outgoing>P1_agenda_flux13</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P1_agenda_t8" name="Afficher la journée entière sans horaire"><bpmn:documentation>Fait : Plage de dates masquée</bpmn:documentation><bpmn:incoming>P1_agenda_flux11</bpmn:incoming><bpmn:outgoing>P1_agenda_flux14</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P1_agenda_t9" name="Dessiner les colonnes et les cartes"><bpmn:documentation>Fait : CalendarModule.vue : 8 colonnes (la spec prévoyait une grille 12×5)</bpmn:documentation><bpmn:incoming>P1_agenda_flux18</bpmn:incoming><bpmn:outgoing>P1_agenda_flux15</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P1_agenda_t10" name="Étaler un événement sur plusieurs jours"><bpmn:documentation>Partiel : Bug ouvert : l’affichage multi-jours est à vérifier (TODO.md)</bpmn:documentation><bpmn:incoming>P1_agenda_flux15</bpmn:incoming><bpmn:outgoing>P1_agenda_flux16</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P1_agenda_t10" name="Étaler un événement sur plusieurs jours"><bpmn:documentation>Fait : Test calendarStore.spec.ts : un événement de plusieurs jours reste affiché tant qu’il dure</bpmn:documentation><bpmn:incoming>P1_agenda_flux15</bpmn:incoming><bpmn:outgoing>P1_agenda_flux16</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P1_agenda_f" name="Agenda affiché"><bpmn:incoming>P1_agenda_flux16</bpmn:incoming></bpmn:endEvent>
     <bpmn:exclusiveGateway id="P1_agenda_gj1" name=""><bpmn:incoming>P1_agenda_flux6</bpmn:incoming><bpmn:incoming>P1_agenda_flux7</bpmn:incoming><bpmn:outgoing>P1_agenda_flux17</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:exclusiveGateway id="P1_agenda_gj2" name=""><bpmn:incoming>P1_agenda_flux13</bpmn:incoming><bpmn:incoming>P1_agenda_flux14</bpmn:incoming><bpmn:outgoing>P1_agenda_flux18</bpmn:outgoing></bpmn:exclusiveGateway>
@@ -100,7 +100,7 @@
       <bpmndi:BPMNShape id="P1_agenda_t3_di" bpmnElement="P1_agenda_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="900" y="540" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P1_agenda_t3b_di" bpmnElement="P1_agenda_t3b" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P1_agenda_t3b_di" bpmnElement="P1_agenda_t3b" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="900" y="420" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P1_agenda_t4_di" bpmnElement="P1_agenda_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
@@ -127,7 +127,7 @@
       <bpmndi:BPMNShape id="P1_agenda_t9_di" bpmnElement="P1_agenda_t9" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="2420" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P1_agenda_t10_di" bpmnElement="P1_agenda_t10" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P1_agenda_t10_di" bpmnElement="P1_agenda_t10" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="2610" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P1_agenda_f_di" bpmnElement="P1_agenda_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">

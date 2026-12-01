@@ -17,7 +17,7 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P8_notifications_d" name="Les événements du jour sont connus"><bpmn:outgoing>P8_notifications_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P8_notifications_t1" name="Déclencher le contrôle des événements proches"><bpmn:documentation>Non implémenté : checkUpcomingEvents n’est appelé nulle part, sauf par les tests</bpmn:documentation><bpmn:incoming>P8_notifications_flux1</bpmn:incoming><bpmn:outgoing>P8_notifications_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P8_notifications_t1" name="Déclencher le contrôle des événements proches"><bpmn:documentation>Fait : DashboardView.vue : contrôle chaque minute</bpmn:documentation><bpmn:incoming>P8_notifications_flux1</bpmn:incoming><bpmn:outgoing>P8_notifications_flux2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P8_notifications_t2" name="Repérer les événements dans 1 h ou 30 min"><bpmn:documentation>Fait : notificationsStore.ts:17-51</bpmn:documentation><bpmn:incoming>P8_notifications_flux2</bpmn:incoming><bpmn:outgoing>P8_notifications_flux3</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P8_notifications_t3" name="Programmer un rappel"><bpmn:documentation>Fait : setTimeout par événement</bpmn:documentation><bpmn:incoming>P8_notifications_flux3</bpmn:incoming><bpmn:outgoing>P8_notifications_flux4</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P8_notifications_t4" name="Afficher la modale de rappel"><bpmn:documentation>Fait : NotificationModal montée dans DashboardView.vue:17-22</bpmn:documentation><bpmn:incoming>P8_notifications_flux4</bpmn:incoming><bpmn:outgoing>P8_notifications_flux5</bpmn:outgoing></bpmn:serviceTask>
@@ -40,7 +40,7 @@
       <bpmndi:BPMNShape id="P8_notifications_d_di" bpmnElement="P8_notifications_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
         <dc:Bounds x="197" y="82" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P8_notifications_t1_di" bpmnElement="P8_notifications_t1" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P8_notifications_t1_di" bpmnElement="P8_notifications_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="330" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P8_notifications_t2_di" bpmnElement="P8_notifications_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">

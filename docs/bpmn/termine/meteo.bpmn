@@ -28,11 +28,11 @@
     </bpmn:laneSet>
     <bpmn:startEvent id="P5_meteo_d" name="Une minute s’est écoulée"><bpmn:outgoing>P5_meteo_flux1</bpmn:outgoing></bpmn:startEvent>
     <bpmn:serviceTask id="P5_meteo_t1" name="Demander la météo au serveur"><bpmn:documentation>Fait : weatherStore.ts:66-70</bpmn:documentation><bpmn:incoming>P5_meteo_flux1</bpmn:incoming><bpmn:outgoing>P5_meteo_flux2</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P5_meteo_t0" name="Choisir la ville à interroger"><bpmn:documentation>Non implémenté : Ville codée en dur (Saint-Just-Saint-Rambert), non configurable</bpmn:documentation><bpmn:incoming>P5_meteo_flux2</bpmn:incoming><bpmn:outgoing>P5_meteo_flux3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P5_meteo_t0" name="Choisir la ville à interroger"><bpmn:documentation>Fait : weather.ts : variable WEATHER_LOCATION, Saint-Just-Saint-Rambert par défaut</bpmn:documentation><bpmn:incoming>P5_meteo_flux2</bpmn:incoming><bpmn:outgoing>P5_meteo_flux3</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P5_meteo_t2" name="Servir le cache de 5 min ou appeler le service"><bpmn:documentation>Fait : weather.ts:44-110 ; rafraîchi toutes les 10 min</bpmn:documentation><bpmn:incoming>P5_meteo_flux3</bpmn:incoming><bpmn:outgoing>P5_meteo_flux4</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P5_meteo_v" name="Le service répond ?"><bpmn:incoming>P5_meteo_flux4</bpmn:incoming><bpmn:outgoing>P5_meteo_flux5</bpmn:outgoing><bpmn:outgoing>P5_meteo_flux6</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="P5_meteo_t3" name="Fournir météo et prévisions"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P5_meteo_flux5</bpmn:incoming><bpmn:outgoing>P5_meteo_flux7</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P5_meteo_t4" name="Renvoyer une réponse vide"><bpmn:documentation>Partiel : weather.ts:111-114 : pas de repli sur la dernière donnée</bpmn:documentation><bpmn:incoming>P5_meteo_flux6</bpmn:incoming><bpmn:outgoing>P5_meteo_flux9</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P5_meteo_t4" name="Renvoyer la dernière météo connue"><bpmn:documentation>Fait : weather.ts : données gardées en cache, indicateur stale</bpmn:documentation><bpmn:incoming>P5_meteo_flux6</bpmn:incoming><bpmn:outgoing>P5_meteo_flux9</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P5_meteo_t5" name="Archiver la météo du jour pour le récap"><bpmn:documentation>Fait : weather.ts:117, stats.ts</bpmn:documentation><bpmn:incoming>P5_meteo_flux7</bpmn:incoming><bpmn:outgoing>P5_meteo_flux8</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P5_meteo_t6" name="Afficher météo courante et prévisions"><bpmn:documentation>Fait : WeatherModule.vue</bpmn:documentation><bpmn:incoming>P5_meteo_flux12</bpmn:incoming><bpmn:outgoing>P5_meteo_flux10</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P5_meteo_t7" name="Alterner la météo avec les autres modules"><bpmn:documentation>Fait : useModuleRotation.ts</bpmn:documentation><bpmn:incoming>P5_meteo_flux10</bpmn:incoming><bpmn:outgoing>P5_meteo_flux11</bpmn:outgoing></bpmn:serviceTask>
@@ -72,7 +72,7 @@
       <bpmndi:BPMNShape id="P5_meteo_t1_di" bpmnElement="P5_meteo_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="330" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P5_meteo_t0_di" bpmnElement="P5_meteo_t0" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P5_meteo_t0_di" bpmnElement="P5_meteo_t0" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="520" y="180" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P5_meteo_t2_di" bpmnElement="P5_meteo_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
@@ -87,7 +87,7 @@
       <bpmndi:BPMNShape id="P5_meteo_t3_di" bpmnElement="P5_meteo_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1090" y="420" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P5_meteo_t4_di" bpmnElement="P5_meteo_t4" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P5_meteo_t4_di" bpmnElement="P5_meteo_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1090" y="300" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P5_meteo_t5_di" bpmnElement="P5_meteo_t5" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
