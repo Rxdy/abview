@@ -8,9 +8,9 @@
       :data-module="e.module"
       :style="e.style"
     >
-      <!-- La météo est la seule à tourner dans son emplacement (voir useModuleRotation) -->
+      <!-- La météo passe par la rotation (voir useModuleRotation) : un seul créneau pour l'instant, donc toujours affichée -->
       <Transition v-if="e.module === 'meteo'" name="module-fade" mode="out-in">
-        <component :is="e.composant" v-if="activeModule === 'weather'" :key="e.id" v-bind="e.props" :progress="progress" />
+        <component :is="e.composant" :key="e.id" v-bind="e.props" :progress="progress" />
       </Transition>
       <component :is="e.composant" v-else :key="e.id" :class="e.animation" v-bind="e.props" />
     </div>
@@ -47,7 +47,7 @@ onMounted(() => {
 });
 onUnmounted(() => arreterSuivi?.());
 
-const { activeKey: activeModule, progress } = useModuleRotation([
+const { progress } = useModuleRotation([
   { key: 'weather', duration: 25_000 },
 ]);
 
@@ -57,16 +57,17 @@ const emplacements = computed(() =>
     const r = rectangle(p);
     const composant = COMPOSANTS[p.module];
     if (!r || !composant) return [];
+    const def = REGISTRE[p.module]!; // rectangle() n'existe que pour un module du registre
     return [
       {
         id: p.id,
         module: p.module,
         composant,
-        carte: REGISTRE[p.module]?.carte,
-        animation: REGISTRE[p.module]?.animation,
+        carte: def.carte,
+        animation: def.animation,
         // La variante n'est transmise qu'aux modules qui en ont plusieurs : eux seuls adaptent leur affichage.
         props: {
-          ...((REGISTRE[p.module]?.variantes.length ?? 0) > 1 ? { variante: p.variante ?? REGISTRE[p.module]?.variantes[0]?.id } : {}),
+          ...(def.variantes.length > 1 ? { variante: p.variante ?? def.variantes[0]!.id } : {}),
           ...p.reglages,
         },
         style: { gridColumn: `${r.x} / span ${r.largeur}`, gridRow: `${r.y} / span ${r.hauteur}` },

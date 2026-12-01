@@ -50,13 +50,13 @@ onMounted(() => {
     secondsLeft.value--;
     if (secondsLeft.value <= 0) {
       emit('close');
-      if (interval) clearInterval(interval);
+      clearInterval(interval!); // posé par onMounted, avant le premier tic
     }
   }, 1000);
 });
 
 onUnmounted(() => {
-  if (interval) clearInterval(interval);
+  clearInterval(interval!); // posé par onMounted
 });
 </script>
 

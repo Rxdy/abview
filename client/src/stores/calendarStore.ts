@@ -19,9 +19,7 @@ export const useCalendarStore = defineStore('calendar', {
       // Create a set of planning event keys to avoid duplicates
       const planningEventKeys = new Set<string>();
       planningEvents.forEach(event => {
-        const date = event.date || event.start;
-        const time = event.startTime || '';
-        const key = `${event.title}_${date}_${time}`.toLowerCase();
+        const key = `${event.title}_${event.date}_${event.startTime || ''}`.toLowerCase(); // un événement de planning a toujours sa date
         planningEventKeys.add(key);
       });
       
@@ -29,7 +27,7 @@ export const useCalendarStore = defineStore('calendar', {
       const filteredCalendarEvents = calendarEvents.filter(event => {
         const date = event.start || event.date;
         const time = event.startTime || '';
-        const key = `${event.title || event.summary}_${date}_${time}`.toLowerCase();
+        const key = `${event.title}_${date}_${time}`.toLowerCase(); // transformCalendarEvents donne toujours un titre
         return !planningEventKeys.has(key);
       });
       

@@ -91,12 +91,6 @@ const texteSurCouleur = computed(() => {
 
 const pendingCount = computed(() => props.tasks.filter(t => t.status !== 'completed').length);
 
-const tasksMap = computed(() => {
-  const map = new Map();
-  props.tasks.forEach(task => map.set(task.id, task));
-  return map;
-});
-
 const parentsWithChildren = computed(() => {
   // Simplified: only check for pending tasks
   const parents = new Set();
@@ -104,19 +98,6 @@ const parentsWithChildren = computed(() => {
     if (task.parent && task.status !== 'completed') parents.add(task.parent);
   });
   return parents;
-});
-
-const taskStats = computed(() => {
-  // Removed: no longer needed for completed tasks
-  return new Map();
-});
-
-const sortedTasks = computed(() => {
-  return [...props.tasks].sort((a, b) => {
-    const aKey = a.level === 0 ? a.title : (tasksMap.value.get(a.parent)?.title || '') + '|' + a.title;
-    const bKey = b.level === 0 ? b.title : (tasksMap.value.get(b.parent)?.title || '') + '|' + b.title;
-    return aKey.localeCompare(bKey);
-  });
 });
 
 const pendingTasks = computed(() => {
@@ -128,11 +109,6 @@ const pendingTasks = computed(() => {
     const children = props.tasks.filter(t => t.parent === parent.id && t.status !== 'completed');
     return { task: parent, children };
   });
-});
-
-const completedTasks = computed(() => {
-  // Removed: no longer showing completed tasks
-  return [];
 });
 
 const tasksContainer = ref<HTMLElement | null>(null);
@@ -180,20 +156,16 @@ const startVerticalScroll = () => {
   };
 
   const pauseAtBottom = () => {
-    if (scrollInterval) {
-      clearInterval(scrollInterval);
-      scrollInterval = null;
-    }
+    clearInterval(scrollInterval!); // appelée par scroll(), donc depuis l'intervalle en cours
+    scrollInterval = null;
     scrollTimeout = window.setTimeout(() => {
       scrollInterval = window.setInterval(scroll, delay);
     }, pauseDuration);
   };
 
   const pauseAtTop = () => {
-    if (scrollInterval) {
-      clearInterval(scrollInterval);
-      scrollInterval = null;
-    }
+    clearInterval(scrollInterval!); // appelée par scroll(), donc depuis l'intervalle en cours
+    scrollInterval = null;
     scrollTimeout = window.setTimeout(() => {
       scrollInterval = window.setInterval(scroll, delay);
     }, pauseDuration);
