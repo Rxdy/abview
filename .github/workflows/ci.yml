@@ -26,8 +26,8 @@ jobs:
             server: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || steps.filter.outputs.server }}
             docker: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || steps.filter.outputs.docker }}
         steps:
-            - uses: actions/checkout@v7
-            - uses: dorny/paths-filter@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
               id: filter
               if: ${{ !startsWith(github.ref, 'refs/tags/') }}
               with:
@@ -59,6 +59,18 @@ jobs:
                   fi
                   echo "Branche '$BRANCH' valide."
 
+    regles:
+        name: Règles du dépôt (taille des fichiers)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 26
+            # Aucun fichier source au-dessus de 500 lignes ; les exceptions datées sont dans scripts/taille-fichiers-exceptions.json
+            - run: node --test scripts/*.test.mjs
+            - run: node scripts/verifier-taille-fichiers.mjs
+
     # ────────────────────────── Phase 1 : LINT ──────────────────────────
     lint-client:
         name: Lint + typecheck client (vue-tsc)
@@ -66,8 +78,8 @@ jobs:
         if: needs.changes.outputs.client == 'true'
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
               with:
                   node-version: 26
                   cache: npm
@@ -83,8 +95,8 @@ jobs:
         if: needs.changes.outputs.server == 'true'
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
               with:
                   node-version: 26
                   cache: npm
@@ -98,24 +110,25 @@ jobs:
 
     # ────────────────────────── Phase 2 : TESTS ─────────────────────────
     test-client:
-        name: Tests client (vitest)
+        name: Tests client (vitest) + couverture
         needs: [changes, lint-client]
         if: needs.changes.outputs.client == 'true'
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
               with:
                   node-version: 26
                   cache: npm
                   cache-dependency-path: client/package-lock.json
             - run: npm ci
               working-directory: client
-            - run: npm test -- --run
+            # Les seuils de couverture sont dans client/vitest.config.ts
+            - run: npm run coverage
               working-directory: client
 
     test-server:
-        name: Tests serveur (ace test)
+        name: Tests serveur (ace test) + couverture
         needs: [changes, lint-server]
         if: needs.changes.outputs.server == 'true'
         runs-on: ubuntu-latest
@@ -145,15 +158,16 @@ jobs:
             DB_PASSWORD: root
             DB_DATABASE: app_test
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
               with:
                   node-version: 26
                   cache: npm
                   cache-dependency-path: server/package-lock.json
             - run: npm ci
               working-directory: server
-            - run: npm test
+            # Les seuils de couverture sont dans server/.c8rc.json
+            - run: npm run coverage
               working-directory: server
 
     # ────────────────── Garde-fou : check unique requis par la branch protection ──────────────
@@ -163,7 +177,7 @@ jobs:
     ci-gate:
         name: CI gate
         if: always()
-        needs: [branch-naming, lint-client, lint-server, test-client, test-server]
+        needs: [branch-naming, regles, lint-client, lint-server, test-client, test-server]
         runs-on: ubuntu-latest
         steps:
             - name: Vérifie qu'aucun job requis n'a échoué

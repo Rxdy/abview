@@ -60,6 +60,8 @@ test.group('WeatherService', (group) => {
     originalCwd = process.cwd()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-weather-'))
     process.chdir(tmpDir)
+    const recapAvant = process.env.RECAP_DIR
+    delete process.env.RECAP_DIR
 
     recordWeatherDayCalls = []
     StatsService.prototype.recordWeatherDay = function (day: any) {
@@ -70,6 +72,8 @@ test.group('WeatherService', (group) => {
       axios.get = originalGet
       StatsService.prototype.recordWeatherDay = originalRecordWeatherDay
       process.chdir(originalCwd)
+      if (recapAvant === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = recapAvant
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })

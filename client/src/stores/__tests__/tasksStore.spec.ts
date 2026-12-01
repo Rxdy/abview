@@ -71,6 +71,92 @@ describe('tasksStore', () => {
     expect(store.loading).toBe(false)
   })
 
+  it('erreur réseau : les dernières tâches restent affichées, signalées « hors ligne »', async () => {
+    mockGetTasks.mockResolvedValueOnce({ tasks: fakeTasks, lastRefresh: null })
+    const store = useTasksStore()
+    await store.fetchTasks()
+    const reussite = store.derniereReussite
+    expect(reussite).toBeInstanceOf(Date)
+    expect(store.horsLigne).toBe(false)
+
+    mockGetTasks.mockRejectedValueOnce(new Error('Failed to fetch'))
+    await store.fetchTasks(true)
+
+    expect(store.tasks).toEqual(fakeTasks)
+    expect(store.error).toBe('Failed to fetch')
+    expect(store.horsLigne).toBe(true)
+    expect(store.derniereReussite).toEqual(reussite)
+  })
+
+  it('erreur réseau sans aucune tâche déjà chargée : pas « hors ligne », l’erreur seule s’affiche', async () => {
+    mockGetTasks.mockRejectedValue(new Error('down'))
+    const store = useTasksStore()
+    await store.fetchTasks()
+
+    expect(store.horsLigne).toBe(false)
+    expect(store.error).toBe('down')
+  })
+
+  it('l’erreur reste en place pendant une nouvelle tentative (pas de clignotement)', async () => {
+    mockGetTasks.mockResolvedValueOnce({ tasks: fakeTasks, lastRefresh: null })
+    const store = useTasksStore()
+    await store.fetchTasks()
+    mockGetTasks.mockRejectedValueOnce(new Error('down'))
+    await store.fetchTasks(true)
+
+    let horsLigneEnCours: boolean | null = null
+    mockGetTasks.mockImplementationOnce(async () => {
+      horsLigneEnCours = store.horsLigne
+      throw new Error('down')
+    })
+    await store.fetchTasks(true)
+
+    expect(horsLigneEnCours).toBe(true)
+  })
+
+  it('retour du réseau : l’indicateur disparaît sans rechargement de la page', async () => {
+    mockGetTasks.mockResolvedValueOnce({ tasks: fakeTasks, lastRefresh: null })
+    const store = useTasksStore()
+    await store.fetchTasks()
+    mockGetTasks.mockRejectedValueOnce(new Error('down'))
+    await store.fetchTasks(true)
+    expect(store.horsLigne).toBe(true)
+
+    const nouvelles = [...fakeTasks, { id: 't2', title: 'Payer', status: 'needsAction', taskListTitle: 'Rudy', listColor: '#1e293b' }]
+    mockGetTasks.mockResolvedValueOnce({ tasks: nouvelles, lastRefresh: null })
+    await store.fetchTasks(true)
+
+    expect(store.error).toBeNull()
+    expect(store.horsLigne).toBe(false)
+    expect(store.tasks).toEqual(nouvelles)
+  })
+
+  it('cochage hors ligne : refusé avec un message visible, la tâche reste inchangée', async () => {
+    mockGetTasks.mockResolvedValue({ tasks: fakeTasks, lastRefresh: null })
+    const store = useTasksStore()
+    await store.fetchTasks()
+    mockUpdateTask.mockRejectedValue(new Error('Failed to fetch'))
+
+    await expect(store.updateTask('t1', 'completed')).rejects.toThrow('Failed to fetch')
+
+    expect(store.erreurCochage).toMatch(/non mise à jour/i)
+    expect(store.tasks).toEqual(fakeTasks)
+    expect(mockGetTasks).toHaveBeenCalledTimes(1) // pas de rechargement après un refus
+  })
+
+  it('un cochage réussi efface le message de refus précédent', async () => {
+    const store = useTasksStore()
+    mockUpdateTask.mockRejectedValueOnce(new Error('down'))
+    await expect(store.updateTask('t1', 'completed')).rejects.toThrow()
+    expect(store.erreurCochage).not.toBeNull()
+
+    mockUpdateTask.mockResolvedValue({})
+    mockGetTasks.mockResolvedValue({ tasks: fakeTasks, lastRefresh: null })
+    await store.updateTask('t1', 'completed')
+
+    expect(store.erreurCochage).toBeNull()
+  })
+
   it('fetchTasks(isRefresh) ne passe pas loading à true', async () => {
     let loadingDuringFetch: boolean | null = null
     const store = useTasksStore()

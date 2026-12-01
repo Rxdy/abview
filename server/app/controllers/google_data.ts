@@ -1,3 +1,4 @@
+import { autoriser } from '#services/administration'
 import type { HttpContext } from '@adonisjs/core/http'
 import GoogleCalendarService from '#services/calendar'
 import GoogleTasksService from '#services/tasks'
@@ -84,7 +85,9 @@ export default class GoogleDataController {
     })
   }
 
-  public async getPastYearCalendarEvents({ response }: HttpContext) {
+  public async getPastYearCalendarEvents(ctx: HttpContext) {
+    const { response } = ctx
+    if (!autoriser(ctx)) return
     const calendarService = getCalendarService()
     const events = await calendarService.listPastYearEvents()
     return response.json({
@@ -92,7 +95,9 @@ export default class GoogleDataController {
     })
   }
 
-  public async getPastYearWeatherStats({ response }: HttpContext) {
+  public async getPastYearWeatherStats(ctx: HttpContext) {
+    const { response } = ctx
+    if (!autoriser(ctx)) return
     const statsService = getStatsService()
     const stats = statsService.getPastYearWeatherStats()
     return response.json({
@@ -100,7 +105,9 @@ export default class GoogleDataController {
     })
   }
 
-  public async getPastYearStats({ response }: HttpContext) {
+  public async getPastYearStats(ctx: HttpContext) {
+    const { response } = ctx
+    if (!autoriser(ctx)) return
     const statsService = getStatsService()
     const stats = statsService.getPastYearStats()
     return response.json({
@@ -121,6 +128,10 @@ export default class GoogleDataController {
     const tasksService = getTasksService()
     const taskId = request.param('id')
     const { status } = request.only(['status'])
+    // Seuls deux statuts existent chez Google Tasks : on n'envoie jamais autre chose
+    if (status !== 'needsAction' && status !== 'completed') {
+      return response.status(400).json({ error: 'Statut invalide' })
+    }
     const success = await tasksService.updateTask(taskId, status)
     if (success) {
       return response.json({ success: true })
@@ -141,9 +152,15 @@ export default class GoogleDataController {
 
       return response.json({
         year: new Date().getFullYear() - 1, // Année passée
-        tasks: pastYearStats, // Données archivées de l'année passée
-        weather: weatherStats, // Données archivées de l'année passée
-        events: events, // Événements de l'année passée
+        tasks: pastYearStats, // Données archivées de l'année passée, null sans archive
+        weather: weatherStats, // Données archivées de l'année passée, null sans archive
+        events: events, // Événements archivés de l'année civile passée
+        // Quelle source a des données : l'écran saute les diapositives sans données au lieu d'afficher des valeurs inventées
+        disponible: {
+          tasks: Boolean(pastYearStats && pastYearStats.tasks?.length),
+          weather: Boolean(weatherStats && weatherStats.days?.length),
+          events: events.length > 0,
+        },
         generatedAt: new Date().toISOString(),
       })
     } catch (error) {

@@ -158,12 +158,11 @@ export const useAnnualRecapStore = defineStore('annualRecap', () => {
       // Traiter les événements
       pastYearEvents.value = recapData.events || []
 
-      // Traiter les tâches
-      if (recapData.tasks) {
-        pastYearStats.value = recapData.tasks
-      }
+      // Traiter les tâches : sans archive, aucune donnée (la diapositive est sautée)
+      pastYearStats.value = recapData.tasks ?? null
 
       // Traiter la météo
+      weatherDays.value = []
       if (recapData.weather) {
         weatherDays.value = recapData.weather.days || []
         averageTemp.value = Math.round(recapData.weather.averageTemp || 15)

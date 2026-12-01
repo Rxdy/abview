@@ -101,6 +101,8 @@ Thumbs.db
 Dockerfile*
 docker-compose*.yml
 *.sh
+# sauf le script d'entrée du conteneur backend
+!docker-entrypoint.sh
 
 # Documentation
 *.md

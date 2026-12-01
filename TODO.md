@@ -18,7 +18,7 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 
 ### Améliorations Fonctionnelles
 - [ ] Optimiser les performances de rendu des événements
-- [ ] Améliorer la gestion des erreurs réseau
+- [x] Améliorer la gestion des erreurs réseau
 - [ ] Ajouter des tests unitaires pour les composants critiques
 
 ### Maintenance
@@ -29,34 +29,27 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 ## 📋 Tâches à Prioriser
 
 ### Technique
-- [ ] Implémenter un système de cache pour les données météo
+- [x] Implémenter un système de cache pour les données météo (cache serveur de 5 min)
 - [ ] Configurer les notifications push (si applicable)
 
 ## � Audits - TODOs Prioritaires
 
 ### Événements Spéciaux (Jours Fériés & Fêtes)
-- [ ] Créer image pour "labor" (Fête du Travail)
-- [ ] Créer image pour "victory" (Victoire 1945)
-- [ ] Créer image pour "bastille" (Fête Nationale)
-- [ ] Créer image pour "armistice" (Armistice 1918)
-- [ ] Créer image générique pour "catholic" (fêtes religieuses chrétiennes)
-- [ ] Créer image pour "caresme" (lent)
-- [ ] Créer image pour "national" (générique national)
-- [ ] Créer image pour "noel" (christmas)
-- [ ] Créer image pour "ramadan"
-- [ ] Ajouter des tests unitaires pour les fonctions de calcul de dates (holidays.ts)
+Les 12 images de fêtes existent (jour et nuit) et `holidays.spec.ts` couvre les calculs de dates : voir `AUDIT_EVENTS_SPECIAUX.md`.
+- [ ] Pentecôte : le calcul donne le dimanche, le jour férié est le lundi (#103)
+- [ ] Ajouter Mardi gras, Saint-Valentin et fête des mères ; fiabiliser les dates du Ramadan (#114)
 
 ### Wrap de Fin d'Année
 - [ ] Vérifier que l'API /recap retourne bien toutes les données requises (events, tasks, weather)
 - [ ] Ajouter fallback si données manquantes pour certains modules
-- [ ] Tester l'affichage en conditions réelles le 1er janvier 2026
+- [ ] Tester l'affichage en conditions réelles (date forcée avec de vraies données), puis le 1er janvier 2027
 - [ ] Ajouter logs de debug pour diagnostiquer les données manquantes
-- [ ] Implémenter système de sauvegarde automatique des données toute l'année
+- [x] Implémenter système de sauvegarde automatique des données toute l'année (archivage côté serveur)
 - [ ] Ajouter vérification d'intégrité des données avant affichage
 
 ## �🐛 Bugs à Corriger
 
-- [ ] Vérifier l'affichage des événements multi-jours
+- [x] Vérifier l'affichage des événements multi-jours
 - [ ] Tester la synchronisation horaire en conditions réelles
 
 ## 📝 Notes et Idées

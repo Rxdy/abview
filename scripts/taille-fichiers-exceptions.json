@@ -1,0 +1,10 @@
+{
+  "exceptions": [
+    { "fichier": "client/src/components/annual-recap/WeatherSlide.vue", "lignes": 1038, "depuis": "2026-12-01", "decoupage": "lot G (styles vers un .css, #139)" },
+    { "fichier": "client/src/components/CalendarModule.vue", "lignes": 701, "depuis": "2026-12-01", "decoupage": "lot E (calendrier, #138)" },
+    { "fichier": "server/app/services/stats.ts", "lignes": 668, "depuis": "2026-12-01", "decoupage": "lot D (statistiques éclatées, #137)" },
+    { "fichier": "client/src/views/EditeurView.vue", "lignes": 666, "depuis": "2026-12-01", "decoupage": "lot F (composables, #142)" },
+    { "fichier": "client/src/components/WeatherModule.vue", "lignes": 617, "depuis": "2026-12-01", "decoupage": "lot G (styles vers un .css, #139)" },
+    { "fichier": "client/src/components/annual-recap/TasksSlide.vue", "lignes": 586, "depuis": "2026-12-01", "decoupage": "lot G (styles vers un .css, #139)" }
+  ]
+}

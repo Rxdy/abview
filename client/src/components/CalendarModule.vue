@@ -6,11 +6,13 @@
       <div class="loading-text">Chargement...</div>
     </div>
 
-    <!-- Error State -->
+    <!-- Error State : seulement s'il n'y a rien à montrer ; sinon on garde les derniers événements avec un badge -->
     <ErrorDisplay
-      v-else-if="calendarStore.error"
+      v-else-if="calendarStore.error && !calendarStore.horsLigne"
       type="network"
     />
+
+    <HorsLigneBadge v-if="calendarStore.horsLigne" :depuis="calendarStore.derniereReussite" />
 
     <!-- Calendar Content -->
     <div class="calendar-grid" :style="{ '--jours': nombreDeJours }">
@@ -52,9 +54,9 @@ import { useCalendarStore } from '../stores/calendarStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import ErrorDisplay from './ErrorDisplay.vue';
+import HorsLigneBadge from './HorsLigneBadge.vue';
 import { useAutoScroll } from '../composables/useAutoScroll';
-import { getAllSpecialEvents } from '../utils/holidays';
-import { categorieEvenement, imageEvenement, titreAffiche, ETIQUETTES } from '../utils/categories';
+import { composerJournee } from '../utils/calendrier/evenementsDuJour';
 
 const calendarStore = useCalendarStore();
 const themeStore = useThemeStore();
@@ -68,17 +70,6 @@ const setDayColumnRef = (index: number, el: any) => {
 };
 
 const { initAutoScroll, equalizeEventHeights } = useAutoScroll(dayColumns);
-
-// Function to trigger birthday animation for testing
-const triggerBirthdayAnimation = () => {
-  // Cette fonction est maintenant supprimée - on utilise seulement l'effet global
-  // console.log('🎂 Effets sur cartes supprimés - seul l\'effet global est actif');
-};
-
-// Expose function to window for console testing
-if (typeof window !== 'undefined') {
-  (window as any).triggerBirthdayAnimation = triggerBirthdayAnimation;
-}
 
 // Function to schedule next date update at midnight
 const scheduleDateUpdate = () => {
@@ -147,233 +138,9 @@ const weekDays = computed(() => {
   return days;
 });
 
-const getEventsForDay = (date: Date) => {
-  // Create day boundaries in local time, then convert to UTC for comparison
-  const localDayStart = new Date(date);
-  localDayStart.setHours(0, 0, 0, 0);
-  const localDayEnd = new Date(date);
-  localDayEnd.setHours(23, 59, 59, 999);
-  
-  // Convert to ISO string and extract just the date part
-  const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-
-  // Get all events for this day + daily events (no date)
-  const dayEvents = calendarStore.allEvents.filter(event => {
-    const getDateFrom = (value: any) => {
-      if (!value) return null;
-      if (typeof value === 'object' && value.dateTime) return new Date(value.dateTime);
-      if (typeof value === 'string' && !value.includes('T')) {
-        const partsStr = value.split('-');
-        const year = partsStr[0] ? Number(partsStr[0]) : NaN;
-        const month = partsStr[1] ? Number(partsStr[1]) : NaN;
-        const day = partsStr[2] ? Number(partsStr[2]) : NaN;
-        if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return null;
-        return new Date(year, month - 1, day, 0, 0, 0, 0);
-      }
-      return new Date(value);
-    };
-
-    // Handle events with datetime range (calendar events OR planning events with time like "21:00-05:00")
-    if (event.start && typeof event.start === 'string' && event.start.includes('T')) {
-      const eventStart = getDateFrom(event.start);
-      let eventEnd = event.end ? getDateFrom(event.end) : null;
-
-      if (!eventStart || Number.isNaN(eventStart.getTime())) {
-        return false;
-      }
-
-      if (!eventEnd || Number.isNaN(eventEnd.getTime())) {
-        eventEnd = new Date(eventStart);
-      }
-
-      // Planning events with time should only show on their start date
-      // (shifts like 21:00-05:00 only show on day of start, not next day)
-      if (event.date && event.isPlanning) {
-        return event.date === dateStr;
-      }
-
-      // Postes de nuit venus de l'agenda (ex. 22:45-07:00) : moins de 24 h et fin le
-      // lendemain. Comme les plannings, ils ne s'affichent que le jour de leur début.
-      const finLeLendemain = eventEnd.toDateString() !== eventStart.toDateString();
-      if (finLeLendemain && eventEnd.getTime() - eventStart.getTime() < 24 * 60 * 60 * 1000) {
-        return eventStart >= localDayStart && eventStart < localDayEnd;
-      }
-
-      // Calendar events span from eventStart to eventEnd - check if it overlaps with this day
-      return eventStart < localDayEnd && eventEnd > localDayStart;
-    }
-
-    // Handle calendar events (may span multiple days, without time)
-    if (event.start && !event.date) {
-      const eventStart = getDateFrom(event.start);
-      let eventEnd = event.end ? getDateFrom(event.end) : null;
-
-      if (!eventStart || Number.isNaN(eventStart.getTime())) {
-        return false;
-      }
-
-      if (!eventEnd || Number.isNaN(eventEnd.getTime())) {
-        eventEnd = new Date(eventStart);
-      }
-
-      if (typeof event.start === 'string' && !event.start.includes('T') && (!event.end || eventEnd.getTime() === eventStart.getTime())) {
-        eventEnd = new Date(eventStart);
-        eventEnd.setDate(eventEnd.getDate() + 1);
-      }
-
-      return eventStart < localDayEnd && eventEnd > localDayStart;
-    }
-
-    // Handle planning events (without datetime, only have date field)
-    if (event.date && (!event.start || !event.start.includes('T'))) {
-      // Check if the date matches
-      if (event.date !== dateStr) {
-        return false;
-      }
-      
-      // For same-day events with end time, check if event has already ended
-      // Only filter out if it's TODAY (not future days)
-      if (event.endTime && event.date === dateStr) {
-        const today = new Date();
-        const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-        
-        if (event.date === todayStr) {
-          // Check if current time is past the event's end time
-          const [endHour, endMinute] = event.endTime.split(':').map(Number);
-          const now = new Date();
-          const currentMinutes = now.getHours() * 60 + now.getMinutes();
-          const endMinutes = (endHour * 60) + endMinute;
-          
-          // Hide event if current time is past the end time
-          if (currentMinutes > endMinutes) {
-            return false;
-          }
-        }
-      }
-      
-      return true;
-    }
-    
-    // No date = daily event, show on all days
-    return true;
-  });
-
-  // Transform events to consistent format
-  const transformedEvents = dayEvents.map(event => {
-    let title = event.title || event.summary || 'Événement';
-    let eventType = event.type || 'unknown';
-
-    const getDateFrom = (value: any) => {
-      if (!value) return null;
-      if (typeof value === 'object' && value.dateTime) return new Date(value.dateTime);
-      return new Date(value);
-    };
-
-    const eventStart = event.start ? getDateFrom(event.start) : null;
-    const eventEnd = event.end ? getDateFrom(event.end) : null;
-    const formatLocalDate = (d: Date) => {
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    };
-    const isMultiDayTimedEvent = eventStart && eventEnd && eventStart.getTime() < eventEnd.getTime() &&
-      !!event.startTime && !!event.endTime &&
-      formatLocalDate(eventStart) !== formatLocalDate(eventEnd);
-
-    const eventStartDate = eventStart ? formatLocalDate(eventStart) : null;
-    const startTime = event.startTime || '';
-    const endTime = event.endTime || '';
-    const displayStartTime = (isMultiDayTimedEvent && eventStartDate && eventStartDate !== dateStr) ? '' : startTime;
-    const displayEndTime = (isMultiDayTimedEvent && eventStartDate && eventStartDate !== dateStr) ? '' : endTime;
-    
-    // Clean up birthday titles - extract only the name
-    if ((event.title || event.summary || '').toLowerCase().includes('anniversaire') || 
-        (event.title || event.summary || '').toLowerCase().includes('birthday')) {
-      const fullTitle = event.title || event.summary || '';
-      // Extract name after "anniversaire de" or similar patterns
-      const nameMatch = fullTitle.match(/(?:anniversaire de|birthday of)\s+(.+)/i) || 
-                       fullTitle.match(/anniversaire\s+(.+)/i) ||
-                       fullTitle.match(/(.+)'s birthday/i);
-      if (nameMatch) {
-        title = nameMatch[1].trim();
-      }
-    }
-    
-    // Determine event type based on content
-    if ((event.summary || event.title)?.toLowerCase().includes('anniversaire') || 
-        (event.summary || event.title)?.toLowerCase().includes('birthday')) {
-      eventType = 'birthday';
-    } else {
-      eventType = event.type || 'default';
-    }
-    
-    // Return transformed event with calculated properties
-    return {
-      ...event,
-      title,
-      startTime: displayStartTime,
-      endTime: displayEndTime,
-      type: eventType,
-      location: event.location
-    };
-  });
-
-  // Sort: daily events first, then by time
-  const sorted = transformedEvents.sort((a, b) => {
-    const aHasTime = !!a.startTime;
-    const bHasTime = !!b.startTime;
-    
-    // Daily events (no time) come first
-    if (!aHasTime && bHasTime) return -1;
-    if (aHasTime && !bHasTime) return 1;
-    
-    // Then sort by time
-    if (aHasTime && bHasTime) {
-      const aTime = a.startTime.split(':').map(Number);
-      const bTime = b.startTime.split(':').map(Number);
-      const aMinutes = aTime[0] * 60 + aTime[1];
-      const bMinutes = bTime[0] * 60 + bTime[1];
-      return aMinutes - bMinutes;
-    }
-    
-    return 0;
-  });
-
-  // Add special holiday events for THIS SPECIFIC DAY
-  const daySpecialEvents = getAllSpecialEvents(new Date().getFullYear())
-    .filter(holiday => {
-      // Only include holidays that fall on this specific day
-      const holidayDate = new Date(holiday.date).getFullYear() + '-' + String(new Date(holiday.date).getMonth() + 1).padStart(2, '0') + '-' + String(new Date(holiday.date).getDate()).padStart(2, '0');
-      return holidayDate === dateStr;
-    })
-    .map(holiday => ({
-      id: `holiday-${holiday.name.toLowerCase().replace(/\s+/g, '-')}`,
-      title: holiday.name,
-      summary: holiday.name,
-      type: holiday.category,
-      startTime: '',
-      endTime: '',
-      dateRange: '',
-      start: holiday.date,
-      end: holiday.date,
-      date: holiday.date.toISOString().split('T')[0]
-    }));
-
-  // Catégorie (étiquette, couleurs) et image de fond de chaque carte
-  return [...sorted, ...daySpecialEvents].map(event => {
-    const categorie = categorieEvenement(
-      { type: event.type, titre: event.summary || event.title, categorie: event.categorie, couleur: event.couleur },
-      dashboardStore.categories,
-    );
-    const title = titreAffiche(event.title, categorie, dashboardStore.categories);
-    return {
-      ...event,
-      title,
-      categorie,
-      // Pas d'étiquette qui répète le titre (« Poubelle » / POUBELLE)
-      etiquette: ETIQUETTES[categorie].toLowerCase() === String(title || '').trim().toLowerCase() ? '' : ETIQUETTES[categorie],
-      image: imageEvenement(event.type, themeStore.isDark),
-    };
-  });
-};
+// Cartes d'un jour : voir utils/calendrier/evenementsDuJour.ts (fonctions pures, testées une par une)
+const getEventsForDay = (date: Date) =>
+  composerJournee(calendarStore.allEvents, date, { categories: dashboardStore.categories, estSombre: themeStore.isDark });
 
 // Couleur du bac à sortir : elle colore le fond de la carte « Poubelle »
 const couleurBac = (event: { type?: string }) =>
@@ -468,6 +235,7 @@ setInterval(() => {
   color: var(--c-text);
   height: 100%;
   overflow: hidden;
+  position: relative;
 }
 
 /* 8 jours, chacun dans sa carte ; aujourd'hui en bleu léger, sans ombre. */
