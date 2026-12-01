@@ -1,34 +1,34 @@
 # Capteur de présence : veille de l'écran
 
-Statut : écrit et testé en simulation. **Pas encore validé sur le Raspberry Pi** (aucun capteur branché au moment de l'écriture) : voir « À valider sur le Pi ».
+Statut : écrit et testé en simulation. **Pas encore validé sur le Raspberry Pi** (le capteur n'est pas encore branché) : voir « À valider sur le Pi ».
 
 ## Décision
 
 | Question | Choix | Pourquoi |
 |---|---|---|
-| Capteur | Détecteur de mouvement infrarouge passif (PIR) **HC-SR501** | Quelques euros, sortie numérique 3,3 V directement lisible par une broche du Pi, aucune bibliothèque de bus, portée réglable (3 à 7 m) |
-| Branchement | VCC → 5 V (broche 2), GND → masse (broche 6), OUT → **GPIO 17** (broche 11) | Le HC-SR501 s'alimente en 5 V mais sa sortie est à 3,3 V : pas de pont diviseur |
+| Capteur | Radar à ondes millimétriques 24 GHz **HLK-LD2410C** (détecteur de présence humaine) | C'est le matériel réel. Il détecte aussi une personne **immobile** (assise, lisant) : un PIR couperait l'écran sous ses yeux. Sortie numérique 3,3 V sur la broche OUT, lisible directement par le Pi |
+| Branchement | VCC → 5 V (broche 2), GND → masse (broche 6), OUT → **GPIO 17** (broche 11) ; TX et RX (liaison série) non branchés | L'alimentation est en 5 V, la sortie OUT est à 3,3 V : pas de pont diviseur. OUT est haut tant qu'une présence (en mouvement ou immobile) est détectée |
 | Lecture | Commande `gpioget` (paquet `gpiod`), libgpiod 2 puis 1 | Aucune dépendance Python ; la commande fait déjà l'interface avec le noyau (le pilote `sysfs` est retiré) |
 | Programme | `scripts/capteur-presence/capteur_presence.py`, Python standard, service systemd sur le Pi (hors conteneur) | Le conteneur d'AbView n'a pas accès aux broches ; le script n'a que du HTTP à faire |
 | Appel | `PUT /veille` avec le jeton d'administration | La route existait déjà (`make veille-on`) |
 
-Un autre capteur (radar 24 GHz type LD2410, par exemple, qui détecte aussi une personne immobile) se branche de la même façon tant qu'il donne une sortie numérique : seule la broche change (`CAPTEUR_GPIO`).
+Tout autre capteur à sortie numérique se branche de la même façon : seule la broche change (`CAPTEUR_GPIO`).
 
 ## Fonctionnement
 
 1. Le script lit la broche toutes les secondes (`SONDAGE_S`).
-2. **Mouvement** : si l'écran est en veille, il revient aussitôt au tableau de bord.
-3. **Aucun mouvement pendant 10 minutes** (`TEMPORISATION_S`, 600 par défaut) : veille (mur de photos). La temporisation repart de zéro au démarrage du service.
+2. **Présence** (le radar voit quelqu'un, même immobile) : si l'écran est en veille, il revient aussitôt au tableau de bord.
+3. **Aucune présence pendant 10 minutes** (`TEMPORISATION_S`, 600 par défaut) : veille (mur de photos). La temporisation repart de zéro au démarrage du service.
 4. Pendant la veille, la demande est **renouvelée toutes les 30 s** (`RENOUVELLEMENT_S`) avec une validité de 90 s (`VALIDITE_S`).
 
-Réglages du HC-SR501 : tourner la molette « durée » au minimum (le délai est géré par le script) ; cavalier en mode « répétition ».
+Réglages du LD2410C : le module garde de lui-même OUT à l'état haut quelques secondes après la dernière détection (délai d'absence, 5 s par défaut) ; le délai de 10 minutes reste géré par le script. La portée maximale et la sensibilité se règlent par la liaison série (application HLKRadarTool), pas par la broche OUT : à ajuster si le radar voit à travers une cloison ou un couloir.
 
 ## Pannes : l'écran reste allumé
 
 - **Capteur illisible** (fil débranché, `gpioget` absent ou en erreur) : le script rallume l'écran et ne demande plus la veille tant que la lecture échoue.
 - **Service arrêté, Pi éteint, réseau coupé** : plus de renouvellement, donc le serveur met fin à la veille tout seul au bout de 90 s (`expireLe` dans `GET /veille`). À l'arrêt propre, le script rallume l'écran lui-même.
 - **Serveur injoignable au moment du réveil** : la demande de sortie est répétée à chaque tour jusqu'à confirmation ; la veille aura de toute façon expiré.
-- Limite : un capteur resté bloqué à l'état haut (défaut du PIR) garde l'écran allumé, ce qui est le bon sens ; resté bas, il met l'écran en veille après 10 minutes et le laisse ainsi. Un mouvement devant l'écran le rallume dès que le capteur redevient lisible.
+- Limite : un capteur resté bloqué à l'état haut (défaut du radar) garde l'écran allumé, ce qui est le bon sens ; resté bas, il met l'écran en veille après 10 minutes et le laisse ainsi. Un mouvement devant l'écran le rallume dès que le capteur redevient lisible.
 
 ## L'état survit au redémarrage du serveur
 
@@ -60,5 +60,5 @@ journalctl -u capteur-presence -f
 ## À valider sur le Pi
 
 - La commande `gpioget` rend bien `"17"=active` / `inactive` (libgpiod 2) ou `1` / `0` (libgpiod 1) : le script gère les deux, mais seul un essai sur le Pi le confirme.
-- La portée et l'angle du HC-SR501 depuis l'emplacement de l'écran, et le réglage de la sensibilité.
+- La portée et la sensibilité du LD2410C depuis l'emplacement de l'écran (rien ne doit le déclencher derrière une cloison), et le délai d'absence réel de OUT.
 - Le délai réel entre un mouvement et le retour du tableau de bord (sondage 1 s + lecture de l'état par l'écran toutes les 3 s).

@@ -4,7 +4,7 @@ Le kiosque et l'éditeur parlent au serveur par la même adresse (nginx relaie) 
 
 | Route | Accès | Pourquoi |
 |---|---|---|
-| `GET /calendar`, `/tasks`, `/horaires`, `/weather`, `/recap` | publique | le kiosque les lit |
+| `GET /calendar`, `/tasks`, `/weather`, `/recap` | publique | le kiosque les lit |
 | `GET /photos/aleatoires`, `/photos/fichier/:nom` | publique | module Photos |
 | `GET /configuration`, `/configurations`, `/configurations/:id`, `GET /veille` | publique | le kiosque lit sa disposition et l'état de veille |
 | `GET /progress/sync`, `/debug/last-refresh`, `/` | publique | cycle d'actualisation |

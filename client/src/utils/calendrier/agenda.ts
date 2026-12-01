@@ -38,27 +38,9 @@ export function transformCalendarEvents(calendarEvents: any[]): any[] {
   });
 }
 
-/**
- * Réunit le planning et l'agenda en une liste datée : un événement d'agenda qui double un événement de planning (même titre, même jour,
- * même heure) est écarté ; les événements déjà terminés disparaissent ; le tout est trié par début.
- */
-export function fusionnerEvenements(planningEvents: any[], calendarEvents: any[], maintenant: Date = new Date()): any[] {
-  // Clés des événements de planning, pour écarter les doublons venus de l'agenda
-  const planningEventKeys = new Set<string>();
-  planningEvents.forEach((event) => {
-    const date = event.date || event.start;
-    const time = event.startTime || '';
-    planningEventKeys.add(`${event.title}_${date}_${time}`.toLowerCase());
-  });
-
-  const filteredCalendarEvents = calendarEvents.filter((event) => {
-    const date = event.start || event.date;
-    const time = event.startTime || '';
-    const key = `${event.title || event.summary}_${date}_${time}`.toLowerCase();
-    return !planningEventKeys.has(key);
-  });
-
-  const all = [...planningEvents, ...filteredCalendarEvents];
+/** Garde l'agenda sans les événements déjà terminés, trié par début (heure de fin comparée à l'instant présent). */
+export function fusionnerEvenements(calendarEvents: any[], maintenant: Date = new Date()): any[] {
+  const all = calendarEvents;
 
   return all
     .filter((event) => {

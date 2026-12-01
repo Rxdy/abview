@@ -2,25 +2,25 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-01 : 13 processus, 77 étapes. **84 % du périmètre est fait**, 9 % partiel.
+Au 2026-12-01 : 12 processus, 73 étapes. **85 % du périmètre est fait**, 8 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 65 | 84 % |
-| Partiel | 7 | 9 % |
-| Non implémenté | 5 | 6 % |
+| Fait | 62 | 85 % |
+| Partiel | 6 | 8 % |
+| Non implémenté | 5 | 7 % |
 | Hors périmètre | 0 | 0 % |
-| **Total** | **77** | |
+| **Total** | **73** | |
 
 ## Schémas par section
 
 | Section | Schémas | Part |
 |---|---|---|
-| Terminé | 5 | 38 % |
-| Partiel | 3 | 23 % |
-| Non implémenté | 5 | 38 % |
+| Terminé | 5 | 42 % |
+| Partiel | 2 | 17 % |
+| Non implémenté | 5 | 42 % |
 
 ## Par processus
 
@@ -34,7 +34,6 @@ Au 2026-12-01 : 13 processus, 77 étapes. **84 % du périmètre est fait**, 9 % 
 | [Basculer entre thème clair et sombre](non-implemente/theme.svg) | Non implémenté | 4 | 3 | 0 | 1 | 75 % |
 | [Récap de fin d’année](non-implemente/recap-annuel.svg) | Non implémenté | 7 | 4 | 2 | 1 | 57 % |
 | [Rappeler un événement proche](non-implemente/notifications.svg) | Non implémenté | 4 | 3 | 0 | 1 | 75 % |
-| [Afficher le planning de travail et de garde](partiel/horaires.svg) | Partiel | 4 | 3 | 1 | 0 | 75 % |
 | [Changer la disposition de l’écran](termine/configuration.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
 | [Passer en mode veille avec photos](partiel/veille.svg) | Partiel | 7 | 6 | 1 | 0 | 86 % |
 | [Publier une modification sur le Pi](termine/deploiement.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
@@ -52,5 +51,4 @@ Au 2026-12-01 : 13 processus, 77 étapes. **84 % du périmètre est fait**, 9 % 
 - **Récap de fin d’année** : Renvoyer l’année en cours à la place (partiel) : stats.ts:395 : comportement de test resté en production
 - **Récap de fin d’année** : Afficher un repli pour la source vide (non implémenté) : PENDING_WORK.md, tâche 7
 - **Rappeler un événement proche** : Déclencher le contrôle des événements proches (non implémenté) : checkUpcomingEvents n’est appelé nulle part, sauf par les tests
-- **Afficher le planning de travail et de garde** : Mettre à jour horaires.json à la main (partiel) : Pas de synchronisation automatique ; planning-relay est un outil externe
 - **Passer en mode veille avec photos** : Appeler la route /veille (partiel) : scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)

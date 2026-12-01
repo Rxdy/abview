@@ -1,16 +1,16 @@
 {
   "date": "2026-12-01",
-  "processus": 13,
-  "etapes": 77,
+  "processus": 12,
+  "etapes": 73,
   "couverture": {
-    "ok": 65,
-    "partiel": 7,
+    "ok": 62,
+    "partiel": 6,
     "manque": 5,
     "hors": 0
   },
   "sections": {
     "termine": 5,
-    "partiel": 3,
+    "partiel": 2,
     "non-implemente": 5
   },
   "schemas": [
@@ -99,17 +99,6 @@
       "ok": 3,
       "partiel": 0,
       "manque": 1,
-      "hors": 0,
-      "avancement": 75
-    },
-    {
-      "id": "horaires",
-      "titre": "Afficher le planning de travail et de garde",
-      "section": "partiel",
-      "etapes": 4,
-      "ok": 3,
-      "partiel": 1,
-      "manque": 0,
       "hors": 0,
       "avancement": 75
     },

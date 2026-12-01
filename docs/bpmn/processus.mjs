@@ -9,7 +9,7 @@ export const NAMESPACE = 'https://abview.rxdy.fr/bpmn'
 
 export const VOIES = {
   utilisateur: 'Utilisateur',
-  capteur: 'Capteur de présence (prévu)',
+  capteur: 'Capteur de présence (radar LD2410C)',
   ecran: 'Écran (client Vue)',
   serveur: 'Serveur AdonisJS',
   google: 'Google (Agenda, Tâches)',
@@ -171,21 +171,6 @@ export const PROCESSUS = [
       ['t3', 'auto', 'ecran', 3, 0, 'Programmer un rappel', 'ok', 'setTimeout par événement'],
       ['t4', 'auto', 'ecran', 4, 0, 'Afficher la modale de rappel', 'ok', 'NotificationModal montée dans DashboardView.vue:17-22'],
       ['f', 'fin', 'ecran', 5, 0, 'Rappel affiché'],
-    ],
-    flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'f']],
-  },
-  {
-    id: 'horaires',
-    titre: 'Afficher le planning de travail et de garde',
-    resume: 'Les horaires viennent d’un fichier JSON mis à jour à la main ; l’écran les transforme en événements et les fusionne avec l’agenda.',
-    voies: ['utilisateur', 'serveur', 'ecran'],
-    noeuds: [
-      ['d', 'debut', 'utilisateur', 0, 0, 'Les horaires changent'],
-      ['t1', 'manuel', 'utilisateur', 1, 0, 'Mettre à jour horaires.json à la main', 'partiel', 'Pas de synchronisation automatique ; planning-relay est un outil externe'],
-      ['t2', 'auto', 'serveur', 2, 0, 'Servir /horaires avec un cache de 5 min', 'ok', 'controllers/horaires.ts'],
-      ['t3', 'auto', 'ecran', 3, 0, 'Transformer les horaires en événements', 'ok', 'calendarStore.ts:128-330 ; règles codées en dur par prénom'],
-      ['t4', 'auto', 'ecran', 4, 0, 'Fusionner avec l’agenda', 'ok', 'calendarStore.ts:14-37'],
-      ['f', 'fin', 'ecran', 5, 0, 'Planning affiché'],
     ],
     flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'f']],
   },

@@ -1,14 +1,12 @@
 import router from '@adonisjs/core/services/router'
 const WeatherController = () => import('#controllers/weather')
 import GoogleDataController from '#controllers/google_data'
-import HorairesController from '#controllers/horaires'
 import LogsController from '#controllers/logs'
 import ConfigurationsController from '#controllers/configurations'
 import PhotosController from '#controllers/photos'
 import VeilleController from '#controllers/veille'
 
 const googleDataController = new GoogleDataController()
-const horairesController = new HorairesController()
 const logsController = new LogsController()
 const configurationsController = new ConfigurationsController()
 const photosController = new PhotosController()
@@ -58,7 +56,6 @@ router.get(
 )
 router.get('/tasks', googleDataController.getTasks.bind(googleDataController))
 router.patch('/tasks/:id', googleDataController.updateTask.bind(googleDataController))
-router.get('/horaires', horairesController.getHoraires.bind(horairesController))
 router.get('/recap', googleDataController.getRecapData.bind(googleDataController))
 
 // Configurations de l'écran : lecture libre (le kiosque), écriture avec jeton

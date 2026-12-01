@@ -14,7 +14,7 @@ test('estSource : du code des dossiers de sources, sans les tests ni les .d.ts n
     'server/tests/functional/stats.spec.ts',
     'client/src/env.d.ts',
     'client/src/components/WeatherModule.css',
-    'server/app/database/data/horaires.json',
+    'server/app/database/data/exemple.json',
     'docs/bpmn/processus.mjs',
     'scripts/verifier-taille-fichiers.mjs',
   ]) {

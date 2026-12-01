@@ -14,47 +14,6 @@ describe('calendarService', () => {
     vi.clearAllMocks()
   })
 
-  describe('getHoraires', () => {
-    it('should fetch horaires successfully', async () => {
-      const mockData = {
-        horaires: [
-          { name: 'Luis', type: 'shift' },
-          { name: 'Caroline', type: 'shift' }
-        ],
-        lastRefresh: '2026-05-05T10:00:00Z'
-      }
-
-      ;(apiService.get as any).mockResolvedValueOnce(mockData)
-
-      const result = await calendarService.getHoraires()
-
-      expect(result.horaires).toHaveLength(2)
-      expect(result.lastRefresh).toBeInstanceOf(Date)
-      expect(apiService.get).toHaveBeenCalledWith('/horaires')
-    })
-
-    it('should return empty array when horaires is missing', async () => {
-      ;(apiService.get as any).mockResolvedValueOnce({
-        lastRefresh: '2026-05-05T10:00:00Z'
-      })
-
-      const result = await calendarService.getHoraires()
-
-      expect(result.horaires).toEqual([])
-    })
-
-    it('should handle null lastRefresh', async () => {
-      ;(apiService.get as any).mockResolvedValueOnce({
-        horaires: [],
-        lastRefresh: null
-      })
-
-      const result = await calendarService.getHoraires()
-
-      expect(result.lastRefresh).toBeNull()
-    })
-  })
-
   describe('getCalendarEvents', () => {
     it('should fetch calendar events successfully', async () => {
       const mockData = {
@@ -298,9 +257,6 @@ describe('calendarService', () => {
       const error = new Error('API Error')
 
       ;(apiService.get as any).mockRejectedValueOnce(error)
-      await expect(calendarService.getHoraires()).rejects.toThrow('API Error')
-
-      ;(apiService.get as any).mockRejectedValueOnce(error)
       await expect(calendarService.getCalendarEvents()).rejects.toThrow('API Error')
 
       ;(apiService.get as any).mockRejectedValueOnce(error)
@@ -313,7 +269,7 @@ describe('calendarService', () => {
     it('should handle HTTP errors', async () => {
       ;(apiService.get as any).mockRejectedValueOnce(new Error('HTTP error! status: 500'))
 
-      await expect(calendarService.getHoraires()).rejects.toThrow('HTTP error! status: 500')
+      await expect(calendarService.getCalendarEvents()).rejects.toThrow('HTTP error! status: 500')
     })
   })
 })
