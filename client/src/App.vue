@@ -8,11 +8,14 @@ import { useThemeStore } from './stores/themeStore';
 import { useWeatherStore } from './stores/weatherStore';
 import { useDashboardStore } from './stores/dashboardStore';
 import VeilleView from './views/VeilleView.vue';
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
 
 const themeStore = useThemeStore();
 const weatherStore = useWeatherStore();
 const dashboardStore = useDashboardStore();
+
+// Le thème suit le lever et le coucher du soleil : les heures viennent de la météo, que le module météo soit ou non dans la disposition
+watch(() => weatherStore.weather?.current, (current) => themeStore.appliquerHeuresDuSoleil(current), { immediate: true });
 
 // Le mode veille (mur de cadres photo à plein écran) est demandé au serveur toutes les quelques secondes
 let arreterVeille: (() => void) | undefined;

@@ -72,7 +72,8 @@ GOOGLE_REFRESH_TOKEN=your-google-refresh-token
 GOOGLE_ACCESS_TOKEN=your-google-access-token
 
 # OpenWeather
-OPENWEATHER_API_KEY=your-openweather-api-key
+VISUAL_CROSSING_API_KEY=your-visual-crossing-api-key   # ancien nom accepté : OPENWEATHER_API_KEY
+WEATHER_LOCATION=saint just saint rambert              # facultatif
 ```
 
 ## CI/CD avec GitHub Actions

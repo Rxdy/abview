@@ -21,9 +21,9 @@ async function initApp() {
   const dashboardStore = useDashboardStore()
   await dashboardStore.loadConfig()
 
-  // Initialize automatic theme switching
+  // Thème clair le jour, sombre la nuit : calculé tout de suite d'après l'heure puis chaque minute
   const themeStore = useThemeStore()
-  themeStore.setTheme(false) // Force light theme
+  themeStore.startAutoThemeUpdate()
   
   // Make stores globally available for console testing
   if (typeof window !== 'undefined' && import.meta.env.DEV) {
@@ -46,9 +46,6 @@ async function initApp() {
     };
   }
   
-  // Temporarily disable auto-update for testing
-  // themeStore.startAutoThemeUpdate()
-
   app.mount('#app')
 }
 
