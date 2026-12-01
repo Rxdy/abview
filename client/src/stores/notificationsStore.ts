@@ -7,55 +7,91 @@ interface Notification {
   shown: boolean;
 }
 
+const UNE_HEURE = 60 * 60 * 1000;
+const UNE_DEMI_HEURE = 30 * 60 * 1000;
+
+/** Début d'un événement tel que l'écran le connaît (agenda : `start`, planning : `date`). */
+const debutDe = (event: any): string => event.start || event.date || '';
+
+/** Un événement « journée entière » (date seule, sans heure) n'a pas d'heure de rappel. */
+const sansHeure = (debut: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(debut);
+
 export const useNotificationsStore = defineStore('notifications', {
   state: () => ({
     notifications: [] as Notification[],
     currentNotification: null as Notification | null,
     isModalVisible: false,
+    /** Rappels arrivés pendant qu'un autre était affiché : montrés l'un après l'autre. */
+    enAttente: [] as Notification[],
   }),
   actions: {
+    /**
+     * Repère les événements qui commencent dans l'heure et programme leurs rappels (1 h puis 30 min avant).
+     * À appeler régulièrement (le tableau de bord le fait chaque minute et à chaque changement d'agenda) : un rappel déjà
+     * programmé pour un événement à la même heure n'est jamais programmé deux fois ; un événement déplacé est rappelé à sa nouvelle heure.
+     */
     checkUpcomingEvents() {
       const calendarStore = useCalendarStore();
       const now = new Date();
-      const oneHourFromNow = new Date(now.getTime() + 60 * 60 * 1000);
-      const thirtyMinFromNow = new Date(now.getTime() + 30 * 60 * 1000);
+      const oneHourFromNow = new Date(now.getTime() + UNE_HEURE);
+
+      // Les rappels d'événements passés depuis plus d'une heure ne servent plus : la liste ne grossit pas indéfiniment
+      this.notifications = this.notifications.filter(
+        (n) => new Date(debutDe(n.event)).getTime() > now.getTime() - UNE_HEURE
+      );
 
       // Get events from calendar store
       const events = calendarStore.allEvents.filter(event => {
-        const eventTime = new Date(event.start || event.date);
+        const debut = debutDe(event);
+        if (!debut || sansHeure(debut)) return false;
+        const eventTime = new Date(debut);
         return eventTime > now && eventTime <= oneHourFromNow;
       });
 
+      const dejaProgramme = (event: any, type: '1h' | '30min') =>
+        this.notifications.some(
+          (n) => n.event.id === event.id && n.type === type && debutDe(n.event) === debutDe(event)
+        );
+
       events.forEach(event => {
-        const eventTime = new Date(event.start || event.date);
+        const eventTime = new Date(debutDe(event));
         const timeToEvent = eventTime.getTime() - now.getTime();
 
         // Schedule 1h reminder
-        if (timeToEvent <= 60 * 60 * 1000 && timeToEvent > 30 * 60 * 1000) {
-          const existing = this.notifications.find(n => n.event.id === event.id && n.type === '1h');
-          if (!existing) {
+        if (timeToEvent <= UNE_HEURE && timeToEvent > UNE_DEMI_HEURE) {
+          if (!dejaProgramme(event, '1h')) {
             this.notifications.push({ event, type: '1h', shown: false });
-            setTimeout(() => this.showNotification(event, '1h'), timeToEvent - 60 * 60 * 1000);
+            setTimeout(() => this.showNotification(event, '1h'), Math.max(0, timeToEvent - UNE_HEURE));
           }
         }
 
         // Schedule 30min reminder
-        if (timeToEvent <= 30 * 60 * 1000) {
-          const existing = this.notifications.find(n => n.event.id === event.id && n.type === '30min');
-          if (!existing) {
+        if (timeToEvent <= UNE_DEMI_HEURE) {
+          if (!dejaProgramme(event, '30min')) {
             this.notifications.push({ event, type: '30min', shown: false });
-            setTimeout(() => this.showNotification(event, '30min'), timeToEvent - 30 * 60 * 1000);
+            setTimeout(() => this.showNotification(event, '30min'), Math.max(0, timeToEvent - UNE_DEMI_HEURE));
           }
         }
       });
     },
     showNotification(event: any, type: '1h' | '30min') {
-      this.currentNotification = { event, type, shown: true };
+      const notification: Notification = { event, type, shown: true };
+      // Une modale est déjà ouverte : on garde ce rappel pour après sa fermeture au lieu de l'écraser
+      if (this.isModalVisible) {
+        this.enAttente.push(notification);
+        return;
+      }
+      this.currentNotification = notification;
       this.isModalVisible = true;
     },
     closeNotification() {
       this.isModalVisible = false;
       this.currentNotification = null;
+      const suivante = this.enAttente.shift();
+      if (suivante) {
+        this.currentNotification = suivante;
+        this.isModalVisible = true;
+      }
     },
   },
 });

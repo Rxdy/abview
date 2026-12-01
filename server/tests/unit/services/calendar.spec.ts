@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { test } from '@japa/runner'
 import { google } from 'googleapis'
 import GoogleCalendarService from '#services/calendar'
@@ -21,6 +24,13 @@ test.group('GoogleCalendarService', (group) => {
       google.calendar = originalCalendar
     }
   })
+
+  /** Service dont les archives vont dans un dossier temporaire (jamais dans le dépôt). */
+  function serviceTemporaire() {
+    const service = new GoogleCalendarService()
+    service.dossierArchives = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-archives-'))
+    return service
+  }
 
   function mockCalendarApi(listImpl: (params: any) => Promise<any>) {
     google.calendar = (() => ({
@@ -136,18 +146,84 @@ test.group('GoogleCalendarService', (group) => {
     assert.equal(callCount, 1)
   })
 
-  test('listPastYearEvents ne met jamais en cache (toujours un appel)', async ({ assert }) => {
-    let callCount = 0
-    mockCalendarApi(async () => {
-      callCount++
+  test('listPastYearEvents archive l’année civile écoulée puis relit l’archive sans rappeler Google', async ({
+    assert,
+  }) => {
+    const appels: any[] = []
+    mockCalendarApi(async (params) => {
+      appels.push(params)
       return { data: { items: [fakeEvent()] } }
     })
 
-    const service = new GoogleCalendarService()
-    await service.listPastYearEvents()
-    await service.listPastYearEvents()
+    const service = serviceTemporaire()
+    const annee = new Date().getFullYear() - 1
+    const premiers = await service.listPastYearEvents()
+    const seconds = await service.listPastYearEvents()
 
-    assert.equal(callCount, 2)
+    assert.equal(appels.length, 1)
+    assert.deepEqual(seconds, premiers)
+    // L'année civile écoulée, du 1er janvier au 1er janvier suivant
+    assert.equal(appels[0].timeMin, new Date(annee, 0, 1).toISOString())
+    assert.equal(appels[0].timeMax, new Date(annee + 1, 0, 1).toISOString())
+    assert.isTrue(fs.existsSync(path.join(service.dossierArchives, `events-${annee}.json`)))
+  })
+
+  test('archiveYearEvents suit les pages de résultats de Google', async ({ assert }) => {
+    mockCalendarApi(async (params) =>
+      params.pageToken
+        ? { data: { items: [fakeEvent({ id: 'page-2' })] } }
+        : { data: { items: [fakeEvent({ id: 'page-1' })], nextPageToken: 'suite' } }
+    )
+
+    const evenements = await serviceTemporaire().archiveYearEvents(2026)
+
+    assert.deepEqual(
+      evenements.map((e) => e.id),
+      ['page-1', 'page-2']
+    )
+  })
+
+  test('une archive illisible est refaite', async ({ assert }) => {
+    mockCalendarApi(async () => ({ data: { items: [fakeEvent()] } }))
+    const service = serviceTemporaire()
+    const annee = new Date().getFullYear() - 1
+    fs.writeFileSync(path.join(service.dossierArchives, `events-${annee}.json`), '{ pas du json')
+
+    const evenements = await service.listPastYearEvents()
+
+    assert.lengthOf(evenements, 1)
+  })
+
+  test('archiverSiNecessaire : le 31 décembre archive l’année, un jour ordinaire ne fait rien', async ({
+    assert,
+  }) => {
+    let appels = 0
+    mockCalendarApi(async () => {
+      appels++
+      return { data: { items: [fakeEvent()] } }
+    })
+    const service = serviceTemporaire()
+
+    assert.isFalse(await service.archiverSiNecessaire(new Date(2026, 5, 15)))
+    assert.equal(appels, 0)
+    assert.isTrue(await service.archiverSiNecessaire(new Date(2026, 11, 31, 23, 10)))
+    assert.isTrue(fs.existsSync(path.join(service.dossierArchives, 'events-2026.json')))
+  })
+
+  test('archiverSiNecessaire : le 1er janvier, une archive d’avant minuit est refaite une fois', async ({
+    assert,
+  }) => {
+    mockCalendarApi(async () => ({ data: { items: [fakeEvent()] } }))
+    const service = serviceTemporaire()
+    const fichier = path.join(service.dossierArchives, 'events-2026.json')
+    fs.writeFileSync(fichier, '[]')
+    // Archive datée du 31 décembre
+    fs.utimesSync(fichier, new Date(2026, 11, 31, 22), new Date(2026, 11, 31, 22))
+
+    assert.isTrue(await service.archiverSiNecessaire(new Date(2027, 0, 1, 0, 5)))
+    // Archive désormais récente : plus de rappel
+    fs.utimesSync(fichier, new Date(2027, 0, 1, 0, 6), new Date(2027, 0, 1, 0, 6))
+    assert.isFalse(await service.archiverSiNecessaire(new Date(2027, 0, 1, 3)))
   })
 
   test('listEvents gère un événement sans start ni end', async ({ assert }) => {
@@ -169,7 +245,7 @@ test.group('GoogleCalendarService', (group) => {
       },
     }))
 
-    const service = new GoogleCalendarService()
+    const service = serviceTemporaire()
     const events = await service.listPastYearEvents()
 
     assert.equal(events[0].summary, '')
@@ -182,7 +258,7 @@ test.group('GoogleCalendarService', (group) => {
   test('listPastYearEvents retourne un tableau vide si pas d’items', async ({ assert }) => {
     mockCalendarApi(async () => ({ data: {} }))
 
-    const service = new GoogleCalendarService()
+    const service = serviceTemporaire()
     const events = await service.listPastYearEvents()
 
     assert.deepEqual(events, [])
