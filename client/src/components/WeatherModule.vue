@@ -128,14 +128,13 @@ onMounted(async () => {
 watch(() => weatherStore.weather?.current, (current) => {
   if (current?.sunrise && current?.sunset) {
     const formatSunTime = (timeStr: string) => {
-      if (!timeStr) return '07:00'; // Default sunrise
       const parts = timeStr.split(':');
       return `${parts[0]}:${parts[1]}`;
     };
     
     const sunTimes = {
-      sunrise: formatSunTime(current.sunrise) || '07:00',
-      sunset: formatSunTime(current.sunset) || '17:30'
+      sunrise: formatSunTime(current.sunrise),
+      sunset: formatSunTime(current.sunset)
     };
     
     // console.log('WeatherModule: Emitting sun times to theme store:', sunTimes);
@@ -227,9 +226,7 @@ const getWeatherIcon = (conditions: string) => {
   if (!conditions) return ClearDayIcon;
 
   // Take the first condition from comma-separated list
-  const firstCondition = conditions.split(',')[0]?.trim().toLowerCase() || '';
-
-  if (firstCondition.includes('clear')) return ClearDayIcon;
+  const firstCondition = conditions.split(',')[0]!.trim().toLowerCase();
 
   if (firstCondition.includes('clear')) return ClearDayIcon;
   if (firstCondition.includes('partly cloudy')) return PartlyCloudyDayIcon;

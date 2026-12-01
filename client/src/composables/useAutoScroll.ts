@@ -42,7 +42,8 @@ export function useAutoScroll(dayColumns: any) {
             // console.log('dayColumns length:', dayColumns.value.length);
             scrollIntervals.forEach(clearInterval);
             scrollIntervals.length = 0;
-            if (dayColumns.value && dayColumns.value.length > 0) {
+            // dayColumns.value est non vide : la garde au début de la fonction l'a déjà vérifié
+            {
                 dayColumns.value.forEach((col: any, index: number) => {
                 // console.log(`Column ${index}:`, col);
                 if (!col) {

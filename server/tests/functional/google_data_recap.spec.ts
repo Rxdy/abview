@@ -37,4 +37,26 @@ test.group('Route /recap', () => {
       GoogleCalendarService.prototype.listPastYearEvents = origine
     }
   })
+
+  test('GET /calendar/past-year retourne les événements de l’année passée', async ({
+    client,
+    assert,
+  }) => {
+    const jeton = process.env.ABVIEW_ADMIN_TOKEN
+    process.env.ABVIEW_ADMIN_TOKEN = 'secret-de-test'
+    const origine = GoogleCalendarService.prototype.listPastYearEvents
+    GoogleCalendarService.prototype.listPastYearEvents = async () =>
+      [{ id: 'e1', summary: 'Un événement' }] as any
+    try {
+      const response = await client
+        .get('/calendar/past-year')
+        .headers({ Authorization: 'Bearer secret-de-test' })
+      response.assertStatus(200)
+      assert.deepEqual(response.body(), { events: [{ id: 'e1', summary: 'Un événement' }] })
+    } finally {
+      GoogleCalendarService.prototype.listPastYearEvents = origine
+      if (jeton === undefined) delete process.env.ABVIEW_ADMIN_TOKEN
+      else process.env.ABVIEW_ADMIN_TOKEN = jeton
+    }
+  })
 })

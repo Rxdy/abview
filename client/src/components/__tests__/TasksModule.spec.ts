@@ -181,6 +181,33 @@ describe('TasksModule', () => {
     wrapper.unmount()
   })
 
+  it('sans dépassement, le minuteur droit relance le minuteur gauche', async () => {
+    vi.useFakeTimers()
+    mockTasksStore.tasks = [task(1, 'A')]
+
+    const wrapper = mount(TasksModule, { stubs: ['TaskList'] })
+    await flushPromises()
+    sizeContainer(wrapper, 110, 100)
+
+    await vi.advanceTimersByTimeAsync(1000 + 10000 + 10000)
+    expect(wrapper.find('.progress-bar').classes()).toContain('progress-left')
+
+    wrapper.unmount()
+  })
+
+  it('un minuteur encore en cours au démontage ne fait rien quand il se termine', async () => {
+    vi.useFakeTimers()
+    mockTasksStore.tasks = [task(1, 'A')]
+
+    const wrapper = mount(TasksModule, { stubs: ['TaskList'] })
+    await flushPromises()
+    sizeContainer(wrapper, 110, 100)
+    await vi.advanceTimersByTimeAsync(1000) // minuteur gauche démarré
+
+    wrapper.unmount()
+    await expect(vi.advanceTimersByTimeAsync(11000)).resolves.not.toThrow()
+  })
+
   it('le démontage en plein défilement nettoie l’intervalle de scroll', async () => {
     vi.useFakeTimers()
     mockTasksStore.tasks = [task(1, 'A'), task(2, 'B', 'blue')]

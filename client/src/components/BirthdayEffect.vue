@@ -118,17 +118,19 @@ const stopBirthdayEffect = () => {
 };
 
 // Exposer les fonctions globalement
-if (typeof window !== 'undefined') {
+{
   (window as any).showBirthdayEffect = showBirthdayEffect;
   (window as any).stopBirthdayEffect = stopBirthdayEffect;
   // Exposer aussi les variables pour vérification
   Object.defineProperty(window, 'currentBirthdayPerson', {
     get: () => currentBirthdayPerson,
-    enumerable: true
+    enumerable: true,
+    configurable: true // sans cela, un second montage du composant (rechargement à chaud, tests) lève une erreur
   });
   Object.defineProperty(window, 'currentBirthdayDate', {
     get: () => currentBirthdayDate,
-    enumerable: true
+    enumerable: true,
+    configurable: true
   });
 }
 
