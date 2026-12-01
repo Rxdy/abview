@@ -24,10 +24,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import NotificationModal from '../components/NotificationModal.vue';
 import { useNotificationsStore } from '../stores/notificationsStore';
 import { useDashboardStore } from '../stores/dashboardStore';
+import { useCalendarStore } from '../stores/calendarStore';
 import { useModuleRotation } from '../composables/useModuleRotation';
 import { GRILLE } from '../modules/grille';
 import { REGISTRE } from '../modules/registre';
@@ -39,6 +40,23 @@ const props = defineProps<{ figee?: boolean }>();
 
 const notificationsStore = useNotificationsStore();
 const dashboardStore = useDashboardStore();
+const calendarStore = useCalendarStore();
+
+// Rappels d'événements (1 h et 30 min avant) : le contrôle est relancé à chaque changement d'agenda et chaque minute,
+// car un événement entre dans la fenêtre d'une heure avec le seul passage du temps. Pas de rappel dans l'aperçu de l'éditeur.
+let minuteurRappels: ReturnType<typeof setInterval> | undefined;
+watch(
+  () => calendarStore.allEvents,
+  () => {
+    if (!props.figee) notificationsStore.checkUpcomingEvents();
+  }
+);
+onMounted(() => {
+  if (props.figee) return;
+  notificationsStore.checkUpcomingEvents();
+  minuteurRappels = setInterval(() => notificationsStore.checkUpcomingEvents(), 60_000);
+});
+onUnmounted(() => clearInterval(minuteurRappels));
 
 // La configuration active du serveur est relue chaque minute : un changement dans l'éditeur arrive à l'écran sans rechargement.
 let arreterSuivi: (() => void) | undefined;

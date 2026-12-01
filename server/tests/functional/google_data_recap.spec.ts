@@ -19,6 +19,9 @@ test.group('Route /recap', () => {
     assert.property(body, 'weather')
     assert.isArray(body.events)
     assert.isString(body.generatedAt)
+    // Quelle source a des données : l'écran saute les diapositives vides
+    assert.deepEqual(Object.keys(body.disponible).sort(), ['events', 'tasks', 'weather'])
+    assert.isBoolean(body.disponible.events)
   })
 
   test('GET /recap répond 500 si la lecture des événements échoue', async ({ client }) => {

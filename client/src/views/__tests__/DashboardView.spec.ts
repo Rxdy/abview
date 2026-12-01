@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import DashboardView from '../../views/DashboardView.vue'
@@ -7,7 +7,8 @@ import DashboardView from '../../views/DashboardView.vue'
 const mockNotificationsStore: any = {
   currentNotification: null,
   isModalVisible: false,
-  closeNotification: vi.fn()
+  closeNotification: vi.fn(),
+  checkUpcomingEvents: vi.fn()
 }
 
 vi.mock('../../stores/notificationsStore', () => ({
@@ -60,6 +61,56 @@ describe('DashboardView', () => {
     expect(mockNotificationsStore.closeNotification).toHaveBeenCalled()
   })
 })
+describe('DashboardView : rappels d’événements', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    vi.useFakeTimers()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const montee = (props: any = {}) =>
+    mount(DashboardView, {
+      props,
+      global: { stubs: { CalendarModule: true, WeatherModule: true, TasksModule: true, NotificationModal: true } },
+    })
+
+  it('lance le contrôle des événements proches au chargement puis chaque minute', () => {
+    montee()
+    expect(mockNotificationsStore.checkUpcomingEvents).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(60_000)
+    expect(mockNotificationsStore.checkUpcomingEvents).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(120_000)
+    expect(mockNotificationsStore.checkUpcomingEvents).toHaveBeenCalledTimes(4)
+  })
+
+  it('relance le contrôle quand l’agenda change', async () => {
+    const { useCalendarStore } = await import('../../stores/calendarStore')
+    montee()
+    mockNotificationsStore.checkUpcomingEvents.mockClear()
+
+    useCalendarStore().calendarEvents = [{ id: 'x', summary: 'Nouveau', start: new Date(Date.now() + 3_600_000).toISOString(), end: new Date(Date.now() + 7_200_000).toISOString() }] as any
+    await Promise.resolve()
+
+    expect(mockNotificationsStore.checkUpcomingEvents).toHaveBeenCalled()
+  })
+
+  it('n’envoie aucun rappel dans l’aperçu de l’éditeur (disposition figée)', () => {
+    montee({ figee: true })
+    vi.advanceTimersByTime(180_000)
+    expect(mockNotificationsStore.checkUpcomingEvents).not.toHaveBeenCalled()
+  })
+
+  it('arrête le contrôle quand la vue est retirée', () => {
+    const wrapper = montee()
+    mockNotificationsStore.checkUpcomingEvents.mockClear()
+    wrapper.unmount()
+    vi.advanceTimersByTime(180_000)
+    expect(mockNotificationsStore.checkUpcomingEvents).not.toHaveBeenCalled()
+  })
+})
+
 describe('DashboardView : disposition pilotée par la configuration', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
