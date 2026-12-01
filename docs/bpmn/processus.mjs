@@ -215,10 +215,10 @@ export const PROCESSUS = [
     voies: ['capteur', 'utilisateur', 'serveur', 'ecran'],
     noeuds: [
       ['d2', 'debut', 'capteur', 0, 0, 'Présence ou absence détectée'],
-      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'manque', 'Prévu par veille.ts:6-7, jamais construit'],
+      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'partiel', 'scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)'],
       ['d', 'debut', 'utilisateur', 0, 0, 'Veille demandée'],
       ['t1', 'manuel', 'utilisateur', 1, 0, 'Lancer make veille-on ou veille-off', 'ok', 'Makefile:28-37'],
-      ['t2', 'auto', 'serveur', 2, 0, 'Enregistrer l’état de veille', 'ok', 'veille.ts : en mémoire, perdu au redémarrage'],
+      ['t2', 'auto', 'serveur', 2, 0, 'Enregistrer l’état de veille', 'ok', 'veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée'],
       ['t3', 'auto', 'ecran', 3, 0, 'Interroger l’état toutes les 3 s', 'ok', 'dashboardStore.ts:71-75'],
       ['v', 'choix', 'ecran', 4, 0, 'Veille active ?'],
       ['t4', 'auto', 'ecran', 5, 0, 'Afficher le mur de sept photos', 'ok', 'VeilleView.vue'],

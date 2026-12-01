@@ -28,7 +28,7 @@ Le plan de suivi #132 regroupe les issues en lots. Les processus (schémas dans 
 | Récap annuel : repli si données manquantes, essai réel | #109 | **avant le 1er janvier 2027** |
 | Rappels d'événements proches | #110 | avec le récap |
 | Fêtes : Pentecôte, Ramadan, Mardi gras, Saint-Valentin, fête des mères | #103, #114 | même fichier (`holidays.ts`) |
-| Veille déclenchée par un capteur de présence | #115 | choix du capteur à décider |
+| Veille déclenchée par un capteur de présence | #115 | écrit (HC-SR501, `scripts/capteur-presence`), à valider sur le Pi |
 | Horaires : une source automatique à la place de `horaires.json` | #117 | décision de source à prendre |
 
 Et le travail de fond : sécurité, découpage des gros fichiers (règle des 500 lignes), couverture de test et seuils en CI, mise à jour des documents.

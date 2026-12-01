@@ -4,14 +4,14 @@
   "etapes": 77,
   "couverture": {
     "ok": 65,
-    "partiel": 6,
-    "manque": 6,
+    "partiel": 7,
+    "manque": 5,
     "hors": 0
   },
   "sections": {
     "termine": 5,
-    "partiel": 2,
-    "non-implemente": 6
+    "partiel": 3,
+    "non-implemente": 5
   },
   "schemas": [
     {
@@ -127,11 +127,11 @@
     {
       "id": "veille",
       "titre": "Passer en mode veille avec photos",
-      "section": "non-implemente",
+      "section": "partiel",
       "etapes": 7,
       "ok": 6,
-      "partiel": 0,
-      "manque": 1,
+      "partiel": 1,
+      "manque": 0,
       "hors": 0,
       "avancement": 86
     },

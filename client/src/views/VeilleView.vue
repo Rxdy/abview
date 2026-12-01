@@ -10,7 +10,7 @@ import { VEILLE } from '../modules/dispositionsPhotos'
 
 /**
  * Mode veille : toute la page devient un mur de sept grands cadres photo (quatre paysages, trois portraits). Le capteur
- * de présence le déclenchera ; en attendant, une commande (make veille-on) ou la page /apercu-veille le montrent.
+ * de présence (scripts/capteur-presence) ou une commande (make veille-on) le déclenchent ; la page /apercu-veille le montre.
  */
 const disposition = VEILLE[0]
 </script>

@@ -70,6 +70,8 @@ jobs:
             # Aucun fichier source au-dessus de 500 lignes ; les exceptions datées sont dans scripts/taille-fichiers-exceptions.json
             - run: node --test scripts/*.test.mjs
             - run: node scripts/verifier-taille-fichiers.mjs
+            # Capteur de présence (script Python du Pi, bibliothèque standard seulement)
+            - run: python3 -m unittest discover -s scripts/capteur-presence
 
     # ────────────────────────── Phase 1 : LINT ──────────────────────────
     lint-client:

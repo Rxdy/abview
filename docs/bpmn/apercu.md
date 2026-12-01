@@ -44,7 +44,7 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 
 [Fichier BPMN](termine/date-heure.bpmn)
 
-## Partiel (2)
+## Partiel (3)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -62,7 +62,15 @@ Les horaires viennent d’un fichier JSON mis à jour à la main ; l’écran le
 
 [Fichier BPMN](partiel/horaires.bpmn)
 
-## Non implémenté (6)
+### Passer en mode veille avec photos
+
+Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.
+
+![Passer en mode veille avec photos](partiel/veille.svg)
+
+[Fichier BPMN](partiel/veille.bpmn)
+
+## Non implémenté (5)
 
 ### Afficher et cocher les tâches
 
@@ -103,11 +111,3 @@ La logique de rappel (1 h et 30 min avant) et la modale existent et sont testée
 ![Rappeler un événement proche](non-implemente/notifications.svg)
 
 [Fichier BPMN](non-implemente/notifications.bpmn)
-
-### Passer en mode veille avec photos
-
-Une commande met l’écran en veille : un mur de photos remplace le tableau de bord. Le déclenchement par capteur de présence est prévu mais absent.
-
-![Passer en mode veille avec photos](non-implemente/veille.svg)
-
-[Fichier BPMN](non-implemente/veille.bpmn)

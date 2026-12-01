@@ -30,10 +30,10 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P11_veille_d2" name="Présence ou absence détectée"><bpmn:outgoing>P11_veille_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P11_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Non implémenté : Prévu par veille.ts:6-7, jamais construit</bpmn:documentation><bpmn:incoming>P11_veille_flux1</bpmn:incoming><bpmn:outgoing>P11_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P11_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Partiel : scripts/capteur-presence : écrit et testé en simulation, à valider sur le Pi avec un vrai capteur (specs/capteur-presence.md)</bpmn:documentation><bpmn:incoming>P11_veille_flux1</bpmn:incoming><bpmn:outgoing>P11_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:startEvent id="P11_veille_d" name="Veille demandée"><bpmn:outgoing>P11_veille_flux3</bpmn:outgoing></bpmn:startEvent>
     <bpmn:manualTask id="P11_veille_t1" name="Lancer make veille-on ou veille-off"><bpmn:documentation>Fait : Makefile:28-37</bpmn:documentation><bpmn:incoming>P11_veille_flux3</bpmn:incoming><bpmn:outgoing>P11_veille_flux4</bpmn:outgoing></bpmn:manualTask>
-    <bpmn:serviceTask id="P11_veille_t2" name="Enregistrer l’état de veille"><bpmn:documentation>Fait : veille.ts : en mémoire, perdu au redémarrage</bpmn:documentation><bpmn:incoming>P11_veille_flux12</bpmn:incoming><bpmn:outgoing>P11_veille_flux5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P11_veille_t2" name="Enregistrer l’état de veille"><bpmn:documentation>Fait : veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée</bpmn:documentation><bpmn:incoming>P11_veille_flux12</bpmn:incoming><bpmn:outgoing>P11_veille_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P11_veille_t3" name="Interroger l’état toutes les 3 s"><bpmn:documentation>Fait : dashboardStore.ts:71-75</bpmn:documentation><bpmn:incoming>P11_veille_flux5</bpmn:incoming><bpmn:outgoing>P11_veille_flux6</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P11_veille_v" name="Veille active ?"><bpmn:incoming>P11_veille_flux6</bpmn:incoming><bpmn:outgoing>P11_veille_flux7</bpmn:outgoing><bpmn:outgoing>P11_veille_flux8</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="P11_veille_t4" name="Afficher le mur de sept photos"><bpmn:documentation>Fait : VeilleView.vue</bpmn:documentation><bpmn:incoming>P11_veille_flux7</bpmn:incoming><bpmn:outgoing>P11_veille_flux9</bpmn:outgoing></bpmn:serviceTask>
@@ -77,7 +77,7 @@
       <bpmndi:BPMNShape id="P11_veille_d2_di" bpmnElement="P11_veille_d2" bioc:stroke="#1b5e34" bioc:fill="#43a763">
         <dc:Bounds x="197" y="82" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P11_veille_t7_di" bpmnElement="P11_veille_t7" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P11_veille_t7_di" bpmnElement="P11_veille_t7" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
         <dc:Bounds x="330" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P11_veille_d_di" bpmnElement="P11_veille_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
