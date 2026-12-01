@@ -22,7 +22,8 @@ services:
         labels:
             - "com.centurylinklabs.watchtower.enable=true"
         ports:
-            - "3333:3333"
+            # Joignable seulement depuis le Pi lui-même (scripts/check-remote.sh, make) : le kiosque passe par nginx (8082)
+            - "127.0.0.1:3333:3333"
         environment:
             - TZ=Europe/Paris
             - NODE_ENV=production
