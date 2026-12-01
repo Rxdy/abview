@@ -1,5 +1,11 @@
 # CI/CD — jobs conditionnels, tests serveur, naming de branches, branch protection
 
+> **État au 01/12/2026.** Cette spec décrit la première étape du pipeline (jobs conditionnels, tests serveur, nommage des branches). Le pipeline a évolué depuis :
+> - `ci.yml` ne fait plus que les contrôles et les tests ; il n'y a plus de job `build-push`.
+> - Les images sont construites **une seule fois, à la fusion dans `dev`** (`images.yml`, seuls les services dont les sources ont changé), puis **promues par étiquettes sans reconstruction** (`promotion.yml` : `staging`, `prod` et `latest`, tag `vX.Y.Z`). Voir `.github/images/images.sh`.
+> - Le serveur a **130 tests** (`node ace test`).
+> - Les sections ci-dessous gardent l'intention d'origine ; les passages périmés sont signalés.
+
 ## Objectif
 Le pipeline actuel (`.github/workflows/ci.yml`) tourne tous ses jobs à chaque push/PR peu
 importe ce qui a changé, n'a pas de tests serveur, et `main`/`dev` ne sont pas protégées sur
@@ -15,8 +21,7 @@ Ajouter un job `changes` en tête de pipeline avec `dorny/paths-filter@v3` qui d
 Les jobs existants deviennent conditionnels :
 - `lint-client`, `test-client` : `if: needs.changes.outputs.client == 'true'`
 - `lint-server` : `if: needs.changes.outputs.server == 'true'`
-- `build-push` (matrix frontend/backend) : chaque cible ne build que si son dossier ou
-  `docker` a changé (ex. `matrix.target == 'frontend' && (client == 'true' || docker == 'true')`)
+- `build-push` (matrix frontend/backend) : *(périmé : remplacé par `images.yml`, qui ne construit que les services dont les sources ont changé)*
 
 Un job skip (condition fausse) est traité par GitHub comme "réussi" pour les required status
 checks — pas de blocage de merge quand une partie du repo n'a pas bougé.
@@ -30,12 +35,11 @@ Ajouter `test-server` (needs: `[changes, lint-server]`, condition `server == 'tr
 - run: npm test
   working-directory: server
 ```
-Peu de tests existent aujourd'hui (`server/tests/bootstrap.ts` seul) mais le job est en place
-pour la suite. `build-push` (backend) dépendra aussi de `test-server`.
+Au moment de la spec, un seul fichier de test existait (`server/tests/bootstrap.ts`). Aujourd'hui le serveur a 130 tests, et le job est le garde-fou du serveur.
 
 ## 3. Convention de nommage de branches
 
-Nouveau job `branch-naming`, seulement sur `pull_request`, qui valide `github.head_ref` contre :
+Nouveau job `branch-naming` (sur les PR et sur les branches de travail poussées ; ni `main` ni `dev`) qui valide `github.head_ref` contre :
 ```
 ^(feature|fix|hotfix|chore|ci|docs|refactor|test)/.+
 ```
@@ -48,7 +52,7 @@ Via `gh api`, sur chacune des deux branches :
 - PR obligatoire avant merge (pas de push direct)
 - Status checks obligatoires et branche à jour avant merge :
   - `lint-client`, `test-client`, `lint-server`, `test-server`, `branch-naming`
-  - (`build-push` exclu : il ne tourne que sur push vers `main`, jamais sur PR)
+  - *(périmé : voir « Ajustement post-implémentation » ci-dessous, aucun check n'est finalement exigé)*
 - Pas d'exigence de review (solo dev)
 - Interdiction de force-push et de suppression de la branche
 
@@ -56,10 +60,11 @@ Via `gh api`, sur chacune des deux branches :
 
 ```
 changes (paths-filter)
- ├─ branch-naming (PR only)
- ├─ lint-client ─┬─ test-client ─┐
- ├─ lint-server ─┼─ test-server ─┼─ build-push (main push only, matrix conditionnel)
- └───────────────┴───────────────┘
+ ├─ branch-naming (PR et branches de travail)
+ ├─ lint-client ─── test-client
+ └─ lint-server ─── test-server
+
+(les images ne sont plus construites ici : images.yml à la fusion dans dev, promotion.yml ensuite)
 ```
 
 ## Fichiers touchés
