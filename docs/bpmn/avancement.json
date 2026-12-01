@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-01",
+  "processus": 13,
+  "etapes": 77,
+  "couverture": {
+    "ok": 63,
+    "partiel": 7,
+    "manque": 7,
+    "hors": 0
+  },
+  "sections": {
+    "termine": 4,
+    "partiel": 2,
+    "non-implemente": 7
+  },
+  "schemas": [
+    {
+      "id": "agenda",
+      "titre": "Afficher l’agenda sur 8 jours",
+      "section": "partiel",
+      "etapes": 11,
+      "ok": 9,
+      "partiel": 2,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 82
+    },
+    {
+      "id": "fetes",
+      "titre": "Afficher les fêtes et jours fériés",
+      "section": "non-implemente",
+      "etapes": 5,
+      "ok": 3,
+      "partiel": 1,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 60
+    },
+    {
+      "id": "anniversaires",
+      "titre": "Fêter les anniversaires",
+      "section": "termine",
+      "etapes": 4,
+      "ok": 4,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "taches",
+      "titre": "Afficher et cocher les tâches",
+      "section": "non-implemente",
+      "etapes": 8,
+      "ok": 7,
+      "partiel": 0,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 88
+    },
+    {
+      "id": "meteo",
+      "titre": "Afficher la météo",
+      "section": "non-implemente",
+      "etapes": 8,
+      "ok": 6,
+      "partiel": 1,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 75
+    },
+    {
+      "id": "theme",
+      "titre": "Basculer entre thème clair et sombre",
+      "section": "non-implemente",
+      "etapes": 4,
+      "ok": 3,
+      "partiel": 0,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 75
+    },
+    {
+      "id": "recap-annuel",
+      "titre": "Récap de fin d’année",
+      "section": "non-implemente",
+      "etapes": 7,
+      "ok": 4,
+      "partiel": 2,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 57
+    },
+    {
+      "id": "notifications",
+      "titre": "Rappeler un événement proche",
+      "section": "non-implemente",
+      "etapes": 4,
+      "ok": 3,
+      "partiel": 0,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 75
+    },
+    {
+      "id": "horaires",
+      "titre": "Afficher le planning de travail et de garde",
+      "section": "partiel",
+      "etapes": 4,
+      "ok": 3,
+      "partiel": 1,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 75
+    },
+    {
+      "id": "configuration",
+      "titre": "Changer la disposition de l’écran",
+      "section": "termine",
+      "etapes": 6,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "veille",
+      "titre": "Passer en mode veille avec photos",
+      "section": "non-implemente",
+      "etapes": 7,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 1,
+      "hors": 0,
+      "avancement": 86
+    },
+    {
+      "id": "deploiement",
+      "titre": "Publier une modification sur le Pi",
+      "section": "termine",
+      "etapes": 6,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "date-heure",
+      "titre": "Afficher la date, l’heure et l’actualisation",
+      "section": "termine",
+      "etapes": 3,
+      "ok": 3,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    }
+  ]
+}

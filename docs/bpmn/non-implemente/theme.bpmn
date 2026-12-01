@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P6_theme_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
+  <bpmn:collaboration id="P6_theme_collab">
+    <bpmn:participant id="P6_theme_pool" name="Basculer entre thème clair et sombre" processRef="P6_theme" />
+  </bpmn:collaboration>
+  <bpmn:process id="P6_theme" name="Basculer entre thème clair et sombre" isExecutable="false">
+    <bpmn:documentation>Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.</bpmn:documentation>
+    <bpmn:laneSet id="P6_theme_voies">
+      <bpmn:lane id="P6_theme_voie_ecran" name="Écran (client Vue)">
+        <bpmn:flowNodeRef>P6_theme_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P6_theme_t0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P6_theme_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P6_theme_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P6_theme_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P6_theme_f</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P6_theme_d" name="L’écran démarre"><bpmn:outgoing>P6_theme_flux1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:serviceTask id="P6_theme_t0" name="Forcer le thème clair au démarrage"><bpmn:documentation>Fait : main.ts:26</bpmn:documentation><bpmn:incoming>P6_theme_flux1</bpmn:incoming><bpmn:outgoing>P6_theme_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t1" name="Transmettre lever et coucher du soleil au thème"><bpmn:documentation>Fait : WeatherModule.vue:125-146</bpmn:documentation><bpmn:incoming>P6_theme_flux2</bpmn:incoming><bpmn:outgoing>P6_theme_flux3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t2" name="Passer en sombre hors du jour"><bpmn:documentation>Fait : themeStore.ts:20-40</bpmn:documentation><bpmn:incoming>P6_theme_flux3</bpmn:incoming><bpmn:outgoing>P6_theme_flux4</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t3" name="Basculer à l’heure exacte, sans attendre la météo"><bpmn:documentation>Non implémenté : Minuteur désactivé (main.ts:50) ; sans module météo, aucune bascule</bpmn:documentation><bpmn:incoming>P6_theme_flux4</bpmn:incoming><bpmn:outgoing>P6_theme_flux5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P6_theme_f" name="Thème appliqué"><bpmn:incoming>P6_theme_flux5</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="P6_theme_flux1" sourceRef="P6_theme_d" targetRef="P6_theme_t0" />
+    <bpmn:sequenceFlow id="P6_theme_flux2" sourceRef="P6_theme_t0" targetRef="P6_theme_t1" />
+    <bpmn:sequenceFlow id="P6_theme_flux3" sourceRef="P6_theme_t1" targetRef="P6_theme_t2" />
+    <bpmn:sequenceFlow id="P6_theme_flux4" sourceRef="P6_theme_t2" targetRef="P6_theme_t3" />
+    <bpmn:sequenceFlow id="P6_theme_flux5" sourceRef="P6_theme_t3" targetRef="P6_theme_f" />
+    <bpmn:textAnnotation id="P6_theme_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P6_theme_diagram">
+    <bpmndi:BPMNPlane id="P6_theme_plane" bpmnElement="P6_theme_collab">
+      <bpmndi:BPMNShape id="P6_theme_pool_di" bpmnElement="P6_theme_pool" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="1250" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_voie_ecran_di" bpmnElement="P6_theme_voie_ecran" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="1220" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_d_di" bpmnElement="P6_theme_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_t0_di" bpmnElement="P6_theme_t0" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="330" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_t1_di" bpmnElement="P6_theme_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="520" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_t2_di" bpmnElement="P6_theme_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_t3_di" bpmnElement="P6_theme_t3" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+        <dc:Bounds x="900" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P6_theme_f_di" bpmnElement="P6_theme_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1147" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P6_theme_flux1_di" bpmnElement="P6_theme_flux1">
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="330" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P6_theme_flux2_di" bpmnElement="P6_theme_flux2">
+        <di:waypoint x="480" y="100" />
+        <di:waypoint x="520" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P6_theme_flux3_di" bpmnElement="P6_theme_flux3">
+        <di:waypoint x="670" y="100" />
+        <di:waypoint x="710" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P6_theme_flux4_di" bpmnElement="P6_theme_flux4">
+        <di:waypoint x="860" y="100" />
+        <di:waypoint x="900" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P6_theme_flux5_di" bpmnElement="P6_theme_flux5">
+        <di:waypoint x="1050" y="100" />
+        <di:waypoint x="1147" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P6_theme_legende_di" bpmnElement="P6_theme_legende">
+        <dc:Bounds x="70" y="180" width="760" height="30" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
