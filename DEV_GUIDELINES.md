@@ -111,3 +111,16 @@ Cette commande doit être exécutée avant chaque commit pour s'assurer qu'il n'
 
 - Pour les tâches urgentes/minimes (ex. hotfix), contourner le spec si validé oralement.
 - Si un manque est identifié (ex. tests manquants), le noter dans TODO.md.
+## Taille des fichiers et couverture de test
+
+### Aucun fichier source au-dessus de 500 lignes
+- **Ce qui compte** : les `.ts`, `.vue`, `.js` et `.mjs` de `client/src`, `server/app`, `server/start`, `server/config` et `server/bin`. **Ne comptent pas** : les tests, les `.d.ts` et les feuilles de style `.css`.
+- **Contrôle** : `node scripts/verifier-taille-fichiers.mjs`, à lancer en local avant de pousser ; la CI (job « Règles du dépôt ») le fait aussi et bloque la fusion.
+- **Quand un fichier approche** : sortir la logique dans un composable (`client/src/composables`) ou un service, et les styles dans un `.css` voisin (`<style scoped src="./Composant.css">`). Exemples : `EditeurView.vue` (composables) et `WeatherModule.vue` (styles).
+- **Exceptions** : seulement pour un fichier pas encore découpé, dans `scripts/taille-fichiers-exceptions.json`, avec sa taille actuelle (elle ne peut pas grossir), la date et le lot qui doit le découper. Le contrôle signale (sans échouer) une exception devenue inutile : la retirer dans la même PR.
+
+### Seuils de couverture
+- **Client** : `npm run coverage` (dans `client/`), seuils dans `client/vitest.config.ts`.
+- **Serveur** : `npm run coverage` (dans `server/`), seuils dans `server/.c8rc.json` (le format JSON n'admet pas de commentaire : mêmes règles que ci-dessous).
+- Les seuils sont réglés **un peu sous** le niveau atteint, pour empêcher de reculer. On les **relève** quand le niveau monte (par exemple après un lot de couverture) ; on ne les baisse pas pour faire passer un changement : on ajoute plutôt le test qui manque.
+- Niveau au 01/12/2026 : client 94,6 % de lignes et 87,7 % de branches ; serveur 97,8 % et 88,8 %.

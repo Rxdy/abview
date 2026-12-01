@@ -164,4 +164,92 @@ describe('PhotosModule', () => {
     await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
     expect(demandes.length).toBeGreaterThan(0)
   })
+
+  describe('préchargement des nouvelles photos', () => {
+    let images: { onload?: () => void; onerror?: () => void; src: string }[]
+
+    beforeEach(() => {
+      images = []
+      class FausseImage {
+        onload?: () => void
+        onerror?: () => void
+        private adresse = ''
+        set src(valeur: string) {
+          this.adresse = valeur
+          images.push(this)
+        }
+        get src() {
+          return this.adresse
+        }
+      }
+      vi.stubGlobal('Image', FausseImage)
+      // des adresses « réelles » : celles en data: sont posées sans attente
+      vi.mocked(photosService.aleatoires).mockImplementation(async (orientations) =>
+        orientations.map((o) => ({ id: `p${n++}`, url: `http://serveur/photo-${n}.jpg`, orientation: o }))
+      )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    const photoAffichee = (w: Awaited<ReturnType<typeof monter>>) => w.find('img').attributes('src')
+
+    it('attend que la nouvelle photo soit chargée avant de changer : jamais un cadre vide', async () => {
+      const w = await monter({ variante: 'un' })
+      const avant = photoAffichee(w)
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+
+      expect(images).toHaveLength(1)
+      expect(photoAffichee(w)).toBe(avant) // l'image n'est pas encore là
+
+      images[0]!.onload!()
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1000) // laisse finir le fondu
+      expect(photoAffichee(w)).not.toBe(avant)
+    })
+
+    it('photo introuvable (erreur de chargement) : le module ne reste pas bloqué, il change quand même', async () => {
+      const w = await monter({ variante: 'un' })
+      const avant = photoAffichee(w)
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+
+      images[0]!.onerror!()
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(photoAffichee(w)).not.toBe(avant)
+    })
+
+    it('image qui ne répond pas : au bout de 3 s, on change quand même', async () => {
+      const w = await monter({ variante: 'un' })
+      const avant = photoAffichee(w)
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+      expect(photoAffichee(w)).toBe(avant)
+
+      await vi.advanceTimersByTimeAsync(3000)
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(photoAffichee(w)).not.toBe(avant)
+    })
+
+    it('sans objet Image (environnement sans navigateur) : pas d\'attente', async () => {
+      vi.stubGlobal('Image', undefined)
+      const w = await monter({ variante: 'un' })
+      const avant = photoAffichee(w)
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1000)
+
+      expect(photoAffichee(w)).not.toBe(avant)
+    })
+
+    it('le module disparaît pendant le chargement : rien n\'est posé ni replanifié', async () => {
+      const w = await monter({ variante: 'un' })
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+      w.unmount()
+      images[0]!.onload!()
+      await flushPromises()
+      vi.mocked(photosService.aleatoires).mockClear()
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT * 2)
+
+      expect(photosService.aleatoires).not.toHaveBeenCalled()
+    })
+  })
 })
