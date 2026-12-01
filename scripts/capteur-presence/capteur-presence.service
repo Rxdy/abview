@@ -1,0 +1,21 @@
+# Service du capteur de présence (voir specs/capteur-presence.md).
+# Installation sur le Pi : sudo cp capteur-presence.service /etc/systemd/system/ && sudo systemctl enable --now capteur-presence
+[Unit]
+Description=Capteur de présence d'AbView (veille de l'écran)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+# Variables : ABVIEW_URL, ABVIEW_ADMIN_TOKEN, et en option CAPTEUR_GPIO, TEMPORISATION_S… (fichier lisible par root seul)
+EnvironmentFile=/etc/abview/capteur-presence.env
+ExecStart=/usr/bin/python3 /opt/abview/scripts/capteur-presence/capteur_presence.py
+# L'utilisateur doit appartenir au groupe gpio pour lire la broche
+User=abview
+Group=gpio
+Restart=always
+RestartSec=5
+# À l'arrêt le script rallume l'écran ; si le service est tué, la veille expire d'elle-même (VALIDITE_S)
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -16,5 +16,5 @@
 Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères). Voir `AUDIT_EVENTS_SPECIAUX.md`.
 
 ### Autres processus (#115, #117)
-- **Veille par capteur de présence** (#115) : la commande `make veille-on` / `veille-off` marche, le capteur n'existe pas.
+- **Veille par capteur de présence** (#115) : le script, le service systemd et l’expiration côté serveur sont écrits et testés en simulation (`specs/capteur-presence.md`) ; reste à brancher un HC-SR501 sur le Pi et à valider la lecture de la broche.
 - **Horaires** (#117) : `horaires.json` est mis à jour à la main ; une source automatique reste à choisir.
