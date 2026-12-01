@@ -6,11 +6,13 @@
       <div class="loading-text">Chargement...</div>
     </div>
 
-    <!-- Error State -->
+    <!-- Error State : seulement s'il n'y a rien à montrer ; sinon on garde les derniers événements avec un badge -->
     <ErrorDisplay
-      v-else-if="calendarStore.error"
+      v-else-if="calendarStore.error && !calendarStore.horsLigne"
       type="network"
     />
+
+    <HorsLigneBadge v-if="calendarStore.horsLigne" :depuis="calendarStore.derniereReussite" />
 
     <!-- Calendar Content -->
     <div class="calendar-grid" :style="{ '--jours': nombreDeJours }">
@@ -52,6 +54,7 @@ import { useCalendarStore } from '../stores/calendarStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import ErrorDisplay from './ErrorDisplay.vue';
+import HorsLigneBadge from './HorsLigneBadge.vue';
 import { useAutoScroll } from '../composables/useAutoScroll';
 import { composerJournee } from '../utils/calendrier/evenementsDuJour';
 
@@ -232,6 +235,7 @@ setInterval(() => {
   color: var(--c-text);
   height: 100%;
   overflow: hidden;
+  position: relative;
 }
 
 /* 8 jours, chacun dans sa carte ; aujourd'hui en bleu léger, sans ombre. */

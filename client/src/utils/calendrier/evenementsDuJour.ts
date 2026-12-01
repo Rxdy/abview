@@ -1,3 +1,4 @@
+import { plageDates } from './plageDates'
 import { getAllSpecialEvents } from '../holidays';
 import { categorieEvenement, imageEvenement, titreAffiche, ETIQUETTES } from '../categories';
 
@@ -116,7 +117,7 @@ export function transformerPourLeJour(event: any, dateStr: string): any {
   // Type : anniversaire d'après le titre, sinon celui de l'événement
   const type = estAnniversaire(event.summary || event.title || '') ? 'birthday' : event.type || 'default';
 
-  return { ...event, title, startTime, endTime, type, location: event.location };
+  return { ...event, title, startTime, endTime, dateRange: event.dateRange || plageDates(event), type, location: event.location };
 };
 
 /** Événements sans heure d'abord, puis par heure de début. */

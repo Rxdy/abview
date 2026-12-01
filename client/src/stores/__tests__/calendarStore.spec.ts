@@ -261,14 +261,14 @@ describe('useCalendarStore', () => {
       expect(store.horaires).toHaveLength(1)
     })
 
-    it('fetchHoraires vide les horaires en cas d’erreur', async () => {
+    it('fetchHoraires garde les derniers horaires en cas d’erreur', async () => {
       vi.mocked(calendarService.getHoraires).mockRejectedValue(new Error('down'))
 
       const store = useCalendarStore()
       store.horaires = [{ name: 'Rudy' }]
-      await store.fetchHoraires()
+      await expect(store.fetchHoraires()).rejects.toThrow('down')
 
-      expect(store.horaires).toEqual([])
+      expect(store.horaires).toEqual([{ name: 'Rudy' }])
     })
 
     it('fetchCalendarEvents stocke les événements et lastRefresh', async () => {
@@ -285,14 +285,59 @@ describe('useCalendarStore', () => {
       expect(store.lastRefresh).toEqual(lastRefresh)
     })
 
-    it('fetchCalendarEvents vide les événements en cas d’erreur', async () => {
+    it('fetchCalendarEvents garde les derniers événements en cas d’erreur', async () => {
       vi.mocked(calendarService.getCalendarEvents).mockRejectedValue(new Error('down'))
 
       const store = useCalendarStore()
       store.calendarEvents = [{ id: 'e1' }]
-      await store.fetchCalendarEvents()
+      await expect(store.fetchCalendarEvents()).rejects.toThrow('down')
 
-      expect(store.calendarEvents).toEqual([])
+      expect(store.calendarEvents).toEqual([{ id: 'e1' }])
+    })
+
+    it('panne de Google : l’écran garde ses événements, signale « hors ligne » et l’âge des données', async () => {
+      const evenements = [{ id: 'e1', summary: 'Réunion', start: '2026-07-09T10:00:00' }]
+      vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [], lastRefresh: null })
+      vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({ events: evenements, lastRefresh: null })
+      const store = useCalendarStore()
+      await store.fetchAll()
+      const reussite = store.derniereReussite
+      expect(reussite).toBeInstanceOf(Date)
+      expect(store.horsLigne).toBe(false)
+
+      vi.mocked(calendarService.getCalendarEvents).mockRejectedValue(new Error('Google indisponible'))
+      await store.fetchAll(true)
+
+      expect(store.calendarEvents).toEqual(evenements)
+      expect(store.error).toBe('Google indisponible')
+      expect(store.horsLigne).toBe(true)
+      expect(store.derniereReussite).toEqual(reussite)
+    })
+
+    it('retour du réseau : l’erreur disparaît sans rechargement de la page', async () => {
+      vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [], lastRefresh: null })
+      vi.mocked(calendarService.getCalendarEvents).mockRejectedValue(new Error('down'))
+      const store = useCalendarStore()
+      store.calendarEvents = [{ id: 'e1' }]
+      await store.fetchAll(true)
+      expect(store.horsLigne).toBe(true)
+
+      vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({ events: [{ id: 'e2' }], lastRefresh: null })
+      await store.fetchAll(true)
+
+      expect(store.error).toBeNull()
+      expect(store.horsLigne).toBe(false)
+      expect(store.calendarEvents).toEqual([{ id: 'e2' }])
+    })
+
+    it('une source qui tombe ne masque pas l’autre : les horaires se chargent quand même', async () => {
+      vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [{ name: 'Rudy', type: 'fixed' }], lastRefresh: null })
+      vi.mocked(calendarService.getCalendarEvents).mockRejectedValue(new Error('down'))
+      const store = useCalendarStore()
+      await store.fetchAll(true)
+
+      expect(store.horaires).toHaveLength(1)
+      expect(store.error).toBe('down')
     })
 
     it('fetchAll charge tout et reset la progression quand les données changent', async () => {
