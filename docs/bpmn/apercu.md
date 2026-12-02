@@ -126,7 +126,7 @@ Le module compte les jours jusqu’à une date réglée dans l’éditeur et se 
 
 ### Protéger les actions d’administration
 
-Écrire (configurations, veille) et lire les journaux ou les statistiques de l’année passée demandent le jeton ABVIEW_ADMIN_TOKEN, saisi une fois par session de navigation.
+Écrire (configurations, veille, journaux) et lire les journaux ou les statistiques de l’année passée demandent le jeton ABVIEW_ADMIN_TOKEN. L’éditeur le saisit une fois par session de navigation.
 
 ![Protéger les actions d’administration](termine/administration.svg)
 

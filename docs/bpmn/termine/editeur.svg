@@ -30,7 +30,7 @@
 <text x="785" y="94.2" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="785" dy="0">Choisir la taille et</tspan><tspan x="785" dy="14.2">les réglages du</tspan><tspan x="785" dy="14.2">module</tspan></text>
 <polygon points="975,195 1000,220 975,245 950,220" fill="#fff" stroke="#22242a" stroke-width="2"/>
 <g stroke="#22242a" stroke-width="3.2" fill="none"><path d="M968,213L982,227M982,213L968,227"/></g>
-<text x="1032" y="175" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1032" dy="0">Disposition</tspan><tspan x="1032" dy="13">valide ?</tspan></text>
+<text x="1032" y="175" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1032" dy="0">Disposition</tspan><tspan x="1032" dy="13">valide et nommée</tspan><tspan x="1032" dy="13">?</tspan></text>
 <rect x="1090" y="180" width="150" height="80" rx="10" fill="#d8f0dc" stroke="#2e7d32" stroke-width="2"/>
 <g transform="translate(1098,186)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
 <text x="1165" y="216" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1165" dy="0">Autoriser l’aperçu</tspan><tspan x="1165" dy="14.2">et l’enregistrement</tspan></text>

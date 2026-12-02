@@ -8,7 +8,7 @@
 </g>
 <text transform="translate(59,220) rotate(-90)" text-anchor="middle" font-size="13" fill="#22242a">Se recharger sur une nouvelle version</text>
 <text transform="translate(89,160) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Écran (client Vue)</text>
-<text transform="translate(89,340) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Serveur AdonisJS</text>
+<text transform="translate(89,340) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">nginx (conteneur client)</text>
 <polyline points="233,100 330,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
 <polyline points="480,100 495,100 495,340 520,340" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
 <polyline points="670,340 735,340 735,100 760,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
