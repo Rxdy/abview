@@ -117,5 +117,12 @@ describe('valider', () => {
       expect(valider(cfg(t('a', 1), t('b', 4)))).toEqual(['« b » et « a » afficheraient la même chose : changez leurs réglages'])
       expect(valider(cfg(t('a', 1, ['Julie']), t('b', 4, ['Julie'])))).toHaveLength(1)
     })
+
+    it('compare les réglages sans tenir compte de l’ordre de leurs clés', () => {
+      const r = (id: string, x: number, reglages: Record<string, string>) => ({ id, module: 'rebours', variante: 'petit', x, y: 1, reglages })
+      const erreurs = valider(cfg(r('a', 1, { titre: 'Noël', date: '2026-12-25' }), r('b', 4, { date: '2026-12-25', titre: 'Noël' })))
+      expect(erreurs).toEqual(['« b » et « a » afficheraient la même chose : changez leurs réglages'])
+      expect(valider(cfg(r('a', 1, { titre: 'Noël', date: '2026-12-25' }), r('b', 4, { titre: 'Noël', date: '2026-12-31' })))).toEqual([])
+    })
   })
 })

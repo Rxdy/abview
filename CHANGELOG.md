@@ -7,6 +7,17 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [Unreleased]
+
+### Ajouté
+- **Module QR code** : un texte (adresse, Wi-Fi) devient un QR code, points sombres sur fond clair dans les deux thèmes, plusieurs exemplaires possibles (trois au plus)
+- **Module compte à rebours** : les jours restants jusqu'à une date, « C'est aujourd'hui ! » le jour même, « Terminé » ensuite, mis à jour chaque minuit
+
+### Corrigé
+- **Éditeur** : deux exemplaires d'un module aux mêmes réglages saisis dans un ordre différent sont maintenant reconnus comme identiques
+
+---
+
 ## [v3.8.0] — 2026-11-16
 
 ### Sécurité

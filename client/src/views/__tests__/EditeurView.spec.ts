@@ -1,3 +1,4 @@
+import { REGISTRE } from '../../modules/registre'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import EditeurView from '../EditeurView.vue'
@@ -72,7 +73,7 @@ describe('EditeurView', () => {
   it('propose les modules par des icônes, sans libellé visible', async () => {
     const w = await monter()
     const outils = w.findAll('.palette .outil')
-    expect(outils).toHaveLength(4)
+    expect(outils).toHaveLength(Object.keys(REGISTRE).length)
     for (const o of outils) {
       expect(o.find('svg path').exists()).toBe(true)
       expect(o.text()).toBe('') // le nom est dans l'aria-label et l'infobulle
