@@ -24,7 +24,10 @@ test.group('Route /recap', () => {
     assert.isBoolean(body.disponible.events)
   })
 
-  test('GET /recap garde les tâches et la météo quand les événements sont indisponibles', async ({ client, assert }) => {
+  test('GET /recap garde les tâches et la météo quand les événements sont indisponibles', async ({
+    client,
+    assert,
+  }) => {
     const origine = GoogleCalendarService.prototype.listPastYearEvents
     GoogleCalendarService.prototype.listPastYearEvents = async () => {
       throw new Error('agenda indisponible')
