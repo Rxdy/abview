@@ -43,7 +43,7 @@ Nouveau job `branch-naming` (sur les PR et sur les branches de travail poussées
 ```
 ^(feature|fix|hotfix|chore|ci|docs|refactor|test)/.+
 ```
-Échoue sinon avec message explicite. Reprend les préfixes déjà utilisés dans l'historique de
+`dependabot/*` est accepté pour le seul compte `dependabot[bot]` : Dependabot impose ce préfixe à ses branches. Échoue sinon avec message explicite. Reprend les préfixes déjà utilisés dans l'historique de
 commits (`feat:`, `fix:`, `ci:`, `chore:`) adaptés en préfixes de branche.
 
 ## 4. Branch protection GitHub (main + dev)

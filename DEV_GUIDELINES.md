@@ -11,7 +11,8 @@ Ce fichier définit les règles et bonnes pratiques pour développer sur ce proj
 - **Commits et branches** : Utiliser des branches dédiées pour les features (ex. `feature/component-visualizer`). Commits atomiques avec messages descriptifs.
 - **Nommage des branches** : obligatoire, vérifié par le job `branch-naming` (CI) sur toute
   branche poussée hors `main`/`dev`, ou sur PR. Préfixes acceptés : `feature/`, `fix/`,
-  `hotfix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/` (ex. `feature/component-visualizer`).
+  `hotfix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/` (ex. `feature/component-visualizer`),
+  plus `dependabot/` réservé au compte `dependabot[bot]`.
 - **Workflow git (sans PR, solo dev)** : `main` = production, `dev` = intégration. Les deux sont
   protégées contre le force-push et la suppression, mais **sans required status check** — un
   test réel a montré que GitHub n'accepte un required status check pour un push direct que s'il

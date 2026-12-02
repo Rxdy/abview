@@ -52,7 +52,13 @@ jobs:
             - name: Vérifie le nom de la branche
               env:
                   BRANCH: ${{ github.head_ref || github.ref_name }}
+                  AUTEUR: ${{ github.event.pull_request.user.login || github.actor }}
               run: |
+                  # dependabot/* : préfixe imposé à Dependabot, réservé à son compte
+                  if [[ "$BRANCH" == dependabot/* && "$AUTEUR" == "dependabot[bot]" ]]; then
+                      echo "Branche '$BRANCH' valide (Dependabot)."
+                      exit 0
+                  fi
                   if [[ ! "$BRANCH" =~ ^(feature|fix|hotfix|chore|ci|docs|refactor|test)/.+ ]]; then
                       echo "::error::Nom de branche invalide: '$BRANCH'. Attendu: feature/*, fix/*, hotfix/*, chore/*, ci/*, docs/*, refactor/*, test/*"
                       exit 1
