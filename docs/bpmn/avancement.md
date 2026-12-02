@@ -2,17 +2,17 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-02 : 12 processus, 73 étapes. **100 % du périmètre est fait**, 0 % partiel.
+Au 2026-12-02 : 12 processus, 71 étapes. **100 % du périmètre est fait**, 0 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 73 | 100 % |
+| Fait | 71 | 100 % |
 | Partiel | 0 | 0 % |
 | Non implémenté | 0 | 0 % |
 | Hors périmètre | 0 | 0 % |
-| **Total** | **73** | |
+| **Total** | **71** | |
 
 ## Schémas par section
 
@@ -29,7 +29,7 @@ Au 2026-12-02 : 12 processus, 73 étapes. **100 % du périmètre est fait**, 0 %
 | [Afficher l’agenda sur 8 jours](termine/agenda.svg) | Terminé | 11 | 11 | 0 | 0 | 100 % |
 | [Afficher les fêtes et jours fériés](termine/fetes.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
 | [Fêter les anniversaires](termine/anniversaires.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
-| [Afficher et cocher les tâches](termine/taches.svg) | Terminé | 8 | 8 | 0 | 0 | 100 % |
+| [Afficher les tâches](termine/taches.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
 | [Afficher la météo](termine/meteo.svg) | Terminé | 8 | 8 | 0 | 0 | 100 % |
 | [Basculer entre thème clair et sombre](termine/theme.svg) | Terminé | 4 | 4 | 0 | 0 | 100 % |
 | [Récap de fin d’année](termine/recap-annuel.svg) | Terminé | 7 | 7 | 0 | 0 | 100 % |

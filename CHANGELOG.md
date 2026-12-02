@@ -16,6 +16,9 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ### Corrigé
 - **Éditeur** : deux exemplaires d'un module aux mêmes réglages saisis dans un ordre différent sont maintenant reconnus comme identiques
 
+### Retiré
+- **Route de mise à jour des tâches** : inutilisée par l'écran, retirée du serveur et du client
+
 ---
 
 ## [v3.8.0] — 2026-11-16

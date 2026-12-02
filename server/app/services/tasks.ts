@@ -242,46 +242,6 @@ export default class GoogleTasksService {
     return this.cachedLists
   }
 
-  async updateTask(taskId: string, status: string): Promise<boolean> {
-    if (!this.tasks) {
-      const authClient = await this.getAuthClient()
-      this.tasks = google.tasks({ version: 'v1', auth: authClient })
-    }
-
-    // Find the list for this task
-    for (const list of this.cachedLists) {
-      const task = list.tasks.find((t) => t.id === taskId)
-      if (task) {
-        try {
-          await this.tasks.tasks.patch({
-            tasklist: list.id,
-            task: taskId,
-            requestBody: { status },
-          })
-          // Update cached
-          task.status = status
-          if (status === 'completed') {
-            task.completed = new Date().toISOString()
-          } else {
-            task.completed = null
-          }
-
-          // Invalider le cache pour forcer un refresh immédiat au prochain appel
-          this.lastRefresh = 0
-
-          // Mettre à jour le globalLastRefresh pour que la progress bar reflète ce changement
-          updateGlobalLastRefresh()
-
-          return true
-        } catch (error) {
-          console.error('Error updating task:', error)
-          return false
-        }
-      }
-    }
-    return false
-  }
-
   /** Retourne la date du dernier refresh (null si jamais fait) */
   getLastRefresh(): Date | null {
     return this.lastRefresh ? new Date(this.lastRefresh) : null

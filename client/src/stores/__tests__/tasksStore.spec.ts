@@ -7,12 +7,10 @@ import { tasksService } from '../../services/tasksService'
 vi.mock('../../services/tasksService', () => ({
   tasksService: {
     getTasks: vi.fn(),
-    updateTask: vi.fn(),
   },
 }))
 
 const mockGetTasks = vi.mocked(tasksService.getTasks)
-const mockUpdateTask = vi.mocked(tasksService.updateTask)
 
 const fakeTasks = [
   { id: 't1', title: 'Appeler', status: 'needsAction', taskListTitle: 'Rudy', listColor: '#1e293b' },
@@ -22,7 +20,6 @@ describe('tasksStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     mockGetTasks.mockReset()
-    mockUpdateTask.mockReset()
   })
 
   afterEach(() => {
@@ -131,32 +128,6 @@ describe('tasksStore', () => {
     expect(store.tasks).toEqual(nouvelles)
   })
 
-  it('cochage hors ligne : refusé avec un message visible, la tâche reste inchangée', async () => {
-    mockGetTasks.mockResolvedValue({ tasks: fakeTasks, lastRefresh: null })
-    const store = useTasksStore()
-    await store.fetchTasks()
-    mockUpdateTask.mockRejectedValue(new Error('Failed to fetch'))
-
-    await expect(store.updateTask('t1', 'completed')).rejects.toThrow('Failed to fetch')
-
-    expect(store.erreurCochage).toMatch(/non mise à jour/i)
-    expect(store.tasks).toEqual(fakeTasks)
-    expect(mockGetTasks).toHaveBeenCalledTimes(1) // pas de rechargement après un refus
-  })
-
-  it('un cochage réussi efface le message de refus précédent', async () => {
-    const store = useTasksStore()
-    mockUpdateTask.mockRejectedValueOnce(new Error('down'))
-    await expect(store.updateTask('t1', 'completed')).rejects.toThrow()
-    expect(store.erreurCochage).not.toBeNull()
-
-    mockUpdateTask.mockResolvedValue({})
-    mockGetTasks.mockResolvedValue({ tasks: fakeTasks, lastRefresh: null })
-    await store.updateTask('t1', 'completed')
-
-    expect(store.erreurCochage).toBeNull()
-  })
-
   it('fetchTasks(isRefresh) ne passe pas loading à true', async () => {
     let loadingDuringFetch: boolean | null = null
     const store = useTasksStore()
@@ -173,25 +144,6 @@ describe('tasksStore', () => {
   it('tasksData retourne un objet (placeholder)', () => {
     const store = useTasksStore()
     expect(store.tasksData).toEqual({})
-  })
-
-  it('updateTask appelle le service puis force un refresh', async () => {
-    mockUpdateTask.mockResolvedValue({})
-    mockGetTasks.mockResolvedValue({ tasks: fakeTasks, lastRefresh: null })
-
-    const store = useTasksStore()
-    await store.updateTask('t1', 'completed')
-
-    expect(mockUpdateTask).toHaveBeenCalledWith('t1', 'completed')
-    expect(mockGetTasks).toHaveBeenCalledTimes(1)
-  })
-
-  it('updateTask propage l’erreur du service', async () => {
-    mockUpdateTask.mockRejectedValue(new Error('patch failed'))
-
-    const store = useTasksStore()
-    await expect(store.updateTask('t1', 'completed')).rejects.toThrow('patch failed')
-    expect(mockGetTasks).not.toHaveBeenCalled()
   })
 
   it('startPolling relance fetchTasks chaque minute', async () => {

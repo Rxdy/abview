@@ -55,7 +55,6 @@ router.get(
   googleDataController.getPastYearWeatherStats.bind(googleDataController)
 )
 router.get('/tasks', googleDataController.getTasks.bind(googleDataController))
-router.patch('/tasks/:id', googleDataController.updateTask.bind(googleDataController))
 router.get('/recap', googleDataController.getRecapData.bind(googleDataController))
 
 // Configurations de l'écran : lecture libre (le kiosque), écriture avec jeton
