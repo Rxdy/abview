@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 
 /** Longueur maximale du texte à encoder : au-delà, le code aurait trop de points pour se lire à distance. */
-export const LONGUEUR_QR_MAX = 300
+export const LONGUEUR_QR_MAX = 200
 
 /**
  * Les points du QR code (vrai = point sombre), niveau de correction M. Rend null si le texte est vide, trop long

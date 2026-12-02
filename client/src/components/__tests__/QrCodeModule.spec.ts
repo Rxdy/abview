@@ -16,6 +16,16 @@ describe('QrCodeModule', () => {
     expect([x, y]).toEqual([-4, -4])
     expect(l).toBe(h)
   })
+  it('ne lit jamais le mot de passe Wi-Fi aux lecteurs d’écran', () => {
+    const w = mount(QrCodeModule, { props: { texte: 'WIFI:T:WPA;S:Maison;P:secret123;;' } })
+    expect(w.find('svg').attributes('aria-label')).toBe('QR code du Wi-Fi Maison')
+  })
+  it('raccourcit le libellé d’une longue adresse', () => {
+    const w = mount(QrCodeModule, { props: { texte: 'https://exemple.fr/' + 'a'.repeat(100) } })
+    const l = w.find('svg').attributes('aria-label')!
+    expect(l.length).toBeLessThan(80)
+    expect(l.endsWith('…')).toBe(true)
+  })
   it('donne une consigne quand le texte est vide', () => {
     const w = mount(QrCodeModule, { props: {} })
     expect(w.find('svg').exists()).toBe(false)

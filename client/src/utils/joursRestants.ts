@@ -20,12 +20,6 @@ export function joursRestants(cible: string | undefined, maintenant: Date): numb
   return Math.round((debutCible - debutAujourdhui) / 86_400_000)
 }
 
-/** Millisecondes jusqu'au prochain minuit local (le kiosque ne se recharge jamais : le module se met à jour seul). */
-export function msAvantMinuit(maintenant: Date): number {
-  const minuit = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + 1)
-  return minuit.getTime() - maintenant.getTime()
-}
-
 /** « 25 décembre 2026 », ou la chaîne telle quelle si la date est invalide. */
 export function dateEnClair(cible: string | undefined): string {
   const c = lireDate(cible ?? '')

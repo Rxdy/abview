@@ -86,6 +86,7 @@
               :type="r.type === 'nombre' ? 'number' : r.type === 'date' ? 'date' : 'text'"
               :min="r.min"
               :max="r.max"
+              :maxlength="r.longueurMax"
               :value="valeurChamp(r.type, placement.reglages?.[r.cle])"
               :placeholder="r.aide"
               :aria-label="r.libelle"

@@ -16,12 +16,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { dateEnClair, joursRestants, msAvantMinuit } from '../utils/joursRestants'
+import { dateEnClair, joursRestants } from '../utils/joursRestants'
 import './CompteAReboursModule.css'
 
 /**
  * Jours restants jusqu'à une date. Le jour même : « C'est aujourd'hui ! » ; une fois passée : « Terminé ».
- * Le compte se remet à jour chaque minuit (le kiosque n'est jamais rechargé).
+ * Le compte se remet à jour chaque minute (le kiosque n'est jamais rechargé).
  */
 const props = defineProps<{ variante?: string; titre?: string; date?: string }>()
 
@@ -29,13 +29,12 @@ const maintenant = ref(new Date())
 const jours = computed(() => joursRestants(props.date, maintenant.value))
 const enClair = computed(() => dateEnClair(props.date))
 
-let minuteur: ReturnType<typeof setTimeout> | undefined
-function programmer() {
-  minuteur = setTimeout(() => {
+// Relue chaque minute plutôt qu'à minuit calculé : le Pi peut redémarrer avec une mauvaise heure, recalée ensuite
+let minuteur: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  minuteur = setInterval(() => {
     maintenant.value = new Date()
-    programmer()
-  }, msAvantMinuit(new Date()) + 1000)
-}
-onMounted(programmer)
-onUnmounted(() => clearTimeout(minuteur))
+  }, 60_000)
+})
+onUnmounted(() => clearInterval(minuteur))
 </script>

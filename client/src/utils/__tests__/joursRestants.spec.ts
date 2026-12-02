@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dateEnClair, joursRestants, msAvantMinuit } from '../joursRestants'
+import { dateEnClair, joursRestants } from '../joursRestants'
 
 const le = (a: number, m: number, j: number, h = 10) => new Date(a, m - 1, j, h, 30)
 
@@ -21,13 +21,6 @@ describe('joursRestants', () => {
     expect(joursRestants('', new Date())).toBeNull()
     expect(joursRestants('demain', new Date())).toBeNull()
     expect(joursRestants('2026-02-30', new Date())).toBeNull()
-  })
-})
-
-describe('msAvantMinuit', () => {
-  it('rend la durée jusqu’au prochain minuit local', () => {
-    expect(msAvantMinuit(new Date(2026, 11, 2, 23, 0, 0))).toBe(3_600_000)
-    expect(msAvantMinuit(new Date(2026, 11, 2, 0, 0, 0))).toBe(86_400_000)
   })
 })
 

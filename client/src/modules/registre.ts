@@ -21,6 +21,8 @@ export interface Reglage {
    */
   type: 'liste-texte' | 'texte' | 'nombre' | 'date' | 'choix'
   aide?: string
+  /** texte : longueur maximale (posée en maxlength dans l'éditeur). */
+  longueurMax?: number
   /** nombre : bornes. */
   min?: number
   max?: number
@@ -126,6 +128,7 @@ export const REGISTRE: Registre = {
         cle: 'texte',
         libelle: 'Texte à encoder',
         type: 'texte',
+        longueurMax: 200,
         aide: 'Une adresse, ou le Wi-Fi : WIFI:T:WPA;S:nom;P:mot-de-passe;;',
       },
     ],
@@ -143,7 +146,7 @@ export const REGISTRE: Registre = {
     max: 3,
     distincts: true,
     reglages: [
-      { cle: 'titre', libelle: 'Titre', type: 'texte', aide: 'Par exemple « Vacances de Noël »' },
+      { cle: 'titre', libelle: 'Titre', type: 'texte', longueurMax: 60, aide: 'Par exemple « Vacances de Noël »' },
       { cle: 'date', libelle: 'Date', type: 'date' },
     ],
     animation: 'fade-in-3',

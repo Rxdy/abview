@@ -1,4 +1,7 @@
 /// <reference types="vitest" />
+// Les tests de dates supposent le fuseau du kiosque (changement d'heure compris), quel que soit le poste ou le conteneur
+process.env.TZ = 'Europe/Paris'
+
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'

@@ -39,6 +39,8 @@ describe('CompteAReboursModule', () => {
     expect(w.find('.rebours-nombre').text()).toBe('1')
     await vi.advanceTimersByTimeAsync(12 * 3600 * 1000 + 2000)
     expect(w.text()).toContain('C\'est aujourd\'hui !')
+    await vi.advanceTimersByTimeAsync(24 * 3600 * 1000) // le minuteur continue les jours suivants
+    expect(w.text()).toContain('Terminé')
     w.unmount()
   })
 })
