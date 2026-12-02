@@ -28,11 +28,11 @@ Un événement dont le titre contient « anniversaire » devient une carte festi
 
 [Fichier BPMN](termine/anniversaires.bpmn)
 
-### Afficher et cocher les tâches
+### Afficher les tâches
 
-Les listes Google Tasks sont lues toutes les minutes ; une tâche cochée à l’écran est mise à jour chez Google et comptée dans les statistiques.
+Les listes Google Tasks sont lues toutes les minutes ; les tâches terminées côté Google sont comptées dans les statistiques.
 
-![Afficher et cocher les tâches](termine/taches.svg)
+![Afficher les tâches](termine/taches.svg)
 
 [Fichier BPMN](termine/taches.bpmn)
 

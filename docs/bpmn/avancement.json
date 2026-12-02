@@ -1,9 +1,9 @@
 {
   "date": "2026-12-02",
   "processus": 12,
-  "etapes": 73,
+  "etapes": 71,
   "couverture": {
-    "ok": 73,
+    "ok": 71,
     "partiel": 0,
     "manque": 0,
     "hors": 0
@@ -49,10 +49,10 @@
     },
     {
       "id": "taches",
-      "titre": "Afficher et cocher les tâches",
+      "titre": "Afficher les tâches",
       "section": "termine",
-      "etapes": 8,
-      "ok": 8,
+      "etapes": 6,
+      "ok": 6,
       "partiel": 0,
       "manque": 0,
       "hors": 0,

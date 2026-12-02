@@ -10,8 +10,6 @@ export const useTasksStore = defineStore('tasks', {
     lastRefresh: null as Date | null,
     /** Heure du dernier chargement réussi : sert à dire depuis quand les tâches affichées sont périmées. */
     derniereReussite: null as Date | null,
-    /** Message du dernier cochage refusé (réseau coupé) ; effacé au prochain cochage réussi. */
-    erreurCochage: null as string | null,
   }),
   getters: {
     /** Le serveur ne répond plus mais des tâches sont encore à l'écran : on les garde et on le signale. */
@@ -46,21 +44,6 @@ export const useTasksStore = defineStore('tasks', {
         this.error = (error as Error).message;
       } finally {
         this.loading = false;
-      }
-    },
-
-    async updateTask(taskId: string, status: string) {
-      try {
-        await tasksService.updateTask(taskId, status);
-        this.erreurCochage = null;
-        // Forcer un refresh immédiat après la mise à jour
-        await this.fetchTasks(true);
-      } catch (error) {
-        console.error('Error updating task:', error);
-        // Refusé, pas mis en attente : une écriture différée risquerait d'écraser une modification faite
-        // entre-temps dans Google Tasks. La tâche reste telle quelle à l'écran.
-        this.erreurCochage = 'Tâche non mise à jour : pas de connexion au serveur.';
-        throw error;
       }
     },
 

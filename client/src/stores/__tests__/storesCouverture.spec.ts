@@ -6,7 +6,7 @@ import { tasksService } from '../../services/tasksService'
 import { weatherService } from '../../services/weatherService'
 import { calendarService } from '../../services/calendarService'
 
-vi.mock('../../services/tasksService', () => ({ tasksService: { getTasks: vi.fn(), updateTask: vi.fn() } }))
+vi.mock('../../services/tasksService', () => ({ tasksService: { getTasks: vi.fn() } }))
 vi.mock('../../services/weatherService', () => ({ weatherService: { getWeather: vi.fn() } }))
 vi.mock('../../services/calendarService', () => ({
   calendarService: { getCalendarEvents: vi.fn(), getRecapData: vi.fn() },

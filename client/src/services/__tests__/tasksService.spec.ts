@@ -6,7 +6,6 @@ import * as calendarServiceModule from '../calendarService'
 vi.mock('../apiService', () => ({
   apiService: {
     get: vi.fn(),
-    patch: vi.fn(),
     post: vi.fn(),
     delete: vi.fn()
   }
@@ -203,45 +202,6 @@ describe('tasksService', () => {
 
       expect(result.tasks).toHaveLength(100)
       expect(result.tasks.every((t: any) => t.taskListTitle === 'Many Tasks')).toBe(true)
-    })
-  })
-
-  describe('updateTask', () => {
-    it('should update task status', async () => {
-      const mockResponse = { id: 'task-1', status: 'done' }
-
-      ;(apiService.patch as any).mockResolvedValueOnce(mockResponse)
-
-      const result = await tasksService.updateTask('task-1', 'done')
-
-      expect(result).toEqual(mockResponse)
-      expect(apiService.patch).toHaveBeenCalledWith('/tasks/task-1', { status: 'done' })
-    })
-
-    it('should handle update with different status values', async () => {
-      const statuses = ['pending', 'in-progress', 'done', 'archived']
-
-      for (const status of statuses) {
-        ;(apiService.patch as any).mockResolvedValueOnce({ status })
-
-        await tasksService.updateTask('task-1', status)
-
-        expect(apiService.patch).toHaveBeenCalledWith('/tasks/task-1', { status })
-      }
-    })
-
-    it('should propagate update errors', async () => {
-      ;(apiService.patch as any).mockRejectedValueOnce(new Error('Update failed'))
-
-      await expect(tasksService.updateTask('task-1', 'done')).rejects.toThrow('Update failed')
-    })
-
-    it('should handle 404 on non-existent task', async () => {
-      ;(apiService.patch as any).mockRejectedValueOnce(new Error('HTTP error! status: 404'))
-
-      await expect(tasksService.updateTask('non-existent', 'done')).rejects.toThrow(
-        'HTTP error! status: 404'
-      )
     })
   })
 })

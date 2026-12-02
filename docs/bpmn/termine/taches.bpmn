@@ -2,10 +2,10 @@
 <!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P4_taches_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
   <bpmn:collaboration id="P4_taches_collab">
-    <bpmn:participant id="P4_taches_pool" name="Afficher et cocher les tâches" processRef="P4_taches" />
+    <bpmn:participant id="P4_taches_pool" name="Afficher les tâches" processRef="P4_taches" />
   </bpmn:collaboration>
-  <bpmn:process id="P4_taches" name="Afficher et cocher les tâches" isExecutable="false">
-    <bpmn:documentation>Les listes Google Tasks sont lues toutes les minutes ; une tâche cochée à l’écran est mise à jour chez Google et comptée dans les statistiques.</bpmn:documentation>
+  <bpmn:process id="P4_taches" name="Afficher les tâches" isExecutable="false">
+    <bpmn:documentation>Les listes Google Tasks sont lues toutes les minutes ; les tâches terminées côté Google sont comptées dans les statistiques.</bpmn:documentation>
     <bpmn:laneSet id="P4_taches_voies">
       <bpmn:lane id="P4_taches_voie_ecran" name="Écran (client Vue)">
         <bpmn:flowNodeRef>P4_taches_d</bpmn:flowNodeRef>
@@ -13,13 +13,11 @@
         <bpmn:flowNodeRef>P4_taches_t1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P4_taches_t8</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P4_taches_t4</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>P4_taches_t5</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P4_taches_f</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P4_taches_f2</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="P4_taches_voie_serveur" name="Serveur AdonisJS">
         <bpmn:flowNodeRef>P4_taches_t2</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>P4_taches_t6</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>P4_taches_t7</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="P4_taches_voie_google" name="Google (Agenda, Tâches)">
@@ -28,42 +26,38 @@
     </bpmn:laneSet>
     <bpmn:startEvent id="P4_taches_d" name="Une minute s’est écoulée"><bpmn:outgoing>P4_taches_flux1</bpmn:outgoing></bpmn:startEvent>
     <bpmn:exclusiveGateway id="P4_taches_v" name="Réseau disponible ?"><bpmn:incoming>P4_taches_flux1</bpmn:incoming><bpmn:outgoing>P4_taches_flux2</bpmn:outgoing><bpmn:outgoing>P4_taches_flux3</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="P4_taches_t1" name="Demander les listes de tâches"><bpmn:documentation>Fait : tasksStore.ts:54-58</bpmn:documentation><bpmn:incoming>P4_taches_flux2</bpmn:incoming><bpmn:outgoing>P4_taches_flux4</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P4_taches_t8" name="Gérer l’erreur réseau et le mode hors ligne"><bpmn:documentation>Fait : tasksStore.ts : horsLigne, derniereReussite</bpmn:documentation><bpmn:incoming>P4_taches_flux3</bpmn:incoming><bpmn:outgoing>P4_taches_flux11</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P4_taches_t1" name="Demander les listes de tâches"><bpmn:documentation>Fait : tasksStore.ts:23-55</bpmn:documentation><bpmn:incoming>P4_taches_flux2</bpmn:incoming><bpmn:outgoing>P4_taches_flux4</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P4_taches_t8" name="Gérer l’erreur réseau et le mode hors ligne"><bpmn:documentation>Fait : tasksStore.ts : horsLigne, derniereReussite</bpmn:documentation><bpmn:incoming>P4_taches_flux3</bpmn:incoming><bpmn:outgoing>P4_taches_flux9</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t2" name="Lire toutes les listes de tâches"><bpmn:documentation>Fait : tasks.ts</bpmn:documentation><bpmn:incoming>P4_taches_flux4</bpmn:incoming><bpmn:outgoing>P4_taches_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t3" name="Fournir les tâches"><bpmn:documentation>Fait</bpmn:documentation><bpmn:incoming>P4_taches_flux5</bpmn:incoming><bpmn:outgoing>P4_taches_flux6</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P4_taches_t4" name="Afficher en fondu ou en défilement"><bpmn:documentation>Fait : TasksModule.vue:28-32</bpmn:documentation><bpmn:incoming>P4_taches_flux6</bpmn:incoming><bpmn:outgoing>P4_taches_flux7</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:userTask id="P4_taches_t5" name="Cocher une tâche terminée"><bpmn:documentation>Fait : tasksStore.ts:43 : PATCH /tasks/:id</bpmn:documentation><bpmn:incoming>P4_taches_flux7</bpmn:incoming><bpmn:outgoing>P4_taches_flux8</bpmn:outgoing></bpmn:userTask>
-    <bpmn:serviceTask id="P4_taches_t6" name="Mettre à jour le statut chez Google"><bpmn:documentation>Fait : Réponse 404 si la tâche est introuvable</bpmn:documentation><bpmn:incoming>P4_taches_flux8</bpmn:incoming><bpmn:outgoing>P4_taches_flux9</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P4_taches_t7" name="Enregistrer les statistiques de complétion"><bpmn:documentation>Fait : tasks.ts:70, 237</bpmn:documentation><bpmn:incoming>P4_taches_flux9</bpmn:incoming><bpmn:outgoing>P4_taches_flux10</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:endEvent id="P4_taches_f" name="Tâches à jour"><bpmn:incoming>P4_taches_flux10</bpmn:incoming></bpmn:endEvent>
-    <bpmn:endEvent id="P4_taches_f2" name="Tâches non actualisées"><bpmn:incoming>P4_taches_flux11</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="P4_taches_t7" name="Enregistrer les statistiques de complétion"><bpmn:documentation>Fait : tasks.ts:70, 237</bpmn:documentation><bpmn:incoming>P4_taches_flux7</bpmn:incoming><bpmn:outgoing>P4_taches_flux8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P4_taches_f" name="Tâches à jour"><bpmn:incoming>P4_taches_flux8</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="P4_taches_f2" name="Tâches non actualisées"><bpmn:incoming>P4_taches_flux9</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="P4_taches_flux1" sourceRef="P4_taches_d" targetRef="P4_taches_v" />
     <bpmn:sequenceFlow id="P4_taches_flux2" name="Oui" sourceRef="P4_taches_v" targetRef="P4_taches_t1" />
     <bpmn:sequenceFlow id="P4_taches_flux3" name="Non" sourceRef="P4_taches_v" targetRef="P4_taches_t8" />
     <bpmn:sequenceFlow id="P4_taches_flux4" sourceRef="P4_taches_t1" targetRef="P4_taches_t2" />
     <bpmn:sequenceFlow id="P4_taches_flux5" sourceRef="P4_taches_t2" targetRef="P4_taches_t3" />
     <bpmn:sequenceFlow id="P4_taches_flux6" sourceRef="P4_taches_t3" targetRef="P4_taches_t4" />
-    <bpmn:sequenceFlow id="P4_taches_flux7" sourceRef="P4_taches_t4" targetRef="P4_taches_t5" />
-    <bpmn:sequenceFlow id="P4_taches_flux8" sourceRef="P4_taches_t5" targetRef="P4_taches_t6" />
-    <bpmn:sequenceFlow id="P4_taches_flux9" sourceRef="P4_taches_t6" targetRef="P4_taches_t7" />
-    <bpmn:sequenceFlow id="P4_taches_flux10" sourceRef="P4_taches_t7" targetRef="P4_taches_f" />
-    <bpmn:sequenceFlow id="P4_taches_flux11" sourceRef="P4_taches_t8" targetRef="P4_taches_f2" />
+    <bpmn:sequenceFlow id="P4_taches_flux7" sourceRef="P4_taches_t4" targetRef="P4_taches_t7" />
+    <bpmn:sequenceFlow id="P4_taches_flux8" sourceRef="P4_taches_t7" targetRef="P4_taches_f" />
+    <bpmn:sequenceFlow id="P4_taches_flux9" sourceRef="P4_taches_t8" targetRef="P4_taches_f2" />
     <bpmn:textAnnotation id="P4_taches_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="P4_taches_diagram">
     <bpmndi:BPMNPlane id="P4_taches_plane" bpmnElement="P4_taches_collab">
       <bpmndi:BPMNShape id="P4_taches_pool_di" bpmnElement="P4_taches_pool" isHorizontal="true">
-        <dc:Bounds x="40" y="40" width="2010" height="480" />
+        <dc:Bounds x="40" y="40" width="1630" height="480" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_voie_ecran_di" bpmnElement="P4_taches_voie_ecran" isHorizontal="true">
-        <dc:Bounds x="70" y="40" width="1980" height="240" />
+        <dc:Bounds x="70" y="40" width="1600" height="240" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_voie_serveur_di" bpmnElement="P4_taches_voie_serveur" isHorizontal="true">
-        <dc:Bounds x="70" y="280" width="1980" height="120" />
+        <dc:Bounds x="70" y="280" width="1600" height="120" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_voie_google_di" bpmnElement="P4_taches_voie_google" isHorizontal="true">
-        <dc:Bounds x="70" y="400" width="1980" height="120" />
+        <dc:Bounds x="70" y="400" width="1600" height="120" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_d_di" bpmnElement="P4_taches_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
         <dc:Bounds x="197" y="82" width="36" height="36" />
@@ -89,17 +83,11 @@
       <bpmndi:BPMNShape id="P4_taches_t4_di" bpmnElement="P4_taches_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1090" y="60" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P4_taches_t5_di" bpmnElement="P4_taches_t5" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
-        <dc:Bounds x="1280" y="60" width="150" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P4_taches_t6_di" bpmnElement="P4_taches_t6" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
-        <dc:Bounds x="1470" y="300" width="150" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_t7_di" bpmnElement="P4_taches_t7" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
-        <dc:Bounds x="1660" y="300" width="150" height="80" />
+        <dc:Bounds x="1280" y="300" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_f_di" bpmnElement="P4_taches_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
-        <dc:Bounds x="1907" y="82" width="36" height="36" />
+        <dc:Bounds x="1527" y="82" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P4_taches_f2_di" bpmnElement="P4_taches_f2" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
         <dc:Bounds x="767" y="202" width="36" height="36" />
@@ -143,25 +131,17 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="P4_taches_flux7_di" bpmnElement="P4_taches_flux7">
         <di:waypoint x="1240" y="100" />
-        <di:waypoint x="1280" y="100" />
+        <di:waypoint x="1255" y="100" />
+        <di:waypoint x="1255" y="340" />
+        <di:waypoint x="1280" y="340" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="P4_taches_flux8_di" bpmnElement="P4_taches_flux8">
-        <di:waypoint x="1430" y="100" />
-        <di:waypoint x="1445" y="100" />
-        <di:waypoint x="1445" y="340" />
-        <di:waypoint x="1470" y="340" />
+        <di:waypoint x="1430" y="340" />
+        <di:waypoint x="1502" y="340" />
+        <di:waypoint x="1502" y="100" />
+        <di:waypoint x="1527" y="100" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="P4_taches_flux9_di" bpmnElement="P4_taches_flux9">
-        <di:waypoint x="1620" y="340" />
-        <di:waypoint x="1660" y="340" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="P4_taches_flux10_di" bpmnElement="P4_taches_flux10">
-        <di:waypoint x="1810" y="340" />
-        <di:waypoint x="1882" y="340" />
-        <di:waypoint x="1882" y="100" />
-        <di:waypoint x="1907" y="100" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="P4_taches_flux11_di" bpmnElement="P4_taches_flux11">
         <di:waypoint x="670" y="220" />
         <di:waypoint x="767" y="220" />
       </bpmndi:BPMNEdge>

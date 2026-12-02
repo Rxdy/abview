@@ -7,7 +7,7 @@ import { calendarService } from '../../services/calendarService'
 import { rechargerSiNouvelleVersion } from '../../utils/nouvelleVersion'
 
 vi.mock('../../services/tasksService', () => ({
-  tasksService: { getTasks: vi.fn(), updateTask: vi.fn() },
+  tasksService: { getTasks: vi.fn() },
 }))
 vi.mock('../../services/weatherService', () => ({
   weatherService: { getWeather: vi.fn() },

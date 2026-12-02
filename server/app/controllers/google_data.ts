@@ -124,22 +124,6 @@ export default class GoogleDataController {
     })
   }
 
-  public async updateTask({ request, response }: HttpContext) {
-    const tasksService = getTasksService()
-    const taskId = request.param('id')
-    const { status } = request.only(['status'])
-    // Seuls deux statuts existent chez Google Tasks : on n'envoie jamais autre chose
-    if (status !== 'needsAction' && status !== 'completed') {
-      return response.status(400).json({ error: 'Statut invalide' })
-    }
-    const success = await tasksService.updateTask(taskId, status)
-    if (success) {
-      return response.json({ success: true })
-    } else {
-      return response.status(404).json({ error: 'Task not found' })
-    }
-  }
-
   public async getRecapData({ response }: HttpContext) {
     try {
       const statsService = getStatsService()
