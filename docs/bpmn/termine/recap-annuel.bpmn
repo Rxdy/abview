@@ -39,10 +39,10 @@
     <bpmn:serviceTask id="P7_recap_annuel_t2" name="Demander le récap au serveur"><bpmn:documentation>Fait : AnnualRecapWrapper.vue:240-262 : une fois par heure, entre :00 et :01</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux5</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux6</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P7_recap_annuel_t3" name="Lire les archives de tâches et de météo"><bpmn:documentation>Fait : GET /recap (google_data.ts:135-153)</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux6</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux7</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P7_recap_annuel_v2" name="Archive de l’année passée ?"><bpmn:incoming>P7_recap_annuel_flux7</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux8</bpmn:outgoing><bpmn:outgoing>P7_recap_annuel_flux9</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="P7_recap_annuel_t4" name="Lister les événements des 12 derniers mois"><bpmn:documentation>Partiel : calendar.ts:84-92 : mois glissants, pas d’archive</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux8</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux10</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P7_recap_annuel_t5" name="Renvoyer l’année en cours à la place"><bpmn:documentation>Partiel : stats.ts:395 : comportement de test resté en production</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux9</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux11</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P7_recap_annuel_t4" name="Lire les événements archivés de l’année civile écoulée"><bpmn:documentation>Fait : calendar.ts : events-AAAA.json, archivé le 31/12 ; relecture Google seulement si l’archive manque, sans faire tomber le récap en cas de panne</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux8</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P7_recap_annuel_t5" name="Renvoyer un état vide, jamais l’année en cours"><bpmn:documentation>Fait : task_stats.ts et weather_stats.ts : null sans archive ; disponible{} dans la réponse</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux9</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux11</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P7_recap_annuel_v3" name="Une source est vide ?"><bpmn:incoming>P7_recap_annuel_flux10</bpmn:incoming><bpmn:incoming>P7_recap_annuel_flux11</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux12</bpmn:outgoing><bpmn:outgoing>P7_recap_annuel_flux13</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="P7_recap_annuel_t7" name="Afficher un repli pour la source vide"><bpmn:documentation>Non implémenté : PENDING_WORK.md, tâche 7</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux12</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux14</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P7_recap_annuel_t7" name="Sauter la diapositive vide, ou afficher un message"><bpmn:documentation>Fait : AnnualRecapWrapper.vue : diapositives construites selon les données, message « statistiques non disponibles » si tout est vide</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux12</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux14</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P7_recap_annuel_t6" name="Jouer les cinq diapositives"><bpmn:documentation>Fait : Célébration, événements, tâches, météo, statistiques</bpmn:documentation><bpmn:incoming>P7_recap_annuel_flux16</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux15</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P7_recap_annuel_f" name="Récap terminé"><bpmn:incoming>P7_recap_annuel_flux15</bpmn:incoming></bpmn:endEvent>
     <bpmn:exclusiveGateway id="P7_recap_annuel_gj1" name=""><bpmn:incoming>P7_recap_annuel_flux13</bpmn:incoming><bpmn:incoming>P7_recap_annuel_flux14</bpmn:incoming><bpmn:outgoing>P7_recap_annuel_flux16</bpmn:outgoing></bpmn:exclusiveGateway>
@@ -111,10 +111,10 @@
           <dc:Bounds x="1053" y="283" width="110" height="30" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P7_recap_annuel_t4_di" bpmnElement="P7_recap_annuel_t4" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P7_recap_annuel_t4_di" bpmnElement="P7_recap_annuel_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1280" y="540" width="150" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P7_recap_annuel_t5_di" bpmnElement="P7_recap_annuel_t5" bioc:stroke="#b26a00" bioc:fill="#ffeccc">
+      <bpmndi:BPMNShape id="P7_recap_annuel_t5_di" bpmnElement="P7_recap_annuel_t5" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1280" y="420" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P7_recap_annuel_v3_di" bpmnElement="P7_recap_annuel_v3" isMarkerVisible="true">
@@ -123,7 +123,7 @@
           <dc:Bounds x="1433" y="43" width="110" height="30" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="P7_recap_annuel_t7_di" bpmnElement="P7_recap_annuel_t7" bioc:stroke="#c62828" bioc:fill="#f9d3cf">
+      <bpmndi:BPMNShape id="P7_recap_annuel_t7_di" bpmnElement="P7_recap_annuel_t7" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
         <dc:Bounds x="1660" y="180" width="150" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="P7_recap_annuel_t6_di" bpmnElement="P7_recap_annuel_t6" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">

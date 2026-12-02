@@ -92,27 +92,28 @@ describe('annualRecapStore (cas limites)', () => {
     expect(stats.sunnyDays).toBe(2)
   })
 
-  it('fetchPastYearData : une réponse sans météo laisse les valeurs par défaut', async () => {
+  it('fetchPastYearData : une réponse sans météo ne laisse aucune valeur inventée', async () => {
     recap.mockResolvedValue({ events: [], tasks: null })
     const store = useAnnualRecapStore()
     await store.fetchPastYearData()
 
     expect(store.error).toBeNull()
     expect(store.weatherDays).toEqual([])
-    expect(store.averageTemp).toBe(15)
+    expect(store.averageTemp).toBe(0)
+    expect(store.weatherStats).toBeNull()
     expect(store.pastYearStats).toBeNull()
   })
 
-  it('fetchPastYearData : une météo partielle prend des valeurs de repli', async () => {
+  it('fetchPastYearData : une météo partielle reste vide, sans valeur inventée', async () => {
     recap.mockResolvedValue({ events: [{ id: 'e', summary: 'x', start: '2026-02-01', end: '', description: '', location: '' }], weather: {} })
     const store = useAnnualRecapStore()
     await store.fetchPastYearData()
 
     expect(store.totalEvents).toBe(1)
-    expect(store.averageTemp).toBe(15)
+    expect(store.averageTemp).toBe(0)
     expect(store.rainyDays).toBe(0)
     expect(store.sunnyDays).toBe(0)
-    expect(store.weatherDescription).toBe('variable')
+    expect(store.weatherDescription).toBe('')
   })
 
   it('fetchPastYearData : le serveur en panne donne un message et libère le chargement', async () => {

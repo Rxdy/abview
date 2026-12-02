@@ -36,7 +36,7 @@
               <div class="stat-data">
                 <div class="stat-value">{{ totalTasksCreated }}</div>
                 <div class="stat-label">Tâches créées</div>
-                <div class="stat-source">{{ totalTasksCreated > 0 ? 'Données réelles' : 'Données de test' }}</div>
+                <div class="stat-source">{{ totalTasksCreated > 0 ? 'Données réelles' : 'Aucune tâche créée' }}</div>
               </div>
             </div>
 
@@ -49,7 +49,7 @@
               <div class="stat-data">
                 <div class="stat-value">{{ totalTasksCompleted }}</div>
                 <div class="stat-label">Tâches terminées</div>
-                <div class="stat-source">{{ totalTasksCompleted > 0 ? 'Données réelles' : 'Données de test' }}</div>
+                <div class="stat-source">{{ totalTasksCompleted > 0 ? 'Données réelles' : 'Aucune tâche terminée' }}</div>
               </div>
             </div>
 
