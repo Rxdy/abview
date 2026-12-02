@@ -118,7 +118,8 @@ export function useGrilleEditeur() {
     if (!p) return
     const brut = (e.target as HTMLInputElement | HTMLSelectElement).value
     let valeur: unknown = brut
-    if (r.type === 'liste-texte') valeur = brut.split(',').map((n) => n.trim()).filter(Boolean)
+    if (r.type === 'texte') valeur = brut.trim()
+    else if (r.type === 'liste-texte') valeur = brut.split(',').map((n) => n.trim()).filter(Boolean)
     else if (r.type === 'nombre') valeur = brut === '' ? undefined : Number(brut)
     else if (r.type === 'choix' && brut === r.options?.[0]?.valeur) valeur = undefined // la valeur par défaut n'est pas gardée
     remplacer(definirReglage(brouillon, p.id, r.cle, valeur))

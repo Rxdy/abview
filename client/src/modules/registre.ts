@@ -21,6 +21,8 @@ export interface Reglage {
    */
   type: 'liste-texte' | 'texte' | 'nombre' | 'date' | 'choix'
   aide?: string
+  /** texte : longueur maximale (posée en maxlength dans l'éditeur). */
+  longueurMax?: number
   /** nombre : bornes. */
   min?: number
   max?: number
@@ -106,6 +108,46 @@ export const REGISTRE: Registre = {
         type: 'liste-texte',
         aide: 'Noms séparés par des virgules ; vide = toutes les listes',
       },
+    ],
+    animation: 'fade-in-3',
+  },
+  qr: {
+    id: 'qr',
+    titre: 'QR code',
+    icone: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',
+    variantes: [
+      { id: 'moyen', largeur: 3, hauteur: 3 },
+      { id: 'petit', largeur: 2, hauteur: 2 },
+      { id: 'large', largeur: 3, hauteur: 2 },
+    ],
+    carte: true,
+    max: 3,
+    distincts: true,
+    reglages: [
+      {
+        cle: 'texte',
+        libelle: 'Texte à encoder',
+        type: 'texte',
+        longueurMax: 200,
+        aide: 'Une adresse, ou le Wi-Fi : WIFI:T:WPA;S:nom;P:mot-de-passe;;',
+      },
+    ],
+    animation: 'fade-in-3',
+  },
+  rebours: {
+    id: 'rebours',
+    titre: 'Compte à rebours',
+    icone: 'M12 7v5l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.5 2h5',
+    variantes: [
+      { id: 'petit', largeur: 2, hauteur: 2 },
+      { id: 'moyen', largeur: 3, hauteur: 2 },
+    ],
+    carte: true,
+    max: 3,
+    distincts: true,
+    reglages: [
+      { cle: 'titre', libelle: 'Titre', type: 'texte', longueurMax: 60, aide: 'Par exemple « Vacances de Noël »' },
+      { cle: 'date', libelle: 'Date', type: 'date' },
     ],
     animation: 'fade-in-3',
   },

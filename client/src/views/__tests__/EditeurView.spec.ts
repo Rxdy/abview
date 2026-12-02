@@ -1,3 +1,4 @@
+import { REGISTRE } from '../../modules/registre'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import EditeurView from '../EditeurView.vue'
@@ -72,7 +73,7 @@ describe('EditeurView', () => {
   it('propose les modules par des icônes, sans libellé visible', async () => {
     const w = await monter()
     const outils = w.findAll('.palette .outil')
-    expect(outils).toHaveLength(4)
+    expect(outils).toHaveLength(Object.keys(REGISTRE).length)
     for (const o of outils) {
       expect(o.find('svg path').exists()).toBe(true)
       expect(o.text()).toBe('') // le nom est dans l'aria-label et l'infobulle
@@ -205,6 +206,18 @@ describe('EditeurView', () => {
     expect(w.find('input[aria-label="Listes affichées"]').exists()).toBe(true)
     expect((w.find('input[aria-label="Listes affichées"]').element as HTMLInputElement).value).toBe('Julie, Action')
     expect(w.find('.erreurs').exists()).toBe(false)
+  })
+
+  it('borne le texte d’un QR code et en retire les espaces de bord', async () => {
+    const w = await monter()
+    await w.findAll('.module')[0]!.trigger('click') // l'agenda
+    await bouton(w, 'Retirer').trigger('click') // libère de la place
+    await palette(w, 'QR code').trigger('click')
+    const champ = () => w.find('input[aria-label="Texte à encoder"]')
+    expect(champ().attributes('maxlength')).toBe('200')
+    await champ().setValue('  https://exemple.fr  ')
+    await champ().trigger('change')
+    expect((champ().element as HTMLInputElement).value).toBe('https://exemple.fr')
   })
 
   it('déplacer un module sur un autre pousse celui-ci là où il y a de la place, sans message', async () => {
