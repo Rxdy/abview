@@ -1,8 +1,9 @@
 # Dependabot : une fois par semaine (lundi 6 h), une PR par lot de mises à jour mineures, une PR par mise à jour majeure.
-# Chaque PR passe par la CI (tests) avant d'être fusionnée ; les alertes de sécurité arrivent aussi par e-mail.
+# Les PR visent dev (comme toute autre PR) et non main. Chaque PR passe par la CI (tests) avant d'être fusionnée ; les alertes de sécurité arrivent aussi par e-mail.
 version: 2
 updates:
   - package-ecosystem: npm
+    target-branch: dev
     directory: "/"
     schedule:
       interval: weekly
@@ -14,6 +15,7 @@ updates:
       npm-mineures:
         update-types: [minor, patch]
   - package-ecosystem: npm
+    target-branch: dev
     directory: "/client"
     ignore:
       # TypeScript 7 (réécrit en Go) : pas encore pris en charge par vue-tsc / l'outillage ; à revoir plus tard
@@ -29,7 +31,12 @@ updates:
       npm-client-mineures:
         update-types: [minor, patch]
   - package-ecosystem: npm
+    target-branch: dev
     directory: "/server"
+    ignore:
+      # TypeScript 7 (réécrit en Go) : comme côté client, l'outillage ne le prend pas encore en charge
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
       day: monday
@@ -40,6 +47,7 @@ updates:
       npm-server-mineures:
         update-types: [minor, patch]
   - package-ecosystem: docker
+    target-branch: dev
     directory: "/"
     schedule:
       interval: weekly
@@ -48,6 +56,7 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 5
   - package-ecosystem: docker-compose
+    target-branch: dev
     directory: "/"
     schedule:
       interval: weekly
@@ -56,6 +65,7 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
+    target-branch: dev
     directory: "/"
     schedule:
       interval: weekly

@@ -41,9 +41,9 @@ Au moment de la spec, un seul fichier de test existait (`server/tests/bootstrap.
 
 Nouveau job `branch-naming` (sur les PR et sur les branches de travail poussées ; ni `main` ni `dev`) qui valide `github.head_ref` contre :
 ```
-^(feature|fix|hotfix|chore|ci|docs|refactor|test)/.+
+^(feature|fix|hotfix|chore|ci|docs|refactor|test|dependabot)/.+
 ```
-Échoue sinon avec message explicite. Reprend les préfixes déjà utilisés dans l'historique de
+`dependabot/*` est accepté : Dependabot impose ce préfixe à ses branches. Échoue sinon avec message explicite. Reprend les préfixes déjà utilisés dans l'historique de
 commits (`feat:`, `fix:`, `ci:`, `chore:`) adaptés en préfixes de branche.
 
 ## 4. Branch protection GitHub (main + dev)

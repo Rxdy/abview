@@ -53,8 +53,8 @@ jobs:
               env:
                   BRANCH: ${{ github.head_ref || github.ref_name }}
               run: |
-                  if [[ ! "$BRANCH" =~ ^(feature|fix|hotfix|chore|ci|docs|refactor|test)/.+ ]]; then
-                      echo "::error::Nom de branche invalide: '$BRANCH'. Attendu: feature/*, fix/*, hotfix/*, chore/*, ci/*, docs/*, refactor/*, test/*"
+                  if [[ ! "$BRANCH" =~ ^(feature|fix|hotfix|chore|ci|docs|refactor|test|dependabot)/.+ ]]; then
+                      echo "::error::Nom de branche invalide: '$BRANCH'. Attendu: feature/*, fix/*, hotfix/*, chore/*, ci/*, docs/*, refactor/*, test/*, dependabot/*"
                       exit 1
                   fi
                   echo "Branche '$BRANCH' valide."
