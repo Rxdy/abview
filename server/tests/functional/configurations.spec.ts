@@ -124,6 +124,21 @@ test.group('Configurations de l’écran', (group) => {
     assert.deepEqual(await lire(client, '/configurations', 'configurations'), [])
   })
 
+  test('refuse des réglages qui ne sont pas un objet, et un identifiant actif qui n’est pas du texte', async ({
+    client,
+    assert,
+  }) => {
+    for (const reglages of ['texte', null, ['liste']]) {
+      const reponse = await client
+        .put('/configurations/x')
+        .headers(AUTH)
+        .json({ nom: 'ok', placements: [{ id: 'a', module: 'meteo', x: 1, y: 1, reglages }] })
+      reponse.assertStatus(422)
+      assert.include(reponse.body().details.join(' '), 'reglages : objet attendu')
+    }
+    await statut(client.put('/configuration/active').headers(AUTH).json({ id: 5 }), 400)
+  })
+
   test('active une configuration inexistante : 404 ; null revient à la disposition standard', async ({
     client,
     assert,

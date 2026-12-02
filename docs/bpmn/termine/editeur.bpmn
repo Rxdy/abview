@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P13_editeur_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
+  <bpmn:collaboration id="P13_editeur_collab">
+    <bpmn:participant id="P13_editeur_pool" name="Composer l’écran dans l’éditeur" processRef="P13_editeur" />
+  </bpmn:collaboration>
+  <bpmn:process id="P13_editeur" name="Composer l’écran dans l’éditeur" isExecutable="false">
+    <bpmn:documentation>On place les modules sur une grille 12×8 par glisser-déposer ; ils se poussent entre eux, et l’enregistrement reste bloqué tant que la disposition est invalide.</bpmn:documentation>
+    <bpmn:laneSet id="P13_editeur_voies">
+      <bpmn:lane id="P13_editeur_voie_utilisateur" name="Utilisateur">
+        <bpmn:flowNodeRef>P13_editeur_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_t3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P13_editeur_voie_ecran" name="Écran (client Vue)">
+        <bpmn:flowNodeRef>P13_editeur_v</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_t5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_f</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P13_editeur_f2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P13_editeur_d" name="Ouvrir l’éditeur"><bpmn:outgoing>P13_editeur_flux1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="P13_editeur_t1" name="Choisir, dupliquer ou supprimer une configuration"><bpmn:documentation>Fait : EditeurView.vue:12-13 ; la configuration active ne se supprime pas</bpmn:documentation><bpmn:incoming>P13_editeur_flux1</bpmn:incoming><bpmn:outgoing>P13_editeur_flux2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="P13_editeur_t2" name="Poser ou déplacer un module par glisser-déposer"><bpmn:documentation>Fait : useGlisserDeposer.ts ; edition.ts : poserEnPoussant écarte les modules voisins</bpmn:documentation><bpmn:incoming>P13_editeur_flux2</bpmn:incoming><bpmn:outgoing>P13_editeur_flux3</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="P13_editeur_t3" name="Choisir la taille et les réglages du module"><bpmn:documentation>Fait : registre.ts : variantes et réglages propres à chaque module</bpmn:documentation><bpmn:incoming>P13_editeur_flux3</bpmn:incoming><bpmn:outgoing>P13_editeur_flux4</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="P13_editeur_v" name="Disposition valide et nommée ?"><bpmn:incoming>P13_editeur_flux4</bpmn:incoming><bpmn:outgoing>P13_editeur_flux5</bpmn:outgoing><bpmn:outgoing>P13_editeur_flux6</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P13_editeur_t4" name="Autoriser l’aperçu et l’enregistrement"><bpmn:documentation>Fait : useGrilleEditeur.ts:52 : aucune erreur et nom non vide</bpmn:documentation><bpmn:incoming>P13_editeur_flux5</bpmn:incoming><bpmn:outgoing>P13_editeur_flux7</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P13_editeur_t5" name="Afficher les erreurs et bloquer l’enregistrement"><bpmn:documentation>Fait : EditeurView.vue:35 : liste des erreurs</bpmn:documentation><bpmn:incoming>P13_editeur_flux6</bpmn:incoming><bpmn:outgoing>P13_editeur_flux8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P13_editeur_f" name="Disposition prête à enregistrer"><bpmn:incoming>P13_editeur_flux7</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="P13_editeur_f2" name="Disposition à corriger"><bpmn:incoming>P13_editeur_flux8</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="P13_editeur_flux1" sourceRef="P13_editeur_d" targetRef="P13_editeur_t1" />
+    <bpmn:sequenceFlow id="P13_editeur_flux2" sourceRef="P13_editeur_t1" targetRef="P13_editeur_t2" />
+    <bpmn:sequenceFlow id="P13_editeur_flux3" sourceRef="P13_editeur_t2" targetRef="P13_editeur_t3" />
+    <bpmn:sequenceFlow id="P13_editeur_flux4" sourceRef="P13_editeur_t3" targetRef="P13_editeur_v" />
+    <bpmn:sequenceFlow id="P13_editeur_flux5" name="Oui" sourceRef="P13_editeur_v" targetRef="P13_editeur_t4" />
+    <bpmn:sequenceFlow id="P13_editeur_flux6" name="Non" sourceRef="P13_editeur_v" targetRef="P13_editeur_t5" />
+    <bpmn:sequenceFlow id="P13_editeur_flux7" sourceRef="P13_editeur_t4" targetRef="P13_editeur_f" />
+    <bpmn:sequenceFlow id="P13_editeur_flux8" sourceRef="P13_editeur_t5" targetRef="P13_editeur_f2" />
+    <bpmn:textAnnotation id="P13_editeur_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P13_editeur_diagram">
+    <bpmndi:BPMNPlane id="P13_editeur_plane" bpmnElement="P13_editeur_collab">
+      <bpmndi:BPMNShape id="P13_editeur_pool_di" bpmnElement="P13_editeur_pool" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="1440" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_voie_utilisateur_di" bpmnElement="P13_editeur_voie_utilisateur" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="1410" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_voie_ecran_di" bpmnElement="P13_editeur_voie_ecran" isHorizontal="true">
+        <dc:Bounds x="70" y="160" width="1410" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_d_di" bpmnElement="P13_editeur_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_t1_di" bpmnElement="P13_editeur_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="330" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_t2_di" bpmnElement="P13_editeur_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="520" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_t3_di" bpmnElement="P13_editeur_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_v_di" bpmnElement="P13_editeur_v" isMarkerVisible="true">
+        <dc:Bounds x="950" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="977" y="163" width="110" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_t4_di" bpmnElement="P13_editeur_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1090" y="180" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_t5_di" bpmnElement="P13_editeur_t5" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1090" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_f_di" bpmnElement="P13_editeur_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1337" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P13_editeur_f2_di" bpmnElement="P13_editeur_f2" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1337" y="322" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P13_editeur_flux1_di" bpmnElement="P13_editeur_flux1">
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="330" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux2_di" bpmnElement="P13_editeur_flux2">
+        <di:waypoint x="480" y="100" />
+        <di:waypoint x="520" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux3_di" bpmnElement="P13_editeur_flux3">
+        <di:waypoint x="670" y="100" />
+        <di:waypoint x="710" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux4_di" bpmnElement="P13_editeur_flux4">
+        <di:waypoint x="860" y="100" />
+        <di:waypoint x="925" y="100" />
+        <di:waypoint x="925" y="220" />
+        <di:waypoint x="950" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux5_di" bpmnElement="P13_editeur_flux5">
+        <di:waypoint x="1000" y="220" />
+        <di:waypoint x="1090" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1006" y="201" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux6_di" bpmnElement="P13_editeur_flux6">
+        <di:waypoint x="975" y="245" />
+        <di:waypoint x="975" y="340" />
+        <di:waypoint x="1090" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="979" y="251" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux7_di" bpmnElement="P13_editeur_flux7">
+        <di:waypoint x="1240" y="220" />
+        <di:waypoint x="1337" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P13_editeur_flux8_di" bpmnElement="P13_editeur_flux8">
+        <di:waypoint x="1240" y="340" />
+        <di:waypoint x="1337" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P13_editeur_legende_di" bpmnElement="P13_editeur_legende">
+        <dc:Bounds x="70" y="420" width="760" height="30" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

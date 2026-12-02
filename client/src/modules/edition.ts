@@ -40,8 +40,7 @@ export function positionLibre(config: Configuration, module: string): { x: numbe
 
 export function ajouter(config: Configuration, module: string): Configuration | null {
   if (obstacle(config, module)) return null
-  const place = positionLibre(config, module)
-  if (!place) return null
+  const place = positionLibre(config, module)! // obstacle() a déjà refusé s'il n'y avait pas de place
   return avec(config, [...config.placements, { id: identifiantLibre(config, module), module, ...place }])
 }
 
@@ -116,7 +115,7 @@ export interface Deplacement {
  * case libre. Le module garde sa taille : on ne le réduit jamais pour le faire tenir.
  */
 function trouverPlace(fixes: Placement[], p: Placement, prefere?: { x: number; y: number }): Placement | null {
-  if (!variante(REGISTRE, p.module, p.variante)) return null
+  // p est un module gêné, donc il a un rectangle : son type et sa variante existent (voir poserEnPoussant)
   const positions: { x: number; y: number }[] = prefere ? [prefere] : []
   for (let y = 1; y <= GRILLE.lignes; y++) for (let x = 1; x <= GRILLE.colonnes; x++) positions.push({ x, y })
   for (const pos of positions) {

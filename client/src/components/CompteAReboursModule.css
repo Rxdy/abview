@@ -1,0 +1,40 @@
+.rebours {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--px));
+  height: 100%;
+  padding: var(--space-3);
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--c-text);
+}
+.rebours-titre {
+  margin: 0;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+.rebours-nombre {
+  margin: 0;
+  font-size: calc(72 * var(--px));
+  line-height: 1;
+  font-weight: 700;
+  color: var(--c-accent-text);
+}
+.rebours-unite,
+.rebours-date,
+.rebours-vide {
+  margin: 0;
+  color: var(--c-muted);
+}
+.rebours-jour,
+.rebours-fini {
+  margin: 0;
+  font-size: calc(30 * var(--px));
+  font-weight: 700;
+  color: var(--c-accent-text);
+}
+.rebours.moyen .rebours-nombre {
+  font-size: calc(88 * var(--px));
+}

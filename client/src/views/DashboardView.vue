@@ -8,9 +8,9 @@
       :data-module="e.module"
       :style="e.style"
     >
-      <!-- La météo est la seule à tourner dans son emplacement (voir useModuleRotation) -->
+      <!-- La météo passe par la rotation (voir useModuleRotation) : un seul créneau pour l'instant, donc toujours affichée -->
       <Transition v-if="e.module === 'meteo'" name="module-fade" mode="out-in">
-        <component :is="e.composant" v-if="activeModule === 'weather'" :key="e.id" v-bind="e.props" :progress="progress" />
+        <component :is="e.composant" :key="e.id" v-bind="e.props" :progress="progress" />
       </Transition>
       <component :is="e.composant" v-else :key="e.id" :class="e.animation" v-bind="e.props" />
     </div>
@@ -24,10 +24,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import NotificationModal from '../components/NotificationModal.vue';
 import { useNotificationsStore } from '../stores/notificationsStore';
 import { useDashboardStore } from '../stores/dashboardStore';
+import { useCalendarStore } from '../stores/calendarStore';
 import { useModuleRotation } from '../composables/useModuleRotation';
 import { GRILLE } from '../modules/grille';
 import { REGISTRE } from '../modules/registre';
@@ -39,6 +40,23 @@ const props = defineProps<{ figee?: boolean }>();
 
 const notificationsStore = useNotificationsStore();
 const dashboardStore = useDashboardStore();
+const calendarStore = useCalendarStore();
+
+// Rappels d'événements (1 h et 30 min avant) : le contrôle est relancé à chaque changement d'agenda et chaque minute,
+// car un événement entre dans la fenêtre d'une heure avec le seul passage du temps. Pas de rappel dans l'aperçu de l'éditeur.
+let minuteurRappels: ReturnType<typeof setInterval> | undefined;
+watch(
+  () => calendarStore.allEvents,
+  () => {
+    if (!props.figee) notificationsStore.checkUpcomingEvents();
+  }
+);
+onMounted(() => {
+  if (props.figee) return;
+  notificationsStore.checkUpcomingEvents();
+  minuteurRappels = setInterval(() => notificationsStore.checkUpcomingEvents(), 60_000);
+});
+onUnmounted(() => clearInterval(minuteurRappels));
 
 // La configuration active du serveur est relue chaque minute : un changement dans l'éditeur arrive à l'écran sans rechargement.
 let arreterSuivi: (() => void) | undefined;
@@ -47,7 +65,7 @@ onMounted(() => {
 });
 onUnmounted(() => arreterSuivi?.());
 
-const { activeKey: activeModule, progress } = useModuleRotation([
+const { progress } = useModuleRotation([
   { key: 'weather', duration: 25_000 },
 ]);
 
@@ -57,16 +75,17 @@ const emplacements = computed(() =>
     const r = rectangle(p);
     const composant = COMPOSANTS[p.module];
     if (!r || !composant) return [];
+    const def = REGISTRE[p.module]!; // rectangle() n'existe que pour un module du registre
     return [
       {
         id: p.id,
         module: p.module,
         composant,
-        carte: REGISTRE[p.module]?.carte,
-        animation: REGISTRE[p.module]?.animation,
-        // La variante n'est transmise qu'aux modules qui en ont plusieurs : eux seuls adaptent leur affichage.
+        carte: def.carte,
+        animation: def.animation,
+        // Chaque module du registre a plusieurs tailles : il reçoit la variante choisie, sinon la première.
         props: {
-          ...((REGISTRE[p.module]?.variantes.length ?? 0) > 1 ? { variante: p.variante ?? REGISTRE[p.module]?.variantes[0]?.id } : {}),
+          variante: p.variante ?? def.variantes[0]!.id,
           ...p.reglages,
         },
         style: { gridColumn: `${r.x} / span ${r.largeur}`, gridRow: `${r.y} / span ${r.hauteur}` },

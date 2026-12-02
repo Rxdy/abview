@@ -42,23 +42,35 @@ export interface WeatherData {
   }
   forecast: WeatherDay[]
   lastUpdate: string
+  /** Vrai quand le service est injoignable et que ces données sont les dernières connues (plus vieilles que le cache de 5 min). */
+  stale?: boolean
 }
 
 export default class WeatherService {
-  private apiKey = process.env.OPENWEATHER_API_KEY!
-  private location = 'saint just saint rambert'
+  // Clé Visual Crossing : VISUAL_CROSSING_API_KEY (l'ancien nom OPENWEATHER_API_KEY reste accepté le temps de la migration)
+  private get apiKey() {
+    return process.env.VISUAL_CROSSING_API_KEY || process.env.OPENWEATHER_API_KEY || ''
+  }
+  // Ville interrogée : WEATHER_LOCATION (nom de lieu ou « latitude,longitude »), sinon la ville d'origine
+  private get location() {
+    return process.env.WEATHER_LOCATION || 'saint just saint rambert'
+  }
   private baseUrl =
     'https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline'
   private lastRefresh: number = 0
   private refreshInterval = 5 * 60 * 1000 // 5 minutes en ms
   private cachedData: WeatherData | null = null
+  // Quand le service est en panne : on garde les dernières données et on ne le sollicite pas plus d'une fois par minute
+  private lastFailure = 0
+  private retryAfterFailure = 60 * 1000
   private statsService = new StatsService()
 
   async getWeather(): Promise<WeatherData | null> {
     const now = Date.now()
 
-    // Si pas de cache ou cache expiré → fetch API
-    if (!this.cachedData || now - this.lastRefresh > this.refreshInterval) {
+    // Si pas de cache ou cache expiré → fetch API (sauf juste après un échec)
+    const expire = !this.cachedData || now - this.lastRefresh > this.refreshInterval
+    if (expire && now - this.lastFailure >= this.retryAfterFailure) {
       try {
         const url = `${this.baseUrl}/${encodeURIComponent(this.location)}?unitGroup=metric&key=${this.apiKey}&contentType=json`
         const response = await axios.get(url)
@@ -109,6 +121,7 @@ export default class WeatherService {
           lastUpdate: new Date(now).toISOString(),
         }
         this.lastRefresh = now
+        this.lastFailure = 0
         updateGlobalLastRefresh() // Mettre à jour le lastRefresh global
 
         // Enregistrer les données météo quotidiennes pour les stats
@@ -118,12 +131,16 @@ export default class WeatherService {
         }
       } catch (error) {
         console.error('Erreur récupération météo:', error)
-        return null
+        this.lastFailure = now
       }
     }
 
-    // Retourne le cache tel quel avec le datetime du dernier vrai refresh (pas l'heure actuelle)
-    return this.cachedData
+    if (!this.cachedData) return null
+    // Retourne le cache tel quel avec le datetime du dernier vrai refresh (pas l'heure actuelle). Si le service est en panne, ce sont
+    // les dernières données connues : on le signale (stale) plutôt que de ne rien afficher.
+    return now - this.lastRefresh > this.refreshInterval
+      ? { ...this.cachedData, stale: true }
+      : this.cachedData
   }
 
   // Rafraîchissement automatique toutes les 10 minutes

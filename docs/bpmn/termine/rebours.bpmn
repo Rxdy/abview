@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P15_rebours_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
+  <bpmn:collaboration id="P15_rebours_collab">
+    <bpmn:participant id="P15_rebours_pool" name="Afficher un compte à rebours" processRef="P15_rebours" />
+  </bpmn:collaboration>
+  <bpmn:process id="P15_rebours" name="Afficher un compte à rebours" isExecutable="false">
+    <bpmn:documentation>Le module compte les jours jusqu’à une date réglée dans l’éditeur et se met à jour chaque minute.</bpmn:documentation>
+    <bpmn:laneSet id="P15_rebours_voies">
+      <bpmn:lane id="P15_rebours_voie_ecran" name="Écran (client Vue)">
+        <bpmn:flowNodeRef>P15_rebours_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_v</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_t0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_v2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_f</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_f2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P15_rebours_gj1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P15_rebours_d" name="Un module compte à rebours est affiché"><bpmn:outgoing>P15_rebours_flux1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="P15_rebours_v" name="Date réglée ?"><bpmn:incoming>P15_rebours_flux1</bpmn:incoming><bpmn:outgoing>P15_rebours_flux2</bpmn:outgoing><bpmn:outgoing>P15_rebours_flux3</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P15_rebours_t0" name="Afficher la consigne de choisir une date"><bpmn:documentation>Fait : CompteAReboursModule.vue : message rebours-vide</bpmn:documentation><bpmn:incoming>P15_rebours_flux3</bpmn:incoming><bpmn:outgoing>P15_rebours_flux11</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P15_rebours_v2" name="Où en est la date ?"><bpmn:incoming>P15_rebours_flux2</bpmn:incoming><bpmn:outgoing>P15_rebours_flux4</bpmn:outgoing><bpmn:outgoing>P15_rebours_flux5</bpmn:outgoing><bpmn:outgoing>P15_rebours_flux6</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P15_rebours_t1" name="Afficher le nombre de jours restants"><bpmn:documentation>Fait : CompteAReboursModule.vue : singulier et pluriel</bpmn:documentation><bpmn:incoming>P15_rebours_flux4</bpmn:incoming><bpmn:outgoing>P15_rebours_flux7</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P15_rebours_t2" name="Afficher « C’est aujourd’hui ! »"><bpmn:documentation>Fait : CompteAReboursModule.vue : jours = 0</bpmn:documentation><bpmn:incoming>P15_rebours_flux5</bpmn:incoming><bpmn:outgoing>P15_rebours_flux8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P15_rebours_t3" name="Afficher « Terminé »"><bpmn:documentation>Fait : CompteAReboursModule.vue : jours &lt; 0</bpmn:documentation><bpmn:incoming>P15_rebours_flux6</bpmn:incoming><bpmn:outgoing>P15_rebours_flux9</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P15_rebours_t4" name="Recalculer chaque minute"><bpmn:documentation>Fait : CompteAReboursModule.vue : minuteur de 60 s</bpmn:documentation><bpmn:incoming>P15_rebours_flux12</bpmn:incoming><bpmn:outgoing>P15_rebours_flux10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P15_rebours_f" name="Compte à rebours à jour"><bpmn:incoming>P15_rebours_flux10</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="P15_rebours_f2" name="Consigne affichée"><bpmn:incoming>P15_rebours_flux11</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="P15_rebours_gj1" name=""><bpmn:incoming>P15_rebours_flux7</bpmn:incoming><bpmn:incoming>P15_rebours_flux8</bpmn:incoming><bpmn:incoming>P15_rebours_flux9</bpmn:incoming><bpmn:outgoing>P15_rebours_flux12</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="P15_rebours_flux1" sourceRef="P15_rebours_d" targetRef="P15_rebours_v" />
+    <bpmn:sequenceFlow id="P15_rebours_flux2" name="Oui" sourceRef="P15_rebours_v" targetRef="P15_rebours_v2" />
+    <bpmn:sequenceFlow id="P15_rebours_flux3" name="Non" sourceRef="P15_rebours_v" targetRef="P15_rebours_t0" />
+    <bpmn:sequenceFlow id="P15_rebours_flux4" name="Avant la date" sourceRef="P15_rebours_v2" targetRef="P15_rebours_t1" />
+    <bpmn:sequenceFlow id="P15_rebours_flux5" name="Le jour même" sourceRef="P15_rebours_v2" targetRef="P15_rebours_t2" />
+    <bpmn:sequenceFlow id="P15_rebours_flux6" name="Après la date" sourceRef="P15_rebours_v2" targetRef="P15_rebours_t3" />
+    <bpmn:sequenceFlow id="P15_rebours_flux7" sourceRef="P15_rebours_t1" targetRef="P15_rebours_gj1" />
+    <bpmn:sequenceFlow id="P15_rebours_flux8" sourceRef="P15_rebours_t2" targetRef="P15_rebours_gj1" />
+    <bpmn:sequenceFlow id="P15_rebours_flux9" sourceRef="P15_rebours_t3" targetRef="P15_rebours_gj1" />
+    <bpmn:sequenceFlow id="P15_rebours_flux10" sourceRef="P15_rebours_t4" targetRef="P15_rebours_f" />
+    <bpmn:sequenceFlow id="P15_rebours_flux11" sourceRef="P15_rebours_t0" targetRef="P15_rebours_f2" />
+    <bpmn:sequenceFlow id="P15_rebours_flux12" sourceRef="P15_rebours_gj1" targetRef="P15_rebours_t4" />
+    <bpmn:textAnnotation id="P15_rebours_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P15_rebours_diagram">
+    <bpmndi:BPMNPlane id="P15_rebours_plane" bpmnElement="P15_rebours_collab">
+      <bpmndi:BPMNShape id="P15_rebours_pool_di" bpmnElement="P15_rebours_pool" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="1440" height="480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_voie_ecran_di" bpmnElement="P15_rebours_voie_ecran" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="1410" height="480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_d_di" bpmnElement="P15_rebours_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_v_di" bpmnElement="P15_rebours_v" isMarkerVisible="true">
+        <dc:Bounds x="380" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="320" y="56" width="83" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_t0_di" bpmnElement="P15_rebours_t0" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="520" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_v2_di" bpmnElement="P15_rebours_v2" isMarkerVisible="true">
+        <dc:Bounds x="570" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="483" y="43" width="110" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_t1_di" bpmnElement="P15_rebours_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_t2_di" bpmnElement="P15_rebours_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="180" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_t3_di" bpmnElement="P15_rebours_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="710" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_t4_di" bpmnElement="P15_rebours_t4" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1090" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_f_di" bpmnElement="P15_rebours_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1337" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_f2_di" bpmnElement="P15_rebours_f2" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="767" y="442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P15_rebours_gj1_di" bpmnElement="P15_rebours_gj1" isMarkerVisible="true">
+        <dc:Bounds x="950" y="75" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P15_rebours_flux1_di" bpmnElement="P15_rebours_flux1">
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="380" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux2_di" bpmnElement="P15_rebours_flux2">
+        <di:waypoint x="430" y="100" />
+        <di:waypoint x="570" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="436" y="81" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux3_di" bpmnElement="P15_rebours_flux3">
+        <di:waypoint x="405" y="125" />
+        <di:waypoint x="405" y="340" />
+        <di:waypoint x="520" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="409" y="131" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux4_di" bpmnElement="P15_rebours_flux4">
+        <di:waypoint x="620" y="100" />
+        <di:waypoint x="710" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="626" y="68" width="50" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux5_di" bpmnElement="P15_rebours_flux5">
+        <di:waypoint x="595" y="125" />
+        <di:waypoint x="595" y="220" />
+        <di:waypoint x="710" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="599" y="131" width="78" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux6_di" bpmnElement="P15_rebours_flux6">
+        <di:waypoint x="595" y="75" />
+        <di:waypoint x="595" y="57" />
+        <di:waypoint x="685" y="57" />
+        <di:waypoint x="685" y="340" />
+        <di:waypoint x="710" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="598" y="190" width="83" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux7_di" bpmnElement="P15_rebours_flux7">
+        <di:waypoint x="860" y="100" />
+        <di:waypoint x="950" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux8_di" bpmnElement="P15_rebours_flux8">
+        <di:waypoint x="860" y="220" />
+        <di:waypoint x="925" y="220" />
+        <di:waypoint x="925" y="100" />
+        <di:waypoint x="950" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux9_di" bpmnElement="P15_rebours_flux9">
+        <di:waypoint x="860" y="340" />
+        <di:waypoint x="925" y="340" />
+        <di:waypoint x="925" y="100" />
+        <di:waypoint x="950" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux10_di" bpmnElement="P15_rebours_flux10">
+        <di:waypoint x="1240" y="100" />
+        <di:waypoint x="1337" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux11_di" bpmnElement="P15_rebours_flux11">
+        <di:waypoint x="670" y="340" />
+        <di:waypoint x="680" y="340" />
+        <di:waypoint x="680" y="460" />
+        <di:waypoint x="767" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P15_rebours_flux12_di" bpmnElement="P15_rebours_flux12">
+        <di:waypoint x="1000" y="100" />
+        <di:waypoint x="1090" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P15_rebours_legende_di" bpmnElement="P15_rebours_legende">
+        <dc:Bounds x="70" y="540" width="760" height="30" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -19,19 +19,48 @@ test.group('Route /recap', () => {
     assert.property(body, 'weather')
     assert.isArray(body.events)
     assert.isString(body.generatedAt)
+    // Quelle source a des données : l'écran saute les diapositives vides
+    assert.deepEqual(Object.keys(body.disponible).sort(), ['events', 'tasks', 'weather'])
+    assert.isBoolean(body.disponible.events)
   })
 
-  test('GET /recap répond 500 si la lecture des événements échoue', async ({ client }) => {
+  test('GET /recap garde les tâches et la météo quand les événements sont indisponibles', async ({
+    client,
+    assert,
+  }) => {
     const origine = GoogleCalendarService.prototype.listPastYearEvents
     GoogleCalendarService.prototype.listPastYearEvents = async () => {
       throw new Error('agenda indisponible')
     }
     try {
       const response = await client.get('/recap')
-      response.assertStatus(500)
-      response.assertBodyContains({ error: 'Failed to load recap data' })
+      response.assertStatus(200)
+      assert.deepEqual(response.body().events, [])
+      assert.isFalse(response.body().disponible.events)
     } finally {
       GoogleCalendarService.prototype.listPastYearEvents = origine
+    }
+  })
+
+  test('GET /calendar/past-year retourne les événements de l’année passée', async ({
+    client,
+    assert,
+  }) => {
+    const jeton = process.env.ABVIEW_ADMIN_TOKEN
+    process.env.ABVIEW_ADMIN_TOKEN = 'secret-de-test'
+    const origine = GoogleCalendarService.prototype.listPastYearEvents
+    GoogleCalendarService.prototype.listPastYearEvents = async () =>
+      [{ id: 'e1', summary: 'Un événement' }] as any
+    try {
+      const response = await client
+        .get('/calendar/past-year')
+        .headers({ Authorization: 'Bearer secret-de-test' })
+      response.assertStatus(200)
+      assert.deepEqual(response.body(), { events: [{ id: 'e1', summary: 'Un événement' }] })
+    } finally {
+      GoogleCalendarService.prototype.listPastYearEvents = origine
+      if (jeton === undefined) delete process.env.ABVIEW_ADMIN_TOKEN
+      else process.env.ABVIEW_ADMIN_TOKEN = jeton
     }
   })
 })

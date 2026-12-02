@@ -50,9 +50,9 @@ import type { PhotoAffichee } from '../utils/photosDemo'
 const props = defineProps<{ variante?: string }>()
 
 const disposition = computed(() => DISPOSITIONS[props.variante ?? DISPOSITION_PAR_DEFAUT] ?? DISPOSITIONS[DISPOSITION_PAR_DEFAUT]!)
-const photos = ref<(PhotoAffichee | undefined)[]>([])
+const photos = ref<PhotoAffichee[]>([])
 
-const identifiantsAffiches = () => photos.value.flatMap((p) => (p ? [p.id] : []))
+const identifiantsAffiches = () => photos.value.map((p) => p.id)
 
 /** Attend que l'image soit prête pour que le fondu ne montre pas un cadre vide (3 s au plus). */
 function precharger(url: string): Promise<void> {
@@ -69,13 +69,11 @@ function precharger(url: string): Promise<void> {
 }
 
 let minuteur: ReturnType<typeof setTimeout> | undefined
-let actif = true
 let generation = 0 // un autre agencement (ou le démontage) invalide un renouvellement encore en cours
 
 const orientations = () => disposition.value.emplacements.map((e) => e.orientation)
 
 function planifier() {
-  if (!actif) return
   minuteur = setTimeout(renouveler, DUREE_CHANGEMENT)
 }
 
@@ -87,7 +85,7 @@ async function renouveler() {
   if (nouvelles.length === attendues.length) {
     // toutes les images sont prêtes avant de changer : le fondu ne montre jamais un cadre vide
     await Promise.all(nouvelles.map((p) => precharger(p.url)))
-    if (actif && cette === generation) photos.value = nouvelles
+    if (cette === generation) photos.value = nouvelles
   }
   if (cette === generation) planifier()
 }
@@ -101,7 +99,7 @@ async function demarrer() {
   arreter()
   const cette = generation
   const jeu = await photosService.aleatoires(orientations())
-  if (!actif || cette !== generation) return
+  if (cette !== generation) return
   photos.value = jeu
   planifier()
 }
@@ -109,10 +107,7 @@ async function demarrer() {
 onMounted(demarrer)
 // Un autre agencement (changé dans l'éditeur) repart de zéro
 watch(disposition, () => void demarrer())
-onUnmounted(() => {
-  actif = false
-  arreter()
-})
+onUnmounted(arreter) // le démontage invalide aussi tout renouvellement en cours
 </script>
 
 <style scoped>

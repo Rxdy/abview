@@ -97,7 +97,8 @@ export function validerExemplaires(config: Configuration, registre: Registre = R
     if (def.distincts) {
       const vues = new Map<string, string>()
       for (const p of exemplaires) {
-        const signature = JSON.stringify(p.reglages ?? {})
+        // Clés triées : {titre, date} et {date, titre} sont le même réglage
+        const signature = JSON.stringify(Object.entries(p.reglages ?? {}).sort(([a], [b]) => a.localeCompare(b)))
         const premier = vues.get(signature)
         if (premier) erreurs.push(`« ${p.id} » et « ${premier} » afficheraient la même chose : changez leurs réglages`)
         else vues.set(signature, p.id)

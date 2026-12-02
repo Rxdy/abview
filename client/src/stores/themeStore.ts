@@ -40,12 +40,24 @@ export const useThemeStore = defineStore('theme', () => {
     isDark.value = newIsDark;
   };
 
-  // Auto-update theme every minute for smooth transitions
+  /** Heures du soleil d'après la météo (« HH:MM:SS » ou « HH:MM ») : le thème suit le lever et le coucher réels, module météo affiché ou non. */
+  const appliquerHeuresDuSoleil = (current?: { sunrise?: string; sunset?: string } | null) => {
+    if (!current?.sunrise || !current?.sunset) return;
+    const hhmm = (heure: string) => heure.split(':').slice(0, 2).join(':');
+    updateSunTimes({ sunrise: hhmm(current.sunrise), sunset: hhmm(current.sunset) });
+    updateThemeBasedOnTime();
+  };
+
+  // Le thème est recalculé chaque minute : il bascule à l'heure du lever et du coucher, sans attendre une mise à jour de la météo
+  let minuteur: ReturnType<typeof setInterval> | null = null;
   const startAutoThemeUpdate = () => {
     updateThemeBasedOnTime();
-    
-    // Update every minute
-    setInterval(updateThemeBasedOnTime, 60 * 1000);
+    if (minuteur) clearInterval(minuteur);
+    minuteur = setInterval(updateThemeBasedOnTime, 60 * 1000);
+  };
+  const stopAutoThemeUpdate = () => {
+    if (minuteur) clearInterval(minuteur);
+    minuteur = null;
   };
 
   // Manual test function
@@ -61,7 +73,9 @@ export const useThemeStore = defineStore('theme', () => {
     setTheme,
     updateSunTimes,
     updateThemeBasedOnTime,
+    appliquerHeuresDuSoleil,
     startAutoThemeUpdate,
+    stopAutoThemeUpdate,
     testThemeSwitch,
   };
 });

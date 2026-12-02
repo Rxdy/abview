@@ -1,3 +1,4 @@
+import { REGISTRE } from '../../modules/registre'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import EditeurView from '../EditeurView.vue'
@@ -72,7 +73,7 @@ describe('EditeurView', () => {
   it('propose les modules par des icônes, sans libellé visible', async () => {
     const w = await monter()
     const outils = w.findAll('.palette .outil')
-    expect(outils).toHaveLength(4)
+    expect(outils).toHaveLength(Object.keys(REGISTRE).length)
     for (const o of outils) {
       expect(o.find('svg path').exists()).toBe(true)
       expect(o.text()).toBe('') // le nom est dans l'aria-label et l'infobulle
@@ -207,6 +208,18 @@ describe('EditeurView', () => {
     expect(w.find('.erreurs').exists()).toBe(false)
   })
 
+  it('borne le texte d’un QR code et en retire les espaces de bord', async () => {
+    const w = await monter()
+    await w.findAll('.module')[0]!.trigger('click') // l'agenda
+    await bouton(w, 'Retirer').trigger('click') // libère de la place
+    await palette(w, 'QR code').trigger('click')
+    const champ = () => w.find('input[aria-label="Texte à encoder"]')
+    expect(champ().attributes('maxlength')).toBe('200')
+    await champ().setValue('  https://exemple.fr  ')
+    await champ().trigger('change')
+    expect((champ().element as HTMLInputElement).value).toBe('https://exemple.fr')
+  })
+
   it('déplacer un module sur un autre pousse celui-ci là où il y a de la place, sans message', async () => {
     const w = await monter()
     await w.findAll('.module')[0]!.trigger('click') // l'agenda
@@ -268,6 +281,170 @@ describe('EditeurView', () => {
     expect(ouvrir).toHaveBeenCalledWith('/apercu', '_blank')
     expect(service.enregistrer).not.toHaveBeenCalled() // l'aperçu n'enregistre rien
     ouvrir.mockRestore()
+  })
+
+  describe('chemins d’erreur', () => {
+    it('serveur injoignable à l’ouverture : le dit simplement, la grille reste utilisable', async () => {
+      service.liste.mockRejectedValue(new Error('Failed to fetch'))
+      const w = await monter()
+
+      expect(w.text()).toContain('Serveur injoignable')
+      expect(w.findAll('.module')).toHaveLength(3)
+    })
+
+    it('ouvrir une configuration en échec : message, et la disposition en cours reste', async () => {
+      service.obtenir.mockRejectedValue(new Error('HTTP error! status: 500'))
+      const w = await monter()
+      await choisir(w, 'vacances')
+
+      expect(w.text()).toContain('Serveur injoignable')
+      expect(w.findAll('.module')).toHaveLength(3)
+    })
+
+    it('« Nouvelle configuration » dans le menu repart de la disposition standard', async () => {
+      const w = await monter()
+      await choisir(w, 'vacances')
+      expect(w.findAll('.module')).toHaveLength(1)
+      await choisir(w, '')
+
+      expect(w.findAll('.module')).toHaveLength(3)
+      expect((w.find('input[aria-label="Nom de la configuration"]').element as HTMLInputElement).value).toBe('Nouvelle configuration')
+    })
+
+    it('« Dupliquer » prépare une copie qui sera enregistrée sous son nouveau nom', async () => {
+      const w = await monter()
+      await choisir(w, 'vacances')
+      await bouton(w, 'Dupliquer').trigger('click')
+
+      expect((w.find('input[aria-label="Nom de la configuration"]').element as HTMLInputElement).value).toBe('Vacances (copie)')
+      expect(w.text()).toContain('Copie prête')
+      expect(bouton(w, 'Dupliquer').attributes('disabled')).toBeDefined() // plus enregistrée : rien à dupliquer ni supprimer
+    })
+
+    it('jeton refusé à l’enregistrement : message clair, rien d’activé, l’éditeur reste utilisable', async () => {
+      service.enregistrer.mockRejectedValue(new Error('HTTP error! status: 401'))
+      const w = await monter()
+      await saisirJeton(w, 'mauvais')
+      await bouton(w, 'Enregistrer').trigger('click')
+      await flushPromises()
+
+      expect(w.text()).toContain('Jeton refusé')
+      expect(service.activer).not.toHaveBeenCalled()
+      expect(bouton(w, 'Enregistrer').attributes('disabled')).toBeUndefined()
+    })
+
+    it('serveur sans jeton réglé (503) : le dit', async () => {
+      service.enregistrer.mockRejectedValue(new Error('HTTP error! status: 503'))
+      const w = await monter()
+      await saisirJeton(w)
+      await bouton(w, 'Enregistrer').trigger('click')
+      await flushPromises()
+
+      expect(w.text()).toContain('Écriture désactivée')
+    })
+
+    it('disposition refusée par le serveur (422) : le dit', async () => {
+      service.enregistrer.mockRejectedValue(new Error('HTTP error! status: 422'))
+      const w = await monter()
+      await saisirJeton(w)
+      await bouton(w, 'Enregistrer').trigger('click')
+      await flushPromises()
+
+      expect(w.text()).toContain('Le serveur refuse cette configuration')
+    })
+
+    it('l’activation échoue après un enregistrement réussi : enregistrée, mais pas activée, et le message le dit', async () => {
+      service.activer.mockRejectedValue(new Error('HTTP error! status: 401'))
+      const w = await monter()
+      await saisirJeton(w)
+      await bouton(w, 'Enregistrer et activer').trigger('click')
+      await flushPromises()
+
+      expect(service.enregistrer).toHaveBeenCalled()
+      expect(w.text()).toContain('Jeton refusé')
+      expect(w.text()).not.toContain('Activée')
+    })
+
+    it('sans jeton, « Supprimer » ouvre le réglage du jeton au lieu de supprimer', async () => {
+      const w = await monter()
+      await choisir(w, 'vacances')
+      await bouton(w, 'Supprimer').trigger('click')
+
+      expect(service.supprimer).not.toHaveBeenCalled()
+      expect(w.find('input[type=password]').exists()).toBe(true)
+    })
+
+    it('suppression en échec (configuration devenue active) : message, la disposition reste ouverte', async () => {
+      service.supprimer.mockRejectedValue(new Error('HTTP error! status: 409'))
+      const w = await monter()
+      await choisir(w, 'vacances')
+      await saisirJeton(w)
+      await bouton(w, 'Supprimer').trigger('click')
+      await flushPromises()
+
+      expect(w.text()).toContain('Configuration active')
+      expect((w.find('input[aria-label="Nom de la configuration"]').element as HTMLInputElement).value).toBe('Vacances')
+    })
+
+    it('après une suppression réussie, repart d’une nouvelle configuration', async () => {
+      const w = await monter()
+      await choisir(w, 'vacances')
+      await saisirJeton(w)
+      await bouton(w, 'Supprimer').trigger('click')
+      await flushPromises()
+
+      expect(service.supprimer).toHaveBeenCalledWith('vacances', 'secret')
+      expect(w.find('.message').text()).toContain('Supprimée')
+      expect(w.findAll('.module')).toHaveLength(3)
+    })
+
+    it('« Voir le rendu » sans stockage du navigateur : le dit et n’ouvre rien', async () => {
+      const ouvrir = vi.spyOn(window, 'open').mockReturnValue(null)
+      const stockage = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('quota')
+      })
+      const w = await monter()
+      await bouton(w, 'Voir le rendu').trigger('click')
+
+      expect(w.text()).toContain('Impossible de préparer l’aperçu')
+      expect(ouvrir).not.toHaveBeenCalled()
+      stockage.mockRestore()
+      ouvrir.mockRestore()
+    })
+
+    it('un nom vide ou une disposition invalide empêche d’enregistrer', async () => {
+      const w = await monter()
+      await w.find('input[aria-label="Nom de la configuration"]').setValue('  ')
+
+      expect(bouton(w, 'Enregistrer').attributes('disabled')).toBeDefined()
+      expect(bouton(w, 'Enregistrer et activer').attributes('disabled')).toBeDefined()
+    })
+
+    it('grille pleine : cliquer l’icône d’un module qui ne tient plus ne change rien', async () => {
+      const w = await monter()
+      await palette(w, 'Photos').trigger('click') // pas de place pour une photo sur la disposition standard
+
+      expect(w.findAll('.module')).toHaveLength(3)
+      expect(palette(w, 'Photos').attributes('disabled')).toBeDefined()
+    })
+
+    it('les réglages d’un module sont proposés avec sa taille, et la taille se change', async () => {
+      const w = await monter()
+      await w.findAll('.module')[2]!.trigger('click') // les tâches
+      await w.find('select[aria-label="Taille du module"]').setValue('moyen')
+
+      expect(w.find('select[aria-label="Taille du module"]').exists()).toBe(true)
+      expect(w.findAll('.module')[2]!.text()).toContain('4 × 3')
+    })
+
+    it('les boutons fléchés déplacent le module sélectionné', async () => {
+      const w = await monter()
+      await w.findAll('.module')[2]!.trigger('click') // les tâches (8 × 3 en bas à droite)
+      await w.find('[aria-label="Aller à gauche"]').trigger('click') // pas de place à gauche (la météo) : reste
+      await w.find('[aria-label="Aller à droite"]').trigger('click') // bord droit : reste
+
+      expect(w.findAll('.module')[2]!.attributes('aria-label')).toContain('colonne 5, ligne 6')
+    })
   })
 
   describe('raccourcis clavier', () => {

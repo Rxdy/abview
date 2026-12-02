@@ -1,5 +1,7 @@
 # Audit du Wrap de Fin d'Année
 
+*État de `dev` au 01/12/2026.*
+
 ## ✅ Récupération des Stats par Module
 
 ### Modules Intégrés dans `fetchPastYearData()`
@@ -25,14 +27,14 @@
 
 ### Logique de Déclenchement (`AnnualRecapWrapper.vue`)
 - ✅ **Date**: Uniquement le 1er janvier
-- ✅ **Fréquence**: Toutes les 30 minutes pendant 2 minutes
+- ✅ **Fréquence**: à l'heure pile, pendant les 2 premières minutes de chaque heure (minutes 0 et 1), une seule fois par heure
 - ✅ **Anti-répétition**: localStorage par heure (`annualRecapSeen_${year}_${hour}`)
 - ✅ **Mode fullscreen**: Détection automatique pour adaptation
 
 ### API et Données
 - **Endpoint**: `/recap` (via `calendarService.getRecapData()`)
 - **Format**: JSON avec events, tasks, weather
-- **Fallback**: Gestion d'erreur si données manquantes
+- **Erreur**: un écran d'erreur s'affiche si l'API échoue ; **pas de repli** si une des trois sources est vide (voir TODO)
 
 ## 📊 Calculs de Statistiques
 
@@ -51,7 +53,7 @@
 
 ## 🔍 État du Système
 
-- **Fonctionnalité**: ✅ Complète et opérationnelle
+- **Fonctionnalité**: ⚠️ Complète, mais jamais vue en conditions réelles un 1er janvier
 - **Données**: ✅ Archivage automatique au changement d'année
 - **Affichage**: ✅ Logique temporelle correcte
 - **Tests**: ✅ annualRecapStore.spec.ts couvre les calculs
@@ -61,13 +63,13 @@
 
 - [ ] Vérifier que l'API /recap retourne bien toutes les données requises (events, tasks, weather)
 - [ ] Ajouter fallback si données manquantes pour certains modules
-- [ ] Tester l'affichage en conditions réelles le 1er janvier 2026
+- [ ] Tester l'affichage en conditions réelles (date forcée avec de vraies données), puis le 1er janvier 2027
 - [ ] Ajouter logs de debug pour diagnostiquer les données manquantes
 - [x] Implémenter système de sauvegarde automatique des données toute l'année
 - [ ] Ajouter vérification d'intégrité des données avant affichage
 
 ## 🎯 Recommandations
 
-1. **Priorité haute**: Tester l'API /recap et ajouter fallbacks
+1. **Priorité haute** (avant le 1er janvier 2027, issue #109): tester l'API /recap et ajouter des replis
 2. **Priorité moyenne**: Vérifier l'intégrité des données archivées
 3. **Priorité basse**: Ajouter métriques supplémentaires (comparaisons N-1, graphiques avancés)

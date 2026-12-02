@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-02",
+  "processus": 17,
+  "etapes": 94,
+  "couverture": {
+    "ok": 94,
+    "partiel": 0,
+    "manque": 0,
+    "hors": 0
+  },
+  "sections": {
+    "termine": 17,
+    "partiel": 0,
+    "non-implemente": 0
+  },
+  "schemas": [
+    {
+      "id": "agenda",
+      "titre": "Afficher l’agenda sur 8 jours",
+      "section": "termine",
+      "etapes": 11,
+      "ok": 11,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "fetes",
+      "titre": "Afficher les fêtes et jours fériés",
+      "section": "termine",
+      "etapes": 5,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "anniversaires",
+      "titre": "Fêter les anniversaires",
+      "section": "termine",
+      "etapes": 4,
+      "ok": 4,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "taches",
+      "titre": "Afficher les tâches",
+      "section": "termine",
+      "etapes": 6,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "meteo",
+      "titre": "Afficher la météo",
+      "section": "termine",
+      "etapes": 8,
+      "ok": 8,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "theme",
+      "titre": "Basculer entre thème clair et sombre",
+      "section": "termine",
+      "etapes": 4,
+      "ok": 4,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "recap-annuel",
+      "titre": "Récap de fin d’année",
+      "section": "termine",
+      "etapes": 7,
+      "ok": 7,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "notifications",
+      "titre": "Rappeler un événement proche",
+      "section": "termine",
+      "etapes": 4,
+      "ok": 4,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "configuration",
+      "titre": "Changer la disposition de l’écran",
+      "section": "termine",
+      "etapes": 6,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "veille",
+      "titre": "Passer en mode veille avec photos",
+      "section": "termine",
+      "etapes": 7,
+      "ok": 7,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "deploiement",
+      "titre": "Publier une modification sur le Pi",
+      "section": "termine",
+      "etapes": 6,
+      "ok": 6,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "date-heure",
+      "titre": "Afficher la date, l’heure et l’actualisation",
+      "section": "termine",
+      "etapes": 3,
+      "ok": 3,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "editeur",
+      "titre": "Composer l’écran dans l’éditeur",
+      "section": "termine",
+      "etapes": 5,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "qr",
+      "titre": "Afficher un QR code",
+      "section": "termine",
+      "etapes": 5,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "rebours",
+      "titre": "Afficher un compte à rebours",
+      "section": "termine",
+      "etapes": 5,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "administration",
+      "titre": "Protéger les actions d’administration",
+      "section": "termine",
+      "etapes": 5,
+      "ok": 5,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    },
+    {
+      "id": "rechargement",
+      "titre": "Se recharger sur une nouvelle version",
+      "section": "termine",
+      "etapes": 3,
+      "ok": 3,
+      "partiel": 0,
+      "manque": 0,
+      "hors": 0,
+      "avancement": 100
+    }
+  ]
+}

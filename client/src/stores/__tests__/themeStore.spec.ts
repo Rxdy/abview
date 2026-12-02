@@ -109,4 +109,46 @@ describe('themeStore', () => {
 
     expect(store.isDark).toBe(true)
   })
+
+  it('appliquerHeuresDuSoleil lit les heures « HH:MM:SS » de la météo et recalcule le thème', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 6, 8, 20, 0)) // 20 h : encore jour en juillet
+
+    const store = useThemeStore()
+    store.appliquerHeuresDuSoleil({ sunrise: '06:15:10', sunset: '21:30:45' })
+
+    expect(store.sunTimes).toEqual({ sunrise: '06:15', sunset: '21:30' })
+    expect(store.isDark).toBe(false)
+  })
+
+  it('appliquerHeuresDuSoleil ignore une météo sans heures du soleil', () => {
+    const store = useThemeStore()
+    store.appliquerHeuresDuSoleil(null)
+    store.appliquerHeuresDuSoleil({ sunrise: '06:00' })
+    expect(store.sunTimes).toEqual({ sunrise: '07:00', sunset: '17:30' })
+  })
+
+  it('le thème bascule à l’heure du coucher sans aucune mise à jour de la météo', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 6, 8, 20, 59, 0))
+    const store = useThemeStore()
+    store.updateSunTimes({ sunrise: '06:30', sunset: '21:00' })
+
+    store.startAutoThemeUpdate()
+    expect(store.isDark).toBe(false)
+
+    vi.advanceTimersByTime(2 * 60 * 1000) // 21 h 01
+    expect(store.isDark).toBe(true)
+    store.stopAutoThemeUpdate()
+  })
+
+  it('startAutoThemeUpdate relancé ne cumule pas les minuteurs', () => {
+    vi.useFakeTimers()
+    const store = useThemeStore()
+    store.startAutoThemeUpdate()
+    store.startAutoThemeUpdate()
+    expect(vi.getTimerCount()).toBe(1)
+    store.stopAutoThemeUpdate()
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

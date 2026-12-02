@@ -3,10 +3,10 @@
  * image de fond éventuelle. Seul endroit où un événement est classé (specs/refonte-graphique.md).
  *
  * Ordre de décision, du plus fiable au moins fiable :
- *  1. la catégorie déclarée par la source : champ « categorie » du JSON des horaires, ou propriété
+ *  1. la catégorie déclarée par la source : propriété
  *     privée « categorie » de l'événement Google (posée par l'outil qui l'a écrit, ex. planning-relay) ;
  *  2. la couleur de l'événement dans Google Agenda, associée à une catégorie dans config.json ;
- *  3. le type que l'app connaît déjà (anniversaire, fêtes, poubelle, postes et garde des horaires) ;
+ *  3. le type que l'app connaît déjà (anniversaire, fêtes, poubelle, postes de travail et garde) ;
  *  4. les mots-clés du titre, définis dans config.json (santé, rendez-vous).
  * Jamais de prénom ni de titre précis codé ici.
  */
@@ -20,6 +20,12 @@ import noelJour from '@/assets/card/light/christmas.webp'
 import noelNuit from '@/assets/card/dark/christmas.webp'
 import muguetJour from '@/assets/card/light/labor.webp'
 import muguetNuit from '@/assets/card/dark/labor.webp'
+import mardiGrasJour from '@/assets/card/light/mardigras.webp'
+import mardiGrasNuit from '@/assets/card/dark/mardigras.webp'
+import valentinJour from '@/assets/card/light/valentin.webp'
+import valentinNuit from '@/assets/card/dark/valentin.webp'
+import fetesMeresJour from '@/assets/card/light/fetemeres.webp'
+import fetesMeresNuit from '@/assets/card/dark/fetemeres.webp'
 import pentecoteJour from '@/assets/card/light/pentecote.webp'
 import pentecoteNuit from '@/assets/card/dark/pentecote.webp'
 import halloweenJour from '@/assets/card/light/halloween.webp'
@@ -99,6 +105,9 @@ const PAR_TYPE: Record<string, Categorie> = {
   catholic: 'religieux',
   pentecote: 'religieux',
   halloween: 'autre',
+  mardigras: 'autre',
+  valentin: 'autre',
+  fetemeres: 'autre',
   ramadan: 'religieux',
   lent: 'religieux',
   jaune: 'poubelle',
@@ -174,6 +183,12 @@ export function imageEvenement(type: string | undefined, nuit: boolean): string 
       return nuit ? muguetNuit : muguetJour
     case 'pentecote':
       return nuit ? pentecoteNuit : pentecoteJour
+    case 'mardigras':
+      return nuit ? mardiGrasNuit : mardiGrasJour
+    case 'valentin':
+      return nuit ? valentinNuit : valentinJour
+    case 'fetemeres':
+      return nuit ? fetesMeresNuit : fetesMeresJour
     case 'halloween':
       return nuit ? halloweenNuit : halloweenJour
     case 'bastille':

@@ -127,13 +127,13 @@ describe('WeatherModule', () => {
     expect(days[1].text()).toContain('Neige')
   })
 
-  it('met à jour les heures de soleil du themeStore au montage', () => {
+  it('indique quand les données sont les dernières connues (service injoignable)', () => {
+    mockWeatherStore.weather = { ...fullWeather, stale: true }
+    const wrapper = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+    expect(wrapper.find('.stale').text()).toContain('données anciennes')
+
     mockWeatherStore.weather = fullWeather
-
-    mount(WeatherModule, { stubs: ['ErrorDisplay'] })
-
-    const themeStore = useThemeStore()
-    expect(themeStore.sunTimes).toEqual({ sunrise: '06:15', sunset: '21:30' })
+    expect(mount(WeatherModule, { stubs: ['ErrorDisplay'] }).find('.stale').exists()).toBe(false)
   })
 
   it('lance le fetch au montage, sans minuteur propre (la barre pilote le rechargement)', async () => {
@@ -286,6 +286,31 @@ describe('WeatherModule', () => {
       expect(w.findAll('.forecast-day')).toHaveLength(6)
       expect(w.find('.forecast').attributes('style')).toContain('--jours: 6')
       expect(w.find('.details').exists()).toBe(true)
+    })
+  })
+
+  describe('données partielles et langue', () => {
+    it('sans aucun champ météo, affiche des valeurs neutres', () => {
+      mockWeatherStore.weather = { current: {}, forecast: [] }
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      expect(w.find('.time').text()).toContain('N/A')
+      expect(w.find('.temp').text()).toBe('0°')
+      expect(w.find('.forecast').attributes('style')).toContain('--jours: 4')
+    })
+
+    it('sans prévisions dans la réponse, aucune carte de jour', () => {
+      mockWeatherStore.weather = { current: fullWeather.current }
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      expect(w.findAll('.forecast-day')).toHaveLength(0)
+    })
+
+    it('en anglais, les jours suivants sont nommés en anglais', async () => {
+      mockWeatherStore.weather = fullWeather
+      const w = mount(WeatherModule, { stubs: ['ErrorDisplay'] })
+      const { useLanguageStore } = await import('../../stores/languageStore')
+      useLanguageStore().language = 'en'
+      await w.vm.$nextTick()
+      expect(w.findAll('.forecast-day .day-name')[1]!.text()).toBe('Fri')
     })
   })
 })

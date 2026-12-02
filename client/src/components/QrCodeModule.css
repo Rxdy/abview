@@ -1,0 +1,34 @@
+.qr {
+  /* Nuit : fond clair, points sombres. Jour : fond blanc, points sombres. Toujours sombre sur clair. */
+  --qr-fond: var(--c-text);
+  --qr-points: var(--c-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-3);
+  box-sizing: border-box;
+  color: var(--c-text);
+}
+.light-theme .qr {
+  --qr-fond: var(--c-surface);
+  --qr-points: var(--c-text);
+}
+.qr-code {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(6 * var(--px));
+}
+.qr-fond {
+  fill: var(--qr-fond);
+}
+.qr-points {
+  fill: var(--qr-points);
+}
+.qr-vide {
+  margin: 0;
+  text-align: center;
+  color: var(--c-muted);
+  font-size: var(--fs-sm, 1em);
+}
