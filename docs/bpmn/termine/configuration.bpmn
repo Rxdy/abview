@@ -5,7 +5,7 @@
     <bpmn:participant id="P9_configuration_pool" name="Changer la disposition de l’écran" processRef="P9_configuration" />
   </bpmn:collaboration>
   <bpmn:process id="P9_configuration" name="Changer la disposition de l’écran" isExecutable="false">
-    <bpmn:documentation>L’éditeur compose une grille de modules ; l’enregistrement exige un jeton, l’écran relit la configuration active chaque minute.</bpmn:documentation>
+    <bpmn:documentation>L’éditeur compose une grille de modules ; l’enregistrement exige le jeton d’administration (voir « Protéger les actions d’administration »), l’écran relit la configuration active chaque minute.</bpmn:documentation>
     <bpmn:laneSet id="P9_configuration_voies">
       <bpmn:lane id="P9_configuration_voie_utilisateur" name="Utilisateur">
         <bpmn:flowNodeRef>P9_configuration_d</bpmn:flowNodeRef>
@@ -30,7 +30,7 @@
     <bpmn:serviceTask id="P9_configuration_t3" name="Envoyer la configuration avec le jeton"><bpmn:documentation>Fait : PUT /configurations/:id</bpmn:documentation><bpmn:incoming>P9_configuration_flux3</bpmn:incoming><bpmn:outgoing>P9_configuration_flux4</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="P9_configuration_v" name="Jeton valide ?"><bpmn:incoming>P9_configuration_flux4</bpmn:incoming><bpmn:outgoing>P9_configuration_flux5</bpmn:outgoing><bpmn:outgoing>P9_configuration_flux6</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="P9_configuration_t4" name="Enregistrer et activer la configuration"><bpmn:documentation>Fait : administration.ts</bpmn:documentation><bpmn:incoming>P9_configuration_flux5</bpmn:incoming><bpmn:outgoing>P9_configuration_flux7</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P9_configuration_t5" name="Refuser la modification"><bpmn:documentation>Fait : 403 jeton invalide, 503 si le serveur n’a pas de jeton</bpmn:documentation><bpmn:incoming>P9_configuration_flux6</bpmn:incoming><bpmn:outgoing>P9_configuration_flux9</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P9_configuration_t5" name="Refuser la modification"><bpmn:documentation>Fait : 401 jeton refusé, 503 si le serveur n’a pas de jeton (administration.ts:12-19)</bpmn:documentation><bpmn:incoming>P9_configuration_flux6</bpmn:incoming><bpmn:outgoing>P9_configuration_flux9</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P9_configuration_t6" name="Relire la configuration active chaque minute"><bpmn:documentation>Fait : dashboardStore.ts:78-80</bpmn:documentation><bpmn:incoming>P9_configuration_flux7</bpmn:incoming><bpmn:outgoing>P9_configuration_flux8</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P9_configuration_f" name="Nouvelle disposition affichée"><bpmn:incoming>P9_configuration_flux8</bpmn:incoming></bpmn:endEvent>
     <bpmn:endEvent id="P9_configuration_f2" name="Disposition inchangée"><bpmn:incoming>P9_configuration_flux9</bpmn:incoming></bpmn:endEvent>

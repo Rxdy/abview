@@ -2,7 +2,7 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (12)
+## Terminé (17)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -46,7 +46,7 @@ Le serveur interroge Visual Crossing pour une ville fixe, garde un cache et arch
 
 ### Basculer entre thème clair et sombre
 
-Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.
+Le thème est clair le jour et sombre la nuit, d’après le lever et le coucher du soleil donnés par la météo ; il est recalculé au démarrage puis chaque minute.
 
 ![Basculer entre thème clair et sombre](termine/theme.svg)
 
@@ -62,7 +62,7 @@ Archivage quotidien des tâches et de la météo, puis affichage des cinq diapos
 
 ### Rappeler un événement proche
 
-La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.
+Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une modale de rappel.
 
 ![Rappeler un événement proche](termine/notifications.svg)
 
@@ -70,7 +70,7 @@ La logique de rappel (1 h et 30 min avant) et la modale existent et sont testée
 
 ### Changer la disposition de l’écran
 
-L’éditeur compose une grille de modules ; l’enregistrement exige un jeton, l’écran relit la configuration active chaque minute.
+L’éditeur compose une grille de modules ; l’enregistrement exige le jeton d’administration (voir « Protéger les actions d’administration »), l’écran relit la configuration active chaque minute.
 
 ![Changer la disposition de l’écran](termine/configuration.svg)
 
@@ -99,3 +99,43 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 ![Afficher la date, l’heure et l’actualisation](termine/date-heure.svg)
 
 [Fichier BPMN](termine/date-heure.bpmn)
+
+### Composer l’écran dans l’éditeur
+
+On place les modules sur une grille 12×8 par glisser-déposer ; ils se poussent entre eux, et l’enregistrement reste bloqué tant que la disposition est invalide.
+
+![Composer l’écran dans l’éditeur](termine/editeur.svg)
+
+[Fichier BPMN](termine/editeur.bpmn)
+
+### Afficher un QR code
+
+Le module encode un texte réglé dans l’éditeur (adresse, Wi-Fi) en QR code sombre sur fond clair, dans les deux thèmes.
+
+![Afficher un QR code](termine/qr.svg)
+
+[Fichier BPMN](termine/qr.bpmn)
+
+### Afficher un compte à rebours
+
+Le module compte les jours jusqu’à une date réglée dans l’éditeur et se met à jour chaque minute.
+
+![Afficher un compte à rebours](termine/rebours.svg)
+
+[Fichier BPMN](termine/rebours.bpmn)
+
+### Protéger les actions d’administration
+
+Écrire (configurations, veille) et lire les journaux ou les statistiques de l’année passée demandent le jeton ABVIEW_ADMIN_TOKEN, saisi une fois par session de navigation.
+
+![Protéger les actions d’administration](termine/administration.svg)
+
+[Fichier BPMN](termine/administration.bpmn)
+
+### Se recharger sur une nouvelle version
+
+À la fin de chaque cycle, l’écran compare son fichier de code à celui du serveur et se recharge seul si une version plus récente est en ligne, au plus une fois toutes les 5 minutes.
+
+![Se recharger sur une nouvelle version](termine/rechargement.svg)
+
+[Fichier BPMN](termine/rechargement.bpmn)

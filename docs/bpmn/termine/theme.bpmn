@@ -5,7 +5,7 @@
     <bpmn:participant id="P6_theme_pool" name="Basculer entre thème clair et sombre" processRef="P6_theme" />
   </bpmn:collaboration>
   <bpmn:process id="P6_theme" name="Basculer entre thème clair et sombre" isExecutable="false">
-    <bpmn:documentation>Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.</bpmn:documentation>
+    <bpmn:documentation>Le thème est clair le jour et sombre la nuit, d’après le lever et le coucher du soleil donnés par la météo ; il est recalculé au démarrage puis chaque minute.</bpmn:documentation>
     <bpmn:laneSet id="P6_theme_voies">
       <bpmn:lane id="P6_theme_voie_ecran" name="Écran (client Vue)">
         <bpmn:flowNodeRef>P6_theme_d</bpmn:flowNodeRef>
@@ -17,8 +17,8 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P6_theme_d" name="L’écran démarre"><bpmn:outgoing>P6_theme_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P6_theme_t0" name="Forcer le thème clair au démarrage"><bpmn:documentation>Fait : main.ts:26</bpmn:documentation><bpmn:incoming>P6_theme_flux1</bpmn:incoming><bpmn:outgoing>P6_theme_flux2</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:serviceTask id="P6_theme_t1" name="Transmettre lever et coucher du soleil au thème"><bpmn:documentation>Fait : WeatherModule.vue:125-146</bpmn:documentation><bpmn:incoming>P6_theme_flux2</bpmn:incoming><bpmn:outgoing>P6_theme_flux3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t0" name="Calculer le thème d’après l’heure au démarrage"><bpmn:documentation>Fait : main.ts:23-26 : startAutoThemeUpdate</bpmn:documentation><bpmn:incoming>P6_theme_flux1</bpmn:incoming><bpmn:outgoing>P6_theme_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P6_theme_t1" name="Transmettre lever et coucher du soleil au thème"><bpmn:documentation>Fait : App.vue:18 : appliquerHeuresDuSoleil, module météo affiché ou non</bpmn:documentation><bpmn:incoming>P6_theme_flux2</bpmn:incoming><bpmn:outgoing>P6_theme_flux3</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P6_theme_t2" name="Passer en sombre hors du jour"><bpmn:documentation>Fait : themeStore.ts:20-40</bpmn:documentation><bpmn:incoming>P6_theme_flux3</bpmn:incoming><bpmn:outgoing>P6_theme_flux4</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="P6_theme_t3" name="Basculer à l’heure exacte, sans attendre la météo"><bpmn:documentation>Fait : themeStore.ts : minuteur chaque minute, heures du soleil gardées</bpmn:documentation><bpmn:incoming>P6_theme_flux4</bpmn:incoming><bpmn:outgoing>P6_theme_flux5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="P6_theme_f" name="Thème appliqué"><bpmn:incoming>P6_theme_flux5</bpmn:incoming></bpmn:endEvent>

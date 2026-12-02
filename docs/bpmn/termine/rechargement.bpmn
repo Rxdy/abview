@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Généré par scripts/bpmn/generer.mjs : modifier scripts/bpmn/processus.mjs, pas ce fichier. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="P17_rechargement_defs" targetNamespace="https://abview.rxdy.fr/bpmn">
+  <bpmn:collaboration id="P17_rechargement_collab">
+    <bpmn:participant id="P17_rechargement_pool" name="Se recharger sur une nouvelle version" processRef="P17_rechargement" />
+  </bpmn:collaboration>
+  <bpmn:process id="P17_rechargement" name="Se recharger sur une nouvelle version" isExecutable="false">
+    <bpmn:documentation>À la fin de chaque cycle, l’écran compare son fichier de code à celui du serveur et se recharge seul si une version plus récente est en ligne, au plus une fois toutes les 5 minutes.</bpmn:documentation>
+    <bpmn:laneSet id="P17_rechargement_voies">
+      <bpmn:lane id="P17_rechargement_voie_ecran" name="Écran (client Vue)">
+        <bpmn:flowNodeRef>P17_rechargement_d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_v</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_v2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_f</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_f2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P17_rechargement_gj1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P17_rechargement_voie_serveur" name="Serveur AdonisJS">
+        <bpmn:flowNodeRef>P17_rechargement_t2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P17_rechargement_d" name="Un cycle d’actualisation se termine"><bpmn:outgoing>P17_rechargement_flux1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:serviceTask id="P17_rechargement_t1" name="Relever le fichier de code de la page"><bpmn:documentation>Fait : nouvelleVersion.ts:12-19</bpmn:documentation><bpmn:incoming>P17_rechargement_flux1</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P17_rechargement_t2" name="Servir la page d’accueil"><bpmn:documentation>Fait : GET / : le fichier index-&lt;empreinte&gt;.js</bpmn:documentation><bpmn:incoming>P17_rechargement_flux2</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux3</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P17_rechargement_v" name="Un autre fichier de code est servi ?"><bpmn:incoming>P17_rechargement_flux3</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux4</bpmn:outgoing><bpmn:outgoing>P17_rechargement_flux5</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="P17_rechargement_v2" name="Dernier rechargement il y a plus de 5 min ?"><bpmn:incoming>P17_rechargement_flux4</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux6</bpmn:outgoing><bpmn:outgoing>P17_rechargement_flux7</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P17_rechargement_t3" name="Recharger la page"><bpmn:documentation>Fait : nouvelleVersion.ts:46-58 ; garde-fou anti-boucle en sessionStorage</bpmn:documentation><bpmn:incoming>P17_rechargement_flux6</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="P17_rechargement_f" name="Nouvelle version affichée"><bpmn:incoming>P17_rechargement_flux8</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="P17_rechargement_f2" name="Page conservée"><bpmn:incoming>P17_rechargement_flux9</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="P17_rechargement_gj1" name=""><bpmn:incoming>P17_rechargement_flux5</bpmn:incoming><bpmn:incoming>P17_rechargement_flux7</bpmn:incoming><bpmn:outgoing>P17_rechargement_flux9</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="P17_rechargement_flux1" sourceRef="P17_rechargement_d" targetRef="P17_rechargement_t1" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux2" sourceRef="P17_rechargement_t1" targetRef="P17_rechargement_t2" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux3" sourceRef="P17_rechargement_t2" targetRef="P17_rechargement_v" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux4" name="Oui" sourceRef="P17_rechargement_v" targetRef="P17_rechargement_v2" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux5" name="Non" sourceRef="P17_rechargement_v" targetRef="P17_rechargement_gj1" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux6" name="Oui" sourceRef="P17_rechargement_v2" targetRef="P17_rechargement_t3" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux7" name="Non" sourceRef="P17_rechargement_v2" targetRef="P17_rechargement_gj1" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux8" sourceRef="P17_rechargement_t3" targetRef="P17_rechargement_f" />
+    <bpmn:sequenceFlow id="P17_rechargement_flux9" sourceRef="P17_rechargement_gj1" targetRef="P17_rechargement_f2" />
+    <bpmn:textAnnotation id="P17_rechargement_legende"><bpmn:text>Légende : vert = fait · orange = partiel · rouge = non implémenté · gris = hors périmètre · disque vert = début · disque rouge = fin</bpmn:text></bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P17_rechargement_diagram">
+    <bpmndi:BPMNPlane id="P17_rechargement_plane" bpmnElement="P17_rechargement_collab">
+      <bpmndi:BPMNShape id="P17_rechargement_pool_di" bpmnElement="P17_rechargement_pool" isHorizontal="true">
+        <dc:Bounds x="40" y="40" width="1820" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_voie_ecran_di" bpmnElement="P17_rechargement_voie_ecran" isHorizontal="true">
+        <dc:Bounds x="70" y="40" width="1790" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_voie_serveur_di" bpmnElement="P17_rechargement_voie_serveur" isHorizontal="true">
+        <dc:Bounds x="70" y="280" width="1790" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_d_di" bpmnElement="P17_rechargement_d" bioc:stroke="#1b5e34" bioc:fill="#43a763">
+        <dc:Bounds x="197" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_t1_di" bpmnElement="P17_rechargement_t1" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="330" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_t2_di" bpmnElement="P17_rechargement_t2" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="520" y="300" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_v_di" bpmnElement="P17_rechargement_v" isMarkerVisible="true">
+        <dc:Bounds x="760" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="673" y="43" width="110" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_v2_di" bpmnElement="P17_rechargement_v2" isMarkerVisible="true">
+        <dc:Bounds x="950" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="863" y="127" width="110" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_t3_di" bpmnElement="P17_rechargement_t3" bioc:stroke="#2e7d32" bioc:fill="#d8f0dc">
+        <dc:Bounds x="1470" y="60" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_f_di" bpmnElement="P17_rechargement_f" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1717" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_f2_di" bpmnElement="P17_rechargement_f2" bioc:stroke="#8e1f1b" bioc:fill="#d9534f">
+        <dc:Bounds x="1337" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P17_rechargement_gj1_di" bpmnElement="P17_rechargement_gj1" isMarkerVisible="true">
+        <dc:Bounds x="1140" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux1_di" bpmnElement="P17_rechargement_flux1">
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="330" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux2_di" bpmnElement="P17_rechargement_flux2">
+        <di:waypoint x="480" y="100" />
+        <di:waypoint x="495" y="100" />
+        <di:waypoint x="495" y="340" />
+        <di:waypoint x="520" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux3_di" bpmnElement="P17_rechargement_flux3">
+        <di:waypoint x="670" y="340" />
+        <di:waypoint x="735" y="340" />
+        <di:waypoint x="735" y="100" />
+        <di:waypoint x="760" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux4_di" bpmnElement="P17_rechargement_flux4">
+        <di:waypoint x="810" y="100" />
+        <di:waypoint x="950" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="816" y="81" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux5_di" bpmnElement="P17_rechargement_flux5">
+        <di:waypoint x="785" y="125" />
+        <di:waypoint x="785" y="220" />
+        <di:waypoint x="1140" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="789" y="131" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux6_di" bpmnElement="P17_rechargement_flux6">
+        <di:waypoint x="1000" y="100" />
+        <di:waypoint x="1470" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1006" y="81" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux7_di" bpmnElement="P17_rechargement_flux7">
+        <di:waypoint x="975" y="125" />
+        <di:waypoint x="975" y="220" />
+        <di:waypoint x="1140" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="979" y="131" width="25" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux8_di" bpmnElement="P17_rechargement_flux8">
+        <di:waypoint x="1620" y="100" />
+        <di:waypoint x="1717" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P17_rechargement_flux9_di" bpmnElement="P17_rechargement_flux9">
+        <di:waypoint x="1190" y="220" />
+        <di:waypoint x="1337" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="P17_rechargement_legende_di" bpmnElement="P17_rechargement_legende">
+        <dc:Bounds x="70" y="420" width="760" height="30" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

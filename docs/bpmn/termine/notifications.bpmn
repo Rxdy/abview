@@ -5,7 +5,7 @@
     <bpmn:participant id="P8_notifications_pool" name="Rappeler un événement proche" processRef="P8_notifications" />
   </bpmn:collaboration>
   <bpmn:process id="P8_notifications" name="Rappeler un événement proche" isExecutable="false">
-    <bpmn:documentation>La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.</bpmn:documentation>
+    <bpmn:documentation>Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une modale de rappel.</bpmn:documentation>
     <bpmn:laneSet id="P8_notifications_voies">
       <bpmn:lane id="P8_notifications_voie_ecran" name="Écran (client Vue)">
         <bpmn:flowNodeRef>P8_notifications_d</bpmn:flowNodeRef>

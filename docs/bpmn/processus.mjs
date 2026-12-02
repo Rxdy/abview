@@ -3,7 +3,7 @@
 //   type : debut · fin · saisie · auto · manuel · choix ;  couverture : ok · partiel · manque · hors
 // Régénérer : node ~/.claude/skills/bpmn/scripts/generer.mjs docs/bpmn/processus.mjs
 // Visionneuse : node ~/.claude/skills/bpmn/scripts/visionneuse.mjs
-// État relevé le 2026-12-01 sur la branche dev (v3.8.0), vérifié dans le code.
+// État relevé le 2026-12-02 sur la branche dev (v3.8.0), vérifié dans le code.
 
 export const NAMESPACE = 'https://abview.rxdy.fr/bpmn'
 
@@ -112,7 +112,7 @@ export const PROCESSUS = [
       ['t3', 'auto', 'meteo', 5, 0, 'Fournir météo et prévisions', 'ok'],
       ['t4', 'auto', 'serveur', 5, 1, 'Renvoyer la dernière météo connue', 'ok', 'weather.ts : données gardées en cache, indicateur stale'],
       ['t5', 'auto', 'serveur', 6, 0, 'Archiver la météo du jour pour le récap', 'ok', 'weather.ts:117, stats.ts'],
-      ['t6', 'auto', 'ecran', 7, 0, 'Afficher météo courante et prévisions', 'ok', 'WeatherModule.vue'],
+      ['t6', 'auto', 'ecran', 7, 0, 'Afficher météo courante et prévisions', 'ok', 'WeatherModule.vue ; « données anciennes » affiché si la météo est périmée (l.56)'],
       ['t7', 'auto', 'ecran', 8, 0, 'Alterner la météo avec les autres modules', 'ok', 'useModuleRotation.ts'],
       ['f', 'fin', 'ecran', 9, 0, 'Météo affichée'],
     ],
@@ -121,12 +121,12 @@ export const PROCESSUS = [
   {
     id: 'theme',
     titre: 'Basculer entre thème clair et sombre',
-    resume: 'Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne change qu’à chaque mise à jour de la météo.',
+    resume: 'Le thème est clair le jour et sombre la nuit, d’après le lever et le coucher du soleil donnés par la météo ; il est recalculé au démarrage puis chaque minute.',
     voies: ['ecran'],
     noeuds: [
       ['d', 'debut', 'ecran', 0, 0, 'L’écran démarre'],
-      ['t0', 'auto', 'ecran', 1, 0, 'Forcer le thème clair au démarrage', 'ok', 'main.ts:26'],
-      ['t1', 'auto', 'ecran', 2, 0, 'Transmettre lever et coucher du soleil au thème', 'ok', 'WeatherModule.vue:125-146'],
+      ['t0', 'auto', 'ecran', 1, 0, 'Calculer le thème d’après l’heure au démarrage', 'ok', 'main.ts:23-26 : startAutoThemeUpdate'],
+      ['t1', 'auto', 'ecran', 2, 0, 'Transmettre lever et coucher du soleil au thème', 'ok', 'App.vue:18 : appliquerHeuresDuSoleil, module météo affiché ou non'],
       ['t2', 'auto', 'ecran', 3, 0, 'Passer en sombre hors du jour', 'ok', 'themeStore.ts:20-40'],
       ['t3', 'auto', 'ecran', 4, 0, 'Basculer à l’heure exacte, sans attendre la météo', 'ok', 'themeStore.ts : minuteur chaque minute, heures du soleil gardées'],
       ['f', 'fin', 'ecran', 5, 0, 'Thème appliqué'],
@@ -160,7 +160,7 @@ export const PROCESSUS = [
   {
     id: 'notifications',
     titre: 'Rappeler un événement proche',
-    resume: 'La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.',
+    resume: 'Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une modale de rappel.',
     voies: ['ecran'],
     noeuds: [
       ['d', 'debut', 'ecran', 0, 0, 'Les événements du jour sont connus'],
@@ -175,7 +175,7 @@ export const PROCESSUS = [
   {
     id: 'configuration',
     titre: 'Changer la disposition de l’écran',
-    resume: 'L’éditeur compose une grille de modules ; l’enregistrement exige un jeton, l’écran relit la configuration active chaque minute.',
+    resume: 'L’éditeur compose une grille de modules ; l’enregistrement exige le jeton d’administration (voir « Protéger les actions d’administration »), l’écran relit la configuration active chaque minute.',
     voies: ['utilisateur', 'ecran', 'serveur'],
     noeuds: [
       ['d', 'debut', 'utilisateur', 0, 0, 'Changer la disposition'],
@@ -184,7 +184,7 @@ export const PROCESSUS = [
       ['t3', 'auto', 'ecran', 3, 0, 'Envoyer la configuration avec le jeton', 'ok', 'PUT /configurations/:id'],
       ['v', 'choix', 'serveur', 4, 0, 'Jeton valide ?'],
       ['t4', 'auto', 'serveur', 5, 0, 'Enregistrer et activer la configuration', 'ok', 'administration.ts'],
-      ['t5', 'auto', 'serveur', 5, 1, 'Refuser la modification', 'ok', '403 jeton invalide, 503 si le serveur n’a pas de jeton'],
+      ['t5', 'auto', 'serveur', 5, 1, 'Refuser la modification', 'ok', '401 jeton refusé, 503 si le serveur n’a pas de jeton (administration.ts:12-19)'],
       ['t6', 'auto', 'ecran', 6, 0, 'Relire la configuration active chaque minute', 'ok', 'dashboardStore.ts:78-80'],
       ['f', 'fin', 'ecran', 7, 0, 'Nouvelle disposition affichée'],
       ['f2', 'fin', 'serveur', 6, 1, 'Disposition inchangée'],
@@ -223,7 +223,7 @@ export const PROCESSUS = [
       ['t3', 'auto', 'ci', 3, 0, 'Promouvoir sans reconstruire vers staging puis main', 'ok', 'promotion.yml'],
       ['t4', 'auto', 'pi', 4, 0, 'Détecter la nouvelle image (Watchtower)', 'ok', 'docker-compose.prod.yml : étiquette latest, passage toutes les 5 min'],
       ['t5', 'auto', 'pi', 5, 0, 'Mettre à jour les conteneurs', 'ok'],
-      ['t6', 'manuel', 'pi', 6, 0, 'Redémarrer Chromium du kiosque si besoin', 'ok', 'make restart-kiosk'],
+      ['t6', 'manuel', 'pi', 6, 0, 'Redémarrer Chromium du kiosque en secours', 'ok', 'make restart-kiosk ; la page se recharge seule d’ordinaire (voir « Se recharger sur une nouvelle version »)'],
       ['f', 'fin', 'pi', 7, 0, 'Pi à jour'],
     ],
     flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 't5'], ['t5', 't6'], ['t6', 'f']],
@@ -241,5 +241,96 @@ export const PROCESSUS = [
       ['f', 'fin', 'ecran', 4, 0, 'Écran à jour'],
     ],
     flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 'f']],
+  },
+  {
+    id: 'editeur',
+    titre: 'Composer l’écran dans l’éditeur',
+    resume: 'On place les modules sur une grille 12×8 par glisser-déposer ; ils se poussent entre eux, et l’enregistrement reste bloqué tant que la disposition est invalide.',
+    voies: ['utilisateur', 'ecran'],
+    noeuds: [
+      ['d', 'debut', 'utilisateur', 0, 0, 'Ouvrir l’éditeur'],
+      ['t1', 'saisie', 'utilisateur', 1, 0, 'Choisir, dupliquer ou supprimer une configuration', 'ok', 'EditeurView.vue:12-13 ; la configuration active ne se supprime pas'],
+      ['t2', 'saisie', 'utilisateur', 2, 0, 'Poser ou déplacer un module par glisser-déposer', 'ok', 'useGlisserDeposer.ts ; edition.ts : poserEnPoussant écarte les modules voisins'],
+      ['t3', 'saisie', 'utilisateur', 3, 0, 'Choisir la taille et les réglages du module', 'ok', 'registre.ts : variantes et réglages propres à chaque module'],
+      ['v', 'choix', 'ecran', 4, 0, 'Disposition valide ?'],
+      ['t4', 'auto', 'ecran', 5, 0, 'Autoriser l’aperçu et l’enregistrement', 'ok', 'EditeurView.vue:17-19 : boutons actifs si aucune erreur'],
+      ['t5', 'auto', 'ecran', 5, 1, 'Afficher les erreurs et bloquer l’enregistrement', 'ok', 'EditeurView.vue:35 : liste des erreurs'],
+      ['f', 'fin', 'ecran', 6, 0, 'Disposition prête à enregistrer'],
+      ['f2', 'fin', 'ecran', 6, 1, 'Disposition à corriger'],
+    ],
+    flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 'v'], ['v', 't4', 'Oui'], ['v', 't5', 'Non'], ['t4', 'f'], ['t5', 'f2']],
+  },
+  {
+    id: 'qr',
+    titre: 'Afficher un QR code',
+    resume: 'Le module encode un texte réglé dans l’éditeur (adresse, Wi-Fi) en QR code sombre sur fond clair, dans les deux thèmes.',
+    voies: ['ecran'],
+    noeuds: [
+      ['d', 'debut', 'ecran', 0, 0, 'Un module QR code est affiché'],
+      ['t1', 'auto', 'ecran', 1, 0, 'Lire le texte réglé', 'ok', 'QrCodeModule.vue : propriété texte'],
+      ['v', 'choix', 'ecran', 2, 0, 'Texte présent et de 200 caractères au plus ?'],
+      ['t2', 'auto', 'ecran', 3, 0, 'Calculer les points du QR code', 'ok', 'matriceQr.ts : bibliothèque qrcode, correction M'],
+      ['t3', 'auto', 'ecran', 4, 0, 'Dessiner les points sombres sur fond clair', 'ok', 'QrCodeModule.vue : couleurs du thème'],
+      ['t4', 'auto', 'ecran', 5, 0, 'Annoncer le libellé sans le mot de passe Wi-Fi', 'ok', 'QrCodeModule.vue : libellé accessible'],
+      ['t5', 'auto', 'ecran', 3, 1, 'Afficher la consigne de choisir le texte', 'ok', 'QrCodeModule.vue : message qr-vide'],
+      ['f', 'fin', 'ecran', 6, 0, 'QR code affiché'],
+      ['f2', 'fin', 'ecran', 4, 1, 'Consigne affichée'],
+    ],
+    flux: [['d', 't1'], ['t1', 'v'], ['v', 't2', 'Oui'], ['v', 't5', 'Non'], ['t2', 't3'], ['t3', 't4'], ['t4', 'f'], ['t5', 'f2']],
+  },
+  {
+    id: 'rebours',
+    titre: 'Afficher un compte à rebours',
+    resume: 'Le module compte les jours jusqu’à une date réglée dans l’éditeur et se met à jour chaque minute.',
+    voies: ['ecran'],
+    noeuds: [
+      ['d', 'debut', 'ecran', 0, 0, 'Un module compte à rebours est affiché'],
+      ['v', 'choix', 'ecran', 1, 0, 'Date réglée ?'],
+      ['t0', 'auto', 'ecran', 2, 2, 'Afficher la consigne de choisir une date', 'ok', 'CompteAReboursModule.vue : message rebours-vide'],
+      ['v2', 'choix', 'ecran', 2, 0, 'Où en est la date ?'],
+      ['t1', 'auto', 'ecran', 3, 0, 'Afficher le nombre de jours restants', 'ok', 'CompteAReboursModule.vue : singulier et pluriel'],
+      ['t2', 'auto', 'ecran', 3, 1, 'Afficher « C’est aujourd’hui ! »', 'ok', 'CompteAReboursModule.vue : jours = 0'],
+      ['t3', 'auto', 'ecran', 3, 2, 'Afficher « Terminé »', 'ok', 'CompteAReboursModule.vue : jours < 0'],
+      ['t4', 'auto', 'ecran', 4, 0, 'Recalculer chaque minute', 'ok', 'CompteAReboursModule.vue : minuteur de 60 s'],
+      ['f', 'fin', 'ecran', 5, 0, 'Compte à rebours à jour'],
+      ['f2', 'fin', 'ecran', 3, 3, 'Consigne affichée'],
+    ],
+    flux: [['d', 'v'], ['v', 'v2', 'Oui'], ['v', 't0', 'Non'], ['v2', 't1', 'Avant la date'], ['v2', 't2', 'Le jour même'], ['v2', 't3', 'Après la date'], ['t1', 't4'], ['t2', 't4'], ['t3', 't4'], ['t4', 'f'], ['t0', 'f2']],
+  },
+  {
+    id: 'administration',
+    titre: 'Protéger les actions d’administration',
+    resume: 'Écrire (configurations, veille) et lire les journaux ou les statistiques de l’année passée demandent le jeton ABVIEW_ADMIN_TOKEN, saisi une fois par session de navigation.',
+    voies: ['utilisateur', 'ecran', 'serveur'],
+    noeuds: [
+      ['d', 'debut', 'utilisateur', 0, 0, 'Demander une action protégée'],
+      ['t1', 'saisie', 'utilisateur', 1, 0, 'Saisir le jeton d’administration', 'ok', 'useSessionAdmin.ts : gardé en sessionStorage'],
+      ['t2', 'auto', 'ecran', 2, 0, 'Envoyer la requête avec le jeton en Bearer', 'ok', 'configurationsService.ts'],
+      ['v', 'choix', 'serveur', 3, 0, 'Jeton réglé sur le serveur ?'],
+      ['v2', 'choix', 'serveur', 4, 0, 'Jeton reçu identique ?'],
+      ['t3', 'auto', 'serveur', 5, 0, 'Exécuter l’action', 'ok', 'administration.ts : configurations, veille, journaux, statistiques de l’année passée (10 routes)'],
+      ['t4', 'auto', 'serveur', 5, 1, 'Répondre 503 : écriture désactivée', 'ok', 'administration.ts:12'],
+      ['t5', 'auto', 'serveur', 5, 2, 'Répondre 401 : jeton refusé', 'ok', 'administration.ts:19 ; comparaison en temps constant'],
+      ['f', 'fin', 'serveur', 6, 0, 'Action exécutée'],
+      ['f2', 'fin', 'serveur', 6, 1, 'Action refusée'],
+    ],
+    flux: [['d', 't1'], ['t1', 't2'], ['t2', 'v'], ['v', 'v2', 'Oui'], ['v', 't4', 'Non'], ['v2', 't3', 'Oui'], ['v2', 't5', 'Non'], ['t3', 'f'], ['t4', 'f2'], ['t5', 'f2']],
+  },
+  {
+    id: 'rechargement',
+    titre: 'Se recharger sur une nouvelle version',
+    resume: 'À la fin de chaque cycle, l’écran compare son fichier de code à celui du serveur et se recharge seul si une version plus récente est en ligne, au plus une fois toutes les 5 minutes.',
+    voies: ['ecran', 'serveur'],
+    noeuds: [
+      ['d', 'debut', 'ecran', 0, 0, 'Un cycle d’actualisation se termine'],
+      ['t1', 'auto', 'ecran', 1, 0, 'Relever le fichier de code de la page', 'ok', 'nouvelleVersion.ts:12-19'],
+      ['t2', 'auto', 'serveur', 2, 0, 'Servir la page d’accueil', 'ok', 'GET / : le fichier index-<empreinte>.js'],
+      ['v', 'choix', 'ecran', 3, 0, 'Un autre fichier de code est servi ?'],
+      ['v2', 'choix', 'ecran', 4, 0, 'Dernier rechargement il y a plus de 5 min ?'],
+      ['t3', 'auto', 'ecran', 5, 0, 'Recharger la page', 'ok', 'nouvelleVersion.ts:46-58 ; garde-fou anti-boucle en sessionStorage'],
+      ['f', 'fin', 'ecran', 6, 0, 'Nouvelle version affichée'],
+      ['f2', 'fin', 'ecran', 4, 1, 'Page conservée'],
+    ],
+    flux: [['d', 't1'], ['t1', 't2'], ['t2', 'v'], ['v', 'v2', 'Oui'], ['v', 'f2', 'Non'], ['v2', 't3', 'Oui'], ['v2', 'f2', 'Non'], ['t3', 'f']],
   },
 ]

@@ -37,7 +37,7 @@
 <text x="1165" y="336" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1165" dy="0">Mettre à jour les</tspan><tspan x="1165" dy="14.2">conteneurs</tspan></text>
 <rect x="1280" y="300" width="150" height="80" rx="10" fill="#d8f0dc" stroke="#2e7d32" stroke-width="2"/>
 <g transform="translate(1288,306)" fill="none" stroke="#333" stroke-width="1.3" stroke-linecap="round"><path d="M2.5 13V6M5 13V3M7.5 13V2.5M10 13V4.5M2.5 13h7.5v-3.5l2.5-2"/></g>
-<text x="1355" y="336" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1355" dy="0">Redémarrer Chromium</tspan><tspan x="1355" dy="14.2">du kiosque si besoin</tspan></text>
+<text x="1355" y="334.2" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1355" dy="0">Redémarrer Chromium</tspan><tspan x="1355" dy="14.2">du kiosque en</tspan><tspan x="1355" dy="14.2">secours</tspan></text>
 <circle cx="1545" cy="340" r="18" fill="#d9534f" stroke="#8e1f1b" stroke-width="4"/>
 <text x="1545" y="373" text-anchor="middle" font-size="11" fill="#22242a"><tspan x="1545" dy="0">Pi à jour</tspan></text>
 <rect x="70" y="422" width="14" height="14" rx="3" fill="#d8f0dc" stroke="#2e7d32" stroke-width="1.6"/><text x="90" y="434" font-size="12" fill="#22242a">Fait</text>
