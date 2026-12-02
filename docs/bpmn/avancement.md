@@ -2,23 +2,23 @@
 
 > Généré par le skill `bpmn` (`generer.mjs`). Ne pas modifier à la main : changer le fichier de processus puis régénérer.
 
-Au 2026-12-02 : 12 processus, 71 étapes. **100 % du périmètre est fait**, 0 % partiel.
+Au 2026-12-02 : 17 processus, 94 étapes. **100 % du périmètre est fait**, 0 % partiel.
 
 ## Étapes
 
 | Couverture | Étapes | Part |
 |---|---|---|
-| Fait | 71 | 100 % |
+| Fait | 94 | 100 % |
 | Partiel | 0 | 0 % |
 | Non implémenté | 0 | 0 % |
 | Hors périmètre | 0 | 0 % |
-| **Total** | **71** | |
+| **Total** | **94** | |
 
 ## Schémas par section
 
 | Section | Schémas | Part |
 |---|---|---|
-| Terminé | 12 | 100 % |
+| Terminé | 17 | 100 % |
 | Partiel | 0 | 0 % |
 | Non implémenté | 0 | 0 % |
 
@@ -38,6 +38,11 @@ Au 2026-12-02 : 12 processus, 71 étapes. **100 % du périmètre est fait**, 0 %
 | [Passer en mode veille avec photos](termine/veille.svg) | Terminé | 7 | 7 | 0 | 0 | 100 % |
 | [Publier une modification sur le Pi](termine/deploiement.svg) | Terminé | 6 | 6 | 0 | 0 | 100 % |
 | [Afficher la date, l’heure et l’actualisation](termine/date-heure.svg) | Terminé | 3 | 3 | 0 | 0 | 100 % |
+| [Composer l’écran dans l’éditeur](termine/editeur.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
+| [Afficher un QR code](termine/qr.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
+| [Afficher un compte à rebours](termine/rebours.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
+| [Protéger les actions d’administration](termine/administration.svg) | Terminé | 5 | 5 | 0 | 0 | 100 % |
+| [Se recharger sur une nouvelle version](termine/rechargement.svg) | Terminé | 3 | 3 | 0 | 0 | 100 % |
 
 ## Reste à faire
 
