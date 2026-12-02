@@ -44,6 +44,18 @@ describe('notificationsStore', () => {
     expect(store.notifications[0].shown).toBe(false)
   })
 
+  it('affiche le rappel 1h quand son délai est écoulé', () => {
+    const calendarStore = useCalendarStore()
+    calendarStore.calendarEvents = [eventIn(45)]
+
+    const store = useNotificationsStore()
+    store.checkUpcomingEvents()
+    vi.advanceTimersByTime(1000)
+
+    expect(store.currentNotification).toMatchObject({ type: '1h', shown: true })
+    expect(store.isModalVisible).toBe(true)
+  })
+
   it('programme un rappel 30min pour un événement dans 20 minutes', () => {
     const calendarStore = useCalendarStore()
     calendarStore.calendarEvents = [eventIn(20)]
@@ -127,5 +139,63 @@ describe('notificationsStore', () => {
     store.closeNotification()
     expect(store.isModalVisible).toBe(false)
     expect(store.currentNotification).toBeNull()
+  })
+
+  it('ne rappelle jamais un événement « journée entière » (date seule)', () => {
+    const calendarStore = useCalendarStore()
+    const demain = new Date(Date.now() + 30 * 60 * 1000)
+    const date = `${demain.getFullYear()}-${String(demain.getMonth() + 1).padStart(2, '0')}-${String(demain.getDate()).padStart(2, '0')}`
+    calendarStore.calendarEvents = [{ id: 'journee', summary: 'Férié', start: date, end: date }] as any
+
+    const store = useNotificationsStore()
+    store.checkUpcomingEvents()
+
+    expect(store.notifications).toEqual([])
+  })
+
+  it('un événement déplacé est rappelé à sa nouvelle heure', () => {
+    const calendarStore = useCalendarStore()
+    const store = useNotificationsStore()
+    calendarStore.calendarEvents = [eventIn(50, 'rdv')]
+    store.checkUpcomingEvents()
+    expect(store.notifications).toHaveLength(1)
+
+    // Même identifiant, mais déplacé à 20 minutes
+    calendarStore.calendarEvents = [eventIn(20, 'rdv')]
+    store.checkUpcomingEvents()
+
+    expect(store.notifications.map((n) => n.type)).toEqual(['1h', '30min'])
+  })
+
+  it('un second rappel attend la fermeture de la modale au lieu de l’écraser', () => {
+    const store = useNotificationsStore()
+    const premier = eventIn(20, 'premier')
+    const second = eventIn(25, 'second')
+
+    store.showNotification(premier, '30min')
+    store.showNotification(second, '30min')
+    expect(store.currentNotification?.event.id).toBe('premier')
+
+    store.closeNotification()
+    expect(store.isModalVisible).toBe(true)
+    expect(store.currentNotification?.event.id).toBe('second')
+
+    store.closeNotification()
+    expect(store.isModalVisible).toBe(false)
+    expect(store.currentNotification).toBeNull()
+  })
+
+  it('oublie les rappels des événements terminés depuis plus d’une heure', () => {
+    const calendarStore = useCalendarStore()
+    const store = useNotificationsStore()
+    calendarStore.calendarEvents = [eventIn(20, 'bientot')]
+    store.checkUpcomingEvents()
+    expect(store.notifications).toHaveLength(1)
+
+    vi.setSystemTime(new Date(Date.now() + 3 * 60 * 60 * 1000))
+    calendarStore.calendarEvents = []
+    store.checkUpcomingEvents()
+
+    expect(store.notifications).toEqual([])
   })
 })

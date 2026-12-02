@@ -34,6 +34,7 @@ test.group('Routes /photos', (group) => {
       exigerCle(opts.headers['X-API-Key'] === 'cle-de-test')
       if (u.endsWith('/absent.jpg'))
         throw Object.assign(new Error('404'), { response: { status: 404 } })
+      if (u.endsWith('/panne.jpg')) throw new Error('réseau coupé')
       return {
         data: Readable.from([Buffer.from('FAUSSE-IMAGE')]),
         headers: { 'content-type': 'image/jpeg' },
@@ -102,6 +103,12 @@ test.group('Routes /photos', (group) => {
   test('une photo absente d’abflow : 404', async ({ client }) => {
     const r = await client.get('/photos/fichier/absent.jpg')
     r.assertStatus(404)
+  })
+
+  test('abflow injoignable : 502, sans détail sur la panne', async ({ client, assert }) => {
+    const r = await client.get('/photos/fichier/panne.jpg')
+    r.assertStatus(502)
+    assert.deepEqual(r.body(), { error: 'Photo indisponible' })
   })
 })
 
@@ -207,6 +214,30 @@ test.group('Photos réduites pour l’écran', (group) => {
     a.assertStatus(200)
     b.assertStatus(200)
     assert.lengthOf(appelsAbflow, 1)
+  })
+
+  test('deux photos différentes demandées ensemble sont réduites l’une après l’autre', async ({
+    client,
+    assert,
+  }) => {
+    const [a, b] = await Promise.all([
+      client.get('/photos/fichier/premiere.jpg'),
+      client.get('/photos/fichier/seconde.jpg'),
+    ])
+    a.assertStatus(200)
+    b.assertStatus(200)
+    assert.lengthOf(appelsAbflow, 2)
+  })
+
+  test('si le disque refuse le cache, la photo réduite est servie quand même', async ({
+    client,
+    assert,
+  }) => {
+    fs.writeFileSync(path.join(donnees, 'cache-photos'), 'un fichier à la place du dossier')
+    const r = await client.get('/photos/fichier/grande.jpg')
+    r.assertStatus(200)
+    const meta = await sharp(Buffer.from(r.body())).metadata()
+    assert.equal(meta.width, 1600)
   })
 
   test('les photos réduites sont rangées dans le volume des données, sans fichier temporaire oublié', async ({

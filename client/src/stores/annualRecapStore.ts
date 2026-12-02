@@ -54,10 +54,11 @@ export const useAnnualRecapStore = defineStore('annualRecap', () => {
   const error = ref<string | null>(null)
 
   // Weather stats
-  const averageTemp = ref(15)
-  const rainyDays = ref(80)
-  const sunnyDays = ref(120)
-  const weatherDescription = ref('climat tempéré avec saisons marquées')
+  // Aucune valeur inventée : sans archive météo, la diapositive est sautée (voir weatherStats)
+  const averageTemp = ref(0)
+  const rainyDays = ref(0)
+  const sunnyDays = ref(0)
+  const weatherDescription = ref('')
 
   // Weather stats détaillées
   const weatherDays = ref<any[]>([])
@@ -158,18 +159,17 @@ export const useAnnualRecapStore = defineStore('annualRecap', () => {
       // Traiter les événements
       pastYearEvents.value = recapData.events || []
 
-      // Traiter les tâches
-      if (recapData.tasks) {
-        pastYearStats.value = recapData.tasks
-      }
+      // Traiter les tâches : sans archive, aucune donnée (la diapositive est sautée)
+      pastYearStats.value = recapData.tasks ?? null
 
       // Traiter la météo
+      weatherDays.value = []
       if (recapData.weather) {
         weatherDays.value = recapData.weather.days || []
-        averageTemp.value = Math.round(recapData.weather.averageTemp || 15)
+        averageTemp.value = Math.round(recapData.weather.averageTemp || 0)
         rainyDays.value = recapData.weather.rainyDays || 0
         sunnyDays.value = recapData.weather.sunnyDays || 0
-        weatherDescription.value = recapData.weather.description || 'variable'
+        weatherDescription.value = recapData.weather.description || ''
       }
 
       console.log('✅ All recap data processed successfully')

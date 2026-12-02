@@ -15,18 +15,18 @@ test.group('GoogleTasksService', (group) => {
     originalCwd = process.cwd()
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-tasks-'))
     process.chdir(tmpDir)
+    const recapAvant = process.env.RECAP_DIR
+    delete process.env.RECAP_DIR
     return () => {
       google.tasks = originalTasks
       process.chdir(originalCwd)
+      if (recapAvant === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = recapAvant
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })
 
-  function mockTasksApi(opts: {
-    tasklists: any[]
-    tasksByList: Record<string, any[]>
-    patch?: (params: any) => Promise<any>
-  }) {
+  function mockTasksApi(opts: { tasklists: any[]; tasksByList: Record<string, any[]> }) {
     google.tasks = (() => ({
       tasklists: {
         list: async () => ({ data: { items: opts.tasklists } }),
@@ -35,7 +35,6 @@ test.group('GoogleTasksService', (group) => {
         list: async ({ tasklist }: { tasklist: string }) => ({
           data: { items: opts.tasksByList[tasklist] || [] },
         }),
-        patch: opts.patch || (async () => ({})),
       },
     })) as unknown as typeof google.tasks
   }
@@ -104,7 +103,6 @@ test.group('GoogleTasksService', (group) => {
             data: { items: [{ id: `t-${tasklist}`, title: tasklist, status: 'needsAction' }] },
           }
         },
-        patch: async () => ({}),
       },
     })) as unknown as typeof google.tasks
 
@@ -201,7 +199,6 @@ test.group('GoogleTasksService', (group) => {
       },
       tasks: {
         list: async () => ({ data: { items: [{ id: 't1', title: 'X', status: 'needsAction' }] } }),
-        patch: async () => ({}),
       },
     })) as unknown as typeof google.tasks
 
@@ -223,7 +220,6 @@ test.group('GoogleTasksService', (group) => {
       },
       tasks: {
         list: async () => ({ data: { items: [{ id: 't1', title: 'X', status: 'needsAction' }] } }),
-        patch: async () => ({}),
       },
     })) as unknown as typeof google.tasks
 
@@ -249,7 +245,6 @@ test.group('GoogleTasksService', (group) => {
       },
       tasks: {
         list: async () => ({ data: { items: [{ id: 't1', title: 'X', status: 'needsAction' }] } }),
-        patch: async () => ({}),
       },
     })) as unknown as typeof google.tasks
 
@@ -262,56 +257,6 @@ test.group('GoogleTasksService', (group) => {
     assert.equal(callCount, 1)
     assert.deepEqual(a, b)
     assert.deepEqual(b, c)
-  })
-
-  test('updateTask met à jour le statut et retourne true en cas de succès', async ({ assert }) => {
-    let patchedWith: any = null
-    mockTasksApi({
-      tasklists: [{ id: 'list-1', title: 'Rudy' }],
-      tasksByList: {
-        'list-1': [{ id: 't1', title: 'Appeler', status: 'needsAction' }],
-      },
-      patch: async (params) => {
-        patchedWith = params
-        return {}
-      },
-    })
-
-    const service = new GoogleTasksService()
-    await service.listAllTasks()
-    const ok = await service.updateTask('t1', 'completed')
-
-    assert.isTrue(ok)
-    assert.equal(patchedWith.task, 't1')
-    assert.equal(patchedWith.requestBody.status, 'completed')
-  })
-
-  test('updateTask retourne false si la tâche est introuvable', async ({ assert }) => {
-    mockTasksApi({ tasklists: [], tasksByList: {} })
-
-    const service = new GoogleTasksService()
-    await service.listAllTasks()
-    const ok = await service.updateTask('inconnu', 'completed')
-
-    assert.isFalse(ok)
-  })
-
-  test('updateTask retourne false si l’API échoue', async ({ assert }) => {
-    mockTasksApi({
-      tasklists: [{ id: 'list-1', title: 'Rudy' }],
-      tasksByList: {
-        'list-1': [{ id: 't1', title: 'Appeler', status: 'needsAction' }],
-      },
-      patch: async () => {
-        throw new Error('boom')
-      },
-    })
-
-    const service = new GoogleTasksService()
-    await service.listAllTasks()
-    const ok = await service.updateTask('t1', 'completed')
-
-    assert.isFalse(ok)
   })
 
   test('détecte une tâche passée à completed entre deux refresh (stats)', async ({ assert }) => {
@@ -336,36 +281,6 @@ test.group('GoogleTasksService', (group) => {
 
     assert.lengthOf(completedCalls, 1)
     assert.deepEqual(completedCalls[0], ['list-1', 'Rudy', 't1'])
-  })
-
-  test('updateTask initialise le client API même sans fetch préalable', async ({ assert }) => {
-    mockTasksApi({ tasklists: [], tasksByList: {} })
-
-    const service = new GoogleTasksService()
-    const ok = await service.updateTask('t1', 'completed')
-
-    assert.isFalse(ok) // aucune liste en cache, mais l'init du client ne doit pas planter
-  })
-
-  test('updateTask repasse une tâche en needsAction et remet completed à null', async ({
-    assert,
-  }) => {
-    mockTasksApi({
-      tasklists: [{ id: 'list-1', title: 'Rudy' }],
-      tasksByList: {
-        'list-1': [
-          { id: 't1', title: 'Appeler', status: 'completed', completed: '2026-01-01T00:00:00Z' },
-        ],
-      },
-    })
-
-    const service = new GoogleTasksService()
-    const lists = await service.listAllTasks()
-    const ok = await service.updateTask('t1', 'needsAction')
-
-    assert.isTrue(ok)
-    assert.equal(lists[0].tasks[0].status, 'needsAction')
-    assert.isNull(lists[0].tasks[0].completed)
   })
 
   test('getLastRefresh retourne null avant le premier fetch', ({ assert }) => {

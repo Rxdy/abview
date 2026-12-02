@@ -22,25 +22,25 @@ services:
         labels:
             - "com.centurylinklabs.watchtower.enable=true"
         ports:
-            - "3333:3333"
+            # Joignable seulement depuis le Pi lui-même (scripts/check-remote.sh, make) : le kiosque passe par nginx (8082)
+            - "127.0.0.1:3333:3333"
         environment:
             - TZ=Europe/Paris
             - NODE_ENV=production
             - PORT=3333
             - HOST=0.0.0.0
+            # Statistiques et archives du récap annuel : dans le volume ./donnees, gardées entre deux mises à jour de l'image
+            - RECAP_DIR=/app/donnees/recap
             - LOG_LEVEL=info
             - APP_KEY=${APP_KEY:?APP_KEY manquant (Doppler, projet abview)}
-            - DB_HOST=${DB_HOST:-127.0.0.1}
-            - DB_PORT=${DB_PORT:-3306}
-            - DB_USER=${DB_USER:-root}
-            - DB_PASSWORD=${DB_PASSWORD:-root}
-            - DB_DATABASE=${DB_DATABASE:-app}
             - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
             - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
             - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
             - GOOGLE_REFRESH_TOKEN=${GOOGLE_REFRESH_TOKEN}
             - GOOGLE_ACCESS_TOKEN=${GOOGLE_ACCESS_TOKEN}
-            - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+            # Clé Visual Crossing : VISUAL_CROSSING_API_KEY, ou l'ancien nom OPENWEATHER_API_KEY tant que le secret n'est pas renommé
+            - VISUAL_CROSSING_API_KEY=${VISUAL_CROSSING_API_KEY:-${OPENWEATHER_API_KEY:-}}
+            - WEATHER_LOCATION=${WEATHER_LOCATION:-saint just saint rambert}
             # Photos (module Photos, veille) : bibliothèque abflow et clé d'accès en lecture ; vides = pas de photos
             - ABFLOW_URL=${ABFLOW_URL:-}
             - ABFLOW_API_KEY=${ABFLOW_API_KEY:-}

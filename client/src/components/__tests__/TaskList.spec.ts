@@ -164,23 +164,6 @@ describe('TaskList', () => {
     expect(wrapper.findComponent({ name: 'TaskItem' }).props('isDark')).toBe(false)
   })
 
-  it('expose les computeds vestigiaux (tri, stats, complétées)', () => {
-    const tasks = [
-      { id: 'p', title: 'B-Parent', status: 'needsAction', level: 0, taskListTitle: 'T', listColor: 'red' },
-      { id: 'c', title: 'Child', status: 'needsAction', level: 1, parent: 'p', taskListTitle: 'T', listColor: 'red' },
-      { id: 'orphan', title: 'A-Orphan', status: 'needsAction', level: 1, parent: 'zzz', taskListTitle: 'T', listColor: 'red' },
-    ]
-    const wrapper = mount(TaskList, {
-      props: { listTitle: 'Test', listColor: 'red', tasks },
-    })
-    const vm = wrapper.vm as any
-
-    expect(vm.sortedTasks.map((t: any) => t.id)).toEqual(['orphan', 'p', 'c'])
-    expect(vm.taskStats.size).toBe(0)
-    expect(vm.completedTasks).toEqual([])
-    expect(vm.tasksMap.get('p').title).toBe('B-Parent')
-  })
-
   describe('défilement vertical automatique', () => {
     function makeScrollable(wrapper: ReturnType<typeof mount>, total = 120, visible = 100) {
       const el = wrapper.find('.tasks-container').element as HTMLElement

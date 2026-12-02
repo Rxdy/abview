@@ -1,5 +1,11 @@
 import { test } from '@japa/runner'
 
+/** Code HTTP d'une requête (évite d'accéder à un membre d'une expression await). */
+async function statutDe(requete: PromiseLike<{ status(): number }>): Promise<number> {
+  const reponse = await requete
+  return reponse.status()
+}
+
 test.group('Routes diverses', () => {
   test('GET / répond hello world', async ({ client, assert }) => {
     const response = await client.get('/')
@@ -26,15 +32,11 @@ test.group('Routes diverses', () => {
     assert.isAtMost(body.progress, 100)
   })
 
-  test('GET /oauth2callback avec un code retourne le code', async ({ client }) => {
-    const response = await client.get('/oauth2callback').qs({ code: 'abc123' })
-    response.assertStatus(200)
-    response.assertTextIncludes("Code d'autorisation : abc123")
-  })
-
-  test('GET /oauth2callback sans code retourne 400', async ({ client }) => {
-    const response = await client.get('/oauth2callback')
-    response.assertStatus(400)
+  test('la route OAuth temporaire n’existe plus', async ({ client, assert }) => {
+    assert.equal(
+      await statutDe(client.get('/oauth2callback').qs({ code: '<script>alert(1)</script>' })),
+      404
+    )
   })
 })
 
@@ -95,19 +97,46 @@ test.group('Cycle de progression (/progress/sync)', (group) => {
     assert.equal(apres.elapsed, 42_000)
   })
 
-  test('la réponse autorise le kiosque (CORS)', async ({ client }) => {
-    const response = await client.get('/progress/sync')
-    response.assertHeader('access-control-allow-origin', '*')
+  test('CORS : seule une origine de la liste blanche reçoit des en-têtes, jamais « * »', async ({
+    client,
+    assert,
+  }) => {
+    const etrangere = await client.get('/progress/sync').header('Origin', 'https://exemple.com')
+    etrangere.assertStatus(200)
+    assert.isUndefined(etrangere.header('access-control-allow-origin'))
+
+    const dev = await client.get('/progress/sync').header('Origin', 'http://localhost:5173')
+    dev.assertHeader('access-control-allow-origin', 'http://localhost:5173')
+    assert.isUndefined(dev.header('access-control-allow-credentials'))
   })
 })
 
 test.group('Debug : dernier rafraîchissement', () => {
-  test('/debug/last-refresh donne une date ISO valide, avec CORS', async ({ client, assert }) => {
+  test('/debug/last-refresh donne une date ISO valide, sans CORS ouvert', async ({
+    client,
+    assert,
+  }) => {
     const response = await client.get('/debug/last-refresh')
     response.assertStatus(200)
-    response.assertHeader('access-control-allow-origin', '*')
+    assert.isUndefined(response.header('access-control-allow-origin'))
     const { globalLastRefresh } = response.body()
     assert.isFalse(Number.isNaN(Date.parse(globalLastRefresh)))
     assert.equal(new Date(globalLastRefresh).toISOString(), globalLastRefresh)
+  })
+
+  test('GET /progress/sync répond 500 si le calcul échoue', async ({ client, assert }) => {
+    const maintenant = Date.now
+    // n'échoue que lorsqu'il est appelé depuis la route elle-même, pas depuis le serveur HTTP
+    Date.now = () => {
+      if (new Error().stack?.includes('start/routes')) throw new Error('horloge indisponible')
+      return maintenant()
+    }
+    try {
+      const response = await client.get('/progress/sync')
+      response.assertStatus(500)
+      assert.deepEqual(response.body(), { error: 'Internal server error' })
+    } finally {
+      Date.now = maintenant
+    }
   })
 })

@@ -3,6 +3,7 @@ import {
   calculateEasterDate,
   calculateRamadanDates,
   calculateRamadanStart,
+  calculateRamadans,
   calculateLentStart,
   getFrenchHolidays,
   isHoliday,
@@ -109,9 +110,9 @@ describe('holidays utilities', () => {
       // Verify duration is approximately 29 days (Islamic calendar month)
       const duration2024 = (ramadan2024.end.getTime() - ramadan2024.start.getTime()) / (1000 * 60 * 60 * 24)
       const duration2025 = (ramadan2025.end.getTime() - ramadan2025.start.getTime()) / (1000 * 60 * 60 * 24)
-      expect(duration2024).toBeGreaterThan(28)
+      expect(duration2024).toBeGreaterThanOrEqual(28)
       expect(duration2024).toBeLessThan(31)
-      expect(duration2025).toBeGreaterThan(28)
+      expect(duration2025).toBeGreaterThanOrEqual(28)
       expect(duration2025).toBeLessThan(31)
     })
   })
@@ -362,5 +363,84 @@ describe('chaque fête a une image', () => {
     const categories = [...new Set(getFrenchHolidays(2026).map(h => h.category))]
     const sansImage = categories.filter(c => !imageEvenement(c, false) || !imageEvenement(c, true))
     expect(sansImage).toEqual([])
+  })
+})
+
+const jour = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const date = (annee: number, nom: string) => jour(getFrenchHolidays(annee).find(h => h.name === nom)!.date)
+
+describe('Pentecôte', () => {
+  it('le dimanche (Pâques + 49) et le lundi férié (Pâques + 50), comme Pâques et son lundi', () => {
+    expect(date(2026, 'Pentecôte')).toBe('2026-05-24')
+    expect(date(2026, 'Lundi de Pentecôte')).toBe('2026-05-25')
+    expect(date(2027, 'Pentecôte')).toBe('2027-05-16')
+    expect(date(2027, 'Lundi de Pentecôte')).toBe('2027-05-17')
+  })
+})
+
+describe('Mardi gras, Saint-Valentin, fête des mères', () => {
+  it('Mardi gras : 47 jours avant Pâques', () => {
+    expect(date(2026, 'Mardi gras')).toBe('2026-02-17')
+    expect(date(2027, 'Mardi gras')).toBe('2027-02-09')
+  })
+
+  it('Saint-Valentin : le 14 février', () => {
+    expect(date(2026, 'Saint-Valentin')).toBe('2026-02-14')
+  })
+
+  it('fête des mères : dernier dimanche de mai', () => {
+    expect(date(2024, 'Fête des mères')).toBe('2024-05-26')
+    expect(date(2025, 'Fête des mères')).toBe('2025-05-25')
+    expect(date(2026, 'Fête des mères')).toBe('2026-05-31')
+  })
+
+  it('fête des mères : repoussée au premier dimanche de juin quand elle tombe le jour de la Pentecôte', () => {
+    expect(date(2020, 'Pentecôte')).toBe('2020-05-31')
+    expect(date(2020, 'Fête des mères')).toBe('2020-06-07')
+  })
+
+  it('chacune est dans la catégorie de son image', () => {
+    const categories = Object.fromEntries(getFrenchHolidays(2026).map(h => [h.name, h.category]))
+    expect(categories['Mardi gras']).toBe('mardigras')
+    expect(categories['Saint-Valentin']).toBe('valentin')
+    expect(categories['Fête des mères']).toBe('fetemeres')
+  })
+})
+
+describe('Ramadan : calendrier Umm al-Qura', () => {
+  // Début de référence (tables astronomiques publiées) ; la fin est le dernier jour du mois, qui compte 29 ou 30 jours
+  const reference: [number, string][] = [
+    [2024, '2024-03-11'],
+    [2025, '2025-03-01'],
+    [2026, '2026-02-18'],
+    [2027, '2027-02-08'],
+    [2028, '2028-01-28'],
+    [2029, '2029-01-16'],
+  ]
+  it.each(reference)('Ramadan %i commence le %s et dure 29 ou 30 jours', (annee, debut) => {
+    const r = calculateRamadanDates(annee)
+    expect(jour(r.start)).toBe(debut)
+    const jours = Math.round((r.end.getTime() - r.start.getTime()) / 86_400_000) + 1
+    expect([29, 30]).toContain(jours)
+  })
+
+  it('2030 compte deux Ramadans (début janvier, puis fin décembre)', () => {
+    const debuts = getFrenchHolidays(2030).filter(h => h.name === 'Début du Ramadan').map(h => jour(h.date))
+    expect(debuts).toEqual(['2030-01-05', '2030-12-26'])
+    expect(calculateRamadanStart(2030).getMonth()).toBe(0)
+  })
+
+  it('un Ramadan à cheval sur deux années : début en décembre 2030, fin en janvier 2031', () => {
+    const fin2030 = getFrenchHolidays(2030).filter(h => h.name === 'Fin du Ramadan')
+    expect(fin2030).toHaveLength(1) // le Ramadan de janvier ; celui de décembre finit en 2031
+    expect(fin2030[0]!.date.getMonth()).toBe(1)
+    const fin2031 = getFrenchHolidays(2031).filter(h => h.name === 'Fin du Ramadan').map(h => jour(h.date))
+    expect(fin2031).toHaveLength(1)
+    expect(fin2031[0]).toMatch(/^2031-01-2[34]$/)
+    expect(getFrenchHolidays(2031).filter(h => h.name === 'Début du Ramadan').every(h => h.date.getFullYear() === 2031)).toBe(true)
+  })
+
+  it('le résultat est mis en cache : même objet à chaque appel', () => {
+    expect(calculateRamadans(2027)).toBe(calculateRamadans(2027))
   })
 })

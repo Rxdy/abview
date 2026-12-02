@@ -72,53 +72,57 @@ logs:
 	docker compose logs -f
 
 logs-api:
+	@test -n "$$ABVIEW_ADMIN_TOKEN" || { echo "ABVIEW_ADMIN_TOKEN manquant (le jeton d'administration : les journaux sont protégés)"; exit 1; }
 	@echo "Logs API - Toutes les catégories (dernières 24h)..."
 	@if command -v jq >/dev/null 2>&1; then \
-		curl -s http://localhost:3333/logs | jq '.logs[0:10] // []'; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs | jq '.logs[0:10] // []'; \
 	else \
 		echo "jq not found. Installing jq..."; \
 		sudo apt-get update && sudo apt-get install -y jq; \
-		curl -s http://localhost:3333/logs | jq '.logs[0:10] // []'; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs | jq '.logs[0:10] // []'; \
 	fi
 
 logs-api-category:
+	@test -n "$$ABVIEW_ADMIN_TOKEN" || { echo "ABVIEW_ADMIN_TOKEN manquant (le jeton d'administration : les journaux sont protégés)"; exit 1; }
 	@echo "Usage: make logs-api-category CATEGORY=api HOURS=24"
 	@echo "Exemple: make logs-api-category CATEGORY=theme HOURS=2"
 	@if [ -z "$(CATEGORY)" ]; then echo "Erreur: spécifiez CATEGORY (api, theme, error, system, audio)"; exit 1; fi
 	@echo "Logs $(CATEGORY) - dernières $(HOURS) heures..."
 	@if command -v jq >/dev/null 2>&1; then \
-		curl -s "http://localhost:3333/logs/$(CATEGORY)?hours=$(or $(HOURS),24)" | jq '.logs[0:20] // []'; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" "http://localhost:3333/logs/$(CATEGORY)?hours=$(or $(HOURS),24)" | jq '.logs[0:20] // []'; \
 	else \
 		echo "jq not found. Installing jq..."; \
 		sudo apt-get update && sudo apt-get install -y jq; \
-		curl -s "http://localhost:3333/logs/$(CATEGORY)?hours=$(or $(HOURS),24)" | jq '.logs[0:20] // []'; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" "http://localhost:3333/logs/$(CATEGORY)?hours=$(or $(HOURS),24)" | jq '.logs[0:20] // []'; \
 	fi
 
 logs-files:
+	@test -n "$$ABVIEW_ADMIN_TOKEN" || { echo "ABVIEW_ADMIN_TOKEN manquant (le jeton d'administration : les journaux sont protégés)"; exit 1; }
 	@echo "Fichiers de logs disponibles..."
 	@if command -v jq >/dev/null 2>&1; then \
-		curl -s http://localhost:3333/logs-files | jq .; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs-files | jq .; \
 	else \
 		echo "jq not found. Installing jq..."; \
 		sudo apt-get update && sudo apt-get install -y jq; \
-		curl -s http://localhost:3333/logs-files | jq .; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs-files | jq .; \
 	fi
 
 logs-stats:
+	@test -n "$$ABVIEW_ADMIN_TOKEN" || { echo "ABVIEW_ADMIN_TOKEN manquant (le jeton d'administration : les journaux sont protégés)"; exit 1; }
 	@echo "Statistiques des logs..."
 	@if command -v jq >/dev/null 2>&1; then \
-		curl -s http://localhost:3333/logs-stats | jq .; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs-stats | jq .; \
 	else \
 		echo "jq not found. Installing jq..."; \
 		sudo apt-get update && sudo apt-get install -y jq; \
-		curl -s http://localhost:3333/logs-stats | jq .; \
+		curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs-stats | jq .; \
 	fi
 
 logs-tail:
 	@echo "Suivi des logs en temps réel (toutes catégories)..."
 	@if command -v jq >/dev/null 2>&1; then \
 		while true; do \
-			curl -s http://localhost:3333/logs?hours=1 | jq -r '.logs[] | "\(.timestamp) [\(.category)] \(.message)"' | head -5; \
+			curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs?hours=1 | jq -r '.logs[] | "\(.timestamp) [\(.category)] \(.message)"' | head -5; \
 			sleep 30; \
 			echo "--- Mise à jour $$(date) ---"; \
 		done; \
@@ -126,7 +130,7 @@ logs-tail:
 		echo "jq not found. Installing jq..."; \
 		sudo apt-get update && sudo apt-get install -y jq; \
 		while true; do \
-			curl -s http://localhost:3333/logs?hours=1 | jq -r '.logs[] | "\(.timestamp) [\(.category)] \(.message)"' | head -5; \
+			curl -s -H "Authorization: Bearer $$ABVIEW_ADMIN_TOKEN" http://localhost:3333/logs?hours=1 | jq -r '.logs[] | "\(.timestamp) [\(.category)] \(.message)"' | head -5; \
 			sleep 30; \
 			echo "--- Mise à jour $$(date) ---"; \
 		done; \

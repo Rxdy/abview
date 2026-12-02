@@ -9,6 +9,8 @@ const mockTasksStore = reactive({
   loading: false,
   error: null as string | null,
   tasks: [] as any[],
+  horsLigne: false,
+  derniereReussite: null as Date | null,
   startPolling: vi.fn(),
   fetchTasks: vi.fn(async () => {}),
 })
@@ -57,6 +59,40 @@ describe('TasksModule', () => {
 
     expect(wrapper.findComponent({ name: 'ErrorDisplay' }).exists()).toBe(true)
     expect(wrapper.findComponent({ name: 'ErrorDisplay' }).props('type')).toBe('network')
+  })
+
+  it('erreur réseau avec des tâches déjà affichées : garde la liste et montre le badge « hors ligne »', () => {
+    mockTasksStore.loading = false
+    mockTasksStore.error = 'Failed to fetch'
+    mockTasksStore.tasks = [task(1, 'Rudy'), task(2, 'Rudy')]
+    mockTasksStore.horsLigne = true
+    mockTasksStore.derniereReussite = new Date('2026-12-01T10:05:00')
+
+    const wrapper = mount(TasksModule, { global: { stubs: { ErrorDisplay: true } } })
+
+    expect(wrapper.findComponent({ name: 'ErrorDisplay' }).exists()).toBe(false)
+    expect(wrapper.text()).toContain('Hors ligne')
+    expect(wrapper.text()).toContain('10:05')
+    expect(wrapper.findAllComponents({ name: 'TaskList' }).length).toBeGreaterThan(0)
+
+    mockTasksStore.horsLigne = false
+    mockTasksStore.error = null
+    mockTasksStore.derniereReussite = null
+  })
+
+  it('retour du réseau : le badge disparaît sans recharger', async () => {
+    mockTasksStore.loading = false
+    mockTasksStore.error = 'down'
+    mockTasksStore.tasks = [task(1, 'Rudy')]
+    mockTasksStore.horsLigne = true
+    const wrapper = mount(TasksModule, { global: { stubs: { ErrorDisplay: true } } })
+    expect(wrapper.text()).toContain('Hors ligne')
+
+    mockTasksStore.error = null
+    mockTasksStore.horsLigne = false
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.text()).not.toContain('Hors ligne')
   })
 
   it('shows no data error when no tasks', () => {
@@ -143,6 +179,33 @@ describe('TasksModule', () => {
     expect(wrapper.find('.progress-bar').classes()).toContain('progress-right')
 
     wrapper.unmount()
+  })
+
+  it('sans dépassement, le minuteur droit relance le minuteur gauche', async () => {
+    vi.useFakeTimers()
+    mockTasksStore.tasks = [task(1, 'A')]
+
+    const wrapper = mount(TasksModule, { stubs: ['TaskList'] })
+    await flushPromises()
+    sizeContainer(wrapper, 110, 100)
+
+    await vi.advanceTimersByTimeAsync(1000 + 10000 + 10000)
+    expect(wrapper.find('.progress-bar').classes()).toContain('progress-left')
+
+    wrapper.unmount()
+  })
+
+  it('un minuteur encore en cours au démontage ne fait rien quand il se termine', async () => {
+    vi.useFakeTimers()
+    mockTasksStore.tasks = [task(1, 'A')]
+
+    const wrapper = mount(TasksModule, { stubs: ['TaskList'] })
+    await flushPromises()
+    sizeContainer(wrapper, 110, 100)
+    await vi.advanceTimersByTimeAsync(1000) // minuteur gauche démarré
+
+    wrapper.unmount()
+    await expect(vi.advanceTimersByTimeAsync(11000)).resolves.not.toThrow()
   })
 
   it('le démontage en plein défilement nettoie l’intervalle de scroll', async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import AnnualRecapWrapper from '../AnnualRecapWrapper.vue'
@@ -323,13 +323,117 @@ describe('AnnualRecapWrapper', () => {
     ;(window as any).showAnnualRecap()
     await wrapper.vm.$nextTick()
 
-    // Slide 0 dure 15 s ; l'intervalle avance ensuite les slides 1→4,
-    // puis programme la fermeture 3 s plus tard
-    vi.advanceTimersByTime(15000 * 5 + 4000)
+    // La première diapositive dure 15 s, les quatre suivantes 60 s chacune : 255 s au total
+    vi.advanceTimersByTime(254_000)
+    expect(wrapper.vm.isVisible).toBe(true)
+    expect(wrapper.vm.currentSlide).toBe(4)
+    vi.advanceTimersByTime(2_000)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.vm.isVisible).toBe(false)
     expect(localStorage.getItem(`annualRecapSeen_${year}`)).toBe('true')
+  })
+
+  it('garde chaque diapositive 60 s (et non 15 s) après la première', async () => {
+    const wrapper = mount(AnnualRecapWrapper)
+    ;(window as any).showAnnualRecap()
+    await wrapper.vm.$nextTick()
+
+    vi.advanceTimersByTime(15_500)
+    expect(wrapper.vm.currentSlide).toBe(1)
+    vi.advanceTimersByTime(30_000)
+    expect(wrapper.vm.currentSlide).toBe(1)
+    vi.advanceTimersByTime(30_000)
+    expect(wrapper.vm.currentSlide).toBe(2)
+  })
+
+  describe('kiosque qui reste allumé', () => {
+    it("s'affiche à minuit sans rechargement de la page (contrôle toutes les 30 s)", async () => {
+      const year = new Date().getFullYear()
+      // La page est ouverte depuis la veille
+      vi.setSystemTime(new Date(year, 11, 31, 23, 50))
+      const wrapper = mount(AnnualRecapWrapper)
+      expect(wrapper.vm.isVisible).toBe(false)
+
+      vi.setSystemTime(new Date(year + 1, 0, 1, 0, 0, 5))
+      vi.advanceTimersByTime(30_000)
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.vm.isVisible).toBe(true)
+    })
+
+    it('un récap en cours n’est pas masqué quand la fenêtre de 2 minutes se termine', async () => {
+      const year = new Date().getFullYear()
+      vi.setSystemTime(new Date(year, 0, 1, 10, 0, 10))
+      const wrapper = mount(AnnualRecapWrapper)
+      expect(wrapper.vm.isVisible).toBe(true)
+
+      vi.setSystemTime(new Date(year, 0, 1, 10, 3, 0))
+      vi.advanceTimersByTime(60_000)
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.vm.isVisible).toBe(true)
+    })
+
+    it('le contrôle s’arrête quand le composant est retiré', () => {
+      const wrapper = mount(AnnualRecapWrapper)
+      wrapper.unmount()
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('?recap dans l’adresse lance la répétition générale à n’importe quel jour', () => {
+      const original = window.location
+      Object.defineProperty(window, 'location', { value: { ...original, search: '?recap' }, writable: true })
+      try {
+        const wrapper = mount(AnnualRecapWrapper)
+        expect(wrapper.vm.isVisible).toBe(true)
+      } finally {
+        Object.defineProperty(window, 'location', { value: original, writable: true })
+      }
+    })
+  })
+
+  describe('année et données manquantes', () => {
+    const copie = { ...mockAnnualRecapStore }
+    afterEach(() => Object.assign(mockAnnualRecapStore, copie))
+
+    it('raconte l’année qui vient de se terminer, pas l’année en cours', async () => {
+      vi.setSystemTime(new Date(2027, 0, 1, 0, 0, 10))
+      const wrapper = mount(AnnualRecapWrapper)
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('.recap-header h1').text()).toBe('Rétrospective 2026')
+    })
+
+    it('saute les diapositives sans données', async () => {
+      Object.assign(mockAnnualRecapStore, { totalEvents: 0, weatherStats: null })
+      const wrapper = mount(AnnualRecapWrapper)
+      ;(window as any).showAnnualRecap()
+      await wrapper.vm.$nextTick()
+
+      // célébration, tâches, utilisateurs : trois diapositives seulement
+      vi.advanceTimersByTime(15_500 + 60_000 + 60_000)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.currentSlide).toBe(2)
+      vi.advanceTimersByTime(60_500)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.isVisible).toBe(false)
+    })
+
+    it('sans aucune donnée : un message clair, jamais de valeurs inventées', async () => {
+      Object.assign(mockAnnualRecapStore, {
+        totalEvents: 0,
+        totalTasksCreated: 0,
+        weatherStats: null,
+        topUsersByTasks: [],
+      })
+      const wrapper = mount(AnnualRecapWrapper)
+      ;(window as any).showAnnualRecap()
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('.sans-donnees').text()).toContain('ne sont pas disponibles')
+      expect(wrapper.findComponent({ name: 'WeatherSlide' }).exists()).toBe(false)
+    })
   })
 
   it('réagit aux changements de fullscreen sans erreur', () => {
@@ -339,5 +443,26 @@ describe('AnnualRecapWrapper', () => {
       document.dispatchEvent(new Event('fullscreenchange'))
       window.dispatchEvent(new Event('resize'))
     }).not.toThrow()
+  })
+
+  it('affiche la slide météo avec les statistiques du store', async () => {
+    const wrapper = mount(AnnualRecapWrapper)
+    ;(window as any).showAnnualRecap()
+    await wrapper.vm.$nextTick()
+
+    wrapper.vm.currentSlide = 3
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.text()).toContain('climat agréable')
+    wrapper.unmount()
+  })
+
+  it('détecte le plein écran quand un élément est en plein écran', () => {
+    const wrapper = mount(AnnualRecapWrapper)
+    Object.defineProperty(document, 'fullscreenElement', { value: document.body, configurable: true })
+    document.dispatchEvent(new Event('fullscreenchange'))
+    Object.defineProperty(document, 'fullscreenElement', { value: null, configurable: true })
+    wrapper.unmount()
+    expect(() => document.dispatchEvent(new Event('fullscreenchange'))).not.toThrow()
   })
 })

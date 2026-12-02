@@ -1,10 +1,21 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import fs from 'node:fs'
 import path from 'node:path'
+import { autoriser } from '#services/administration'
+
+// Une catégorie de log devient un nom de fichier : lettres minuscules, chiffres et tirets seulement (jamais de « / » ni de « .. »)
+const CATEGORIE = /^[a-z0-9-]{1,32}$/
+const TAILLE_MAX_MESSAGE = 2000
+const TAILLE_MAX_ENTREE = 8000
 
 export default class LogsController {
-  async getLogs({ request, response }: HttpContext) {
+  async getLogs(ctx: HttpContext) {
+    const { request, response } = ctx
+    if (!autoriser(ctx)) return
     const category = request.param('category') || 'all'
+    if (category !== 'all' && !CATEGORIE.test(category)) {
+      return response.status(400).json({ error: 'Catégorie invalide' })
+    }
     const hours = request.input('hours', 24)
 
     const logDir = path.join(process.cwd(), 'logs')
@@ -76,7 +87,9 @@ export default class LogsController {
     })
   }
 
-  async getLogFiles({ response }: HttpContext) {
+  async getLogFiles(ctx: HttpContext) {
+    const { response } = ctx
+    if (!autoriser(ctx)) return
     const logDir = path.join(process.cwd(), 'logs')
 
     if (!fs.existsSync(logDir)) {
@@ -108,12 +121,26 @@ export default class LogsController {
     })
   }
 
-  async createLog({ request, response }: HttpContext) {
+  async createLog(ctx: HttpContext) {
+    const { request, response } = ctx
+    if (!autoriser(ctx)) return
     const logEntry = request.body()
 
     // Validation basique
     if (!logEntry.timestamp || !logEntry.category || !logEntry.message) {
       return response.status(400).json({ error: 'Log entry invalide' })
+    }
+    if (typeof logEntry.category !== 'string' || !CATEGORIE.test(logEntry.category)) {
+      return response.status(400).json({ error: 'Catégorie invalide' })
+    }
+    if (typeof logEntry.message !== 'string' || logEntry.message.length > TAILLE_MAX_MESSAGE) {
+      return response.status(400).json({ error: 'Message trop long' })
+    }
+    if (Number.isNaN(new Date(logEntry.timestamp).getTime())) {
+      return response.status(400).json({ error: 'Horodatage invalide' })
+    }
+    if (JSON.stringify(logEntry).length > TAILLE_MAX_ENTREE) {
+      return response.status(413).json({ error: 'Entrée trop grosse' })
     }
 
     const logDir = path.join(process.cwd(), 'logs')
@@ -136,8 +163,7 @@ export default class LogsController {
   }
 
   private cleanupOldLogs(category: string) {
-    const logDir = path.join(process.cwd(), 'logs')
-    if (!fs.existsSync(logDir)) return
+    const logDir = path.join(process.cwd(), 'logs') // créé par createLog juste avant l'appel
 
     const files = fs
       .readdirSync(logDir)

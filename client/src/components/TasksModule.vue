@@ -6,9 +6,9 @@
       <div class="loading-text">Chargement...</div>
     </div>
 
-    <!-- Error State -->
+    <!-- Error State : seulement s'il n'y a rien à montrer ; sinon on garde les dernières tâches avec un badge -->
     <ErrorDisplay
-      v-else-if="tasksStore.error"
+      v-else-if="tasksStore.error && !tasksStore.horsLigne"
       type="network"
     />
 
@@ -17,6 +17,8 @@
       v-else-if="groupedLists.length === 0"
       type="no-data"
     />
+
+    <HorsLigneBadge v-if="tasksStore.horsLigne" :depuis="tasksStore.derniereReussite" />
 
     <!-- Tasks Content -->
     <div class="progress-bar" v-if="showProgress" :class="{ 'progress-left': progressSide === 'left', 'progress-right': progressSide === 'right' }">
@@ -56,6 +58,7 @@ import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { largeurCartes, CARTE_MINI, ECART } from '../utils/cartesTaches';
 import { useTasksStore } from '../stores/tasksStore';
 import ErrorDisplay from './ErrorDisplay.vue';
+import HorsLigneBadge from './HorsLigneBadge.vue';
 import TaskList from './TaskList.vue';
 
 /**
@@ -78,13 +81,11 @@ const props = defineProps<{
 
 const tasksStore = useTasksStore();
 const tasksContainer = ref<HTMLElement | null>(null);
-let scrollInterval: number | null = null;
-let pauseTimeout: number | null = null;
+let scrollInterval: number | undefined;
 const pauseDuration = 10000; // 10 seconds
 const showProgress = ref(false);
 const progressPercent = ref(0);
 const progressSide = ref<'left' | 'right'>('left');
-let currentSide: 'left' | 'right' = 'left';
 
 const zone = ref(0); // largeur de la zone du module, en unités de 1/1280 de l'écran (0 : pas encore mesurée)
 
@@ -150,10 +151,8 @@ const groupedLists = computed(() => {
     groups[key].tasks.push(task);
   });
   
-  // Sort: empty lists first, then by task count descending
+  // Sort by task count descending
   const sorted = Object.values(groups).sort((a, b) => {
-    if (a.tasks.length === 0 && b.tasks.length > 0) return -1;
-    if (b.tasks.length === 0 && a.tasks.length > 0) return 1;
     return b.tasks.length - a.tasks.length;
   });
   
@@ -219,8 +218,7 @@ const startScroll = (direction: 'left' | 'right') => {
 
   if (totalWidth - visibleWidth < 16) {
     // No meaningful overflow, keep the progress indicator hidden
-    currentSide = direction === 'right' ? 'right' : 'left';
-    startTimer(currentSide);
+    startTimer(direction);
     return;
   }
 
@@ -232,30 +230,23 @@ const startScroll = (direction: 'left' | 'right') => {
     currentScroll += step;
     if ((direction === 'right' && currentScroll >= totalWidth - visibleWidth) ||
         (direction === 'left' && currentScroll <= 0)) {
-      clearInterval(scrollInterval!);
-      scrollInterval = null;
+      clearInterval(scrollInterval);
+      scrollInterval = undefined;
       container.scrollLeft = direction === 'right' ? totalWidth - visibleWidth : 0;
-      currentSide = direction === 'right' ? 'right' : 'left';
-      startTimer(currentSide);
+      startTimer(direction);
       return;
     }
     container.scrollLeft = currentScroll;
   };
 
-  if (scrollInterval) {
-    clearInterval(scrollInterval);
-  }
+  clearInterval(scrollInterval);
   scrollInterval = window.setInterval(scroll, delay);
 };
 
 const stopHorizontalScroll = () => {
   if (scrollInterval) {
     clearInterval(scrollInterval);
-    scrollInterval = null;
-  }
-  if (pauseTimeout) {
-    clearTimeout(pauseTimeout);
-    pauseTimeout = null;
+    scrollInterval = undefined;
   }
   showProgress.value = false;
 };
@@ -282,9 +273,7 @@ watch(() => groupedLists.value.length, (newLength, oldLength) => {
     stopHorizontalScroll();
     setTimeout(() => {
       // Restart cycle only if scrolling is needed
-      if (scrollInterval) clearInterval(scrollInterval);
-      if (pauseTimeout) clearTimeout(pauseTimeout);
-      showProgress.value = false;
+      stopHorizontalScroll();
       if (needsScrolling()) {
         startTimer('left');
       }

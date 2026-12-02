@@ -18,3 +18,7 @@ server/storage/config.json
 
 # Screenshots récupérés par scripts/check-remote.sh
 deploy-checks/
+
+# Rapports de couverture (vitest, c8)
+coverage/
+__pycache__/

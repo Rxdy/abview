@@ -1,4 +1,7 @@
 /// <reference types="vitest" />
+// Les tests de dates supposent le fuseau du kiosque (changement d'heure compris), quel que soit le poste ou le conteneur
+process.env.TZ = 'Europe/Paris'
+
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
@@ -31,6 +34,14 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'jsdom'
+    environment: 'jsdom',
+    // Mesurée par `npm run coverage` (CI). Seuils réglés un peu sous le niveau atteint le 01/12/2026
+    // (lignes 94,6 %, branches 87,6 %, fonctions 93,6 %, instructions 93,6 %) : ils empêchent de reculer.
+    // À relever quand le niveau monte, jamais à baisser pour faire passer un changement.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'json-summary'],
+      thresholds: { lines: 99, branches: 97, functions: 98, statements: 99 },
+    },
   },
 })

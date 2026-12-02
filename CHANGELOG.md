@@ -7,6 +7,20 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [Unreleased]
+
+### Ajouté
+- **Module QR code** : un texte (adresse, Wi-Fi) devient un QR code, points sombres sur fond clair dans les deux thèmes, plusieurs exemplaires possibles (trois au plus)
+- **Module compte à rebours** : les jours restants jusqu'à une date, « C'est aujourd'hui ! » le jour même, « Terminé » ensuite, mis à jour chaque minuit
+
+### Corrigé
+- **Éditeur** : deux exemplaires d'un module aux mêmes réglages saisis dans un ordre différent sont maintenant reconnus comme identiques
+
+### Retiré
+- **Route de mise à jour des tâches** : inutilisée par l'écran, retirée du serveur et du client
+
+---
+
 ## [v3.8.0] — 2026-11-16
 
 ### Sécurité
@@ -15,7 +29,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ### Modifié
 - **Node 26** pour l'image et la CI (AdonisJS 7 demande Node 24 ou plus)
 - **Dépendances à jour** : googleapis 190, vite 7.3, vitest 5, jsdom 31, vue 3.5
-- **Publication par version** : les images ne sont construites que sur un tag `vX.Y.Z` (`scripts/release.sh X.Y.Z`), avec une Release GitHub ; un push sur `main` ne déploie plus rien
+- **Publication par version** : les images sont construites **une seule fois**, à la fusion dans `dev` (seuls les services dont les sources ont changé), puis promues par étiquettes sans être reconstruites : `staging` (fusion dans `staging`), `prod` et `latest` (fusion dans `main`). Une version (`scripts/release.sh X.Y.Z`) pose le tag `vX.Y.Z` sur `main` ; la CI crée alors la Release GitHub, sans rien reconstruire
 
 ---
 

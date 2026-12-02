@@ -1,0 +1,14 @@
+# Service du capteur de présence, copie de /etc/systemd/system/abview-veille.service sur le Pi (voir specs/capteur-presence.md).
+[Unit]
+Description=Capteur LD2410C -> mode veille AbView
+After=network-online.target docker.service
+
+[Service]
+User=rudya
+EnvironmentFile=/etc/abview-veille.env
+ExecStart=/usr/bin/python3 /home/rudya/abview-veille/ld2410_veille.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

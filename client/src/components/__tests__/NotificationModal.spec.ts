@@ -18,6 +18,25 @@ describe('NotificationModal', () => {
     vi.clearAllMocks()
   })
 
+  it('affiche la description comme du texte : aucune balise de Google Agenda n’est interprétée', () => {
+    const wrapper = mount(NotificationModal, {
+      props: {
+        event: {
+          title: 'Réunion',
+          startTime: '10:00',
+          description: 'Salle 2<br>Apporter le dossier<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>'
+        },
+        type: '1h',
+        isVisible: true
+      }
+    })
+
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.find('script').exists()).toBe(false)
+    expect(wrapper.find('.description').text()).toBe('Salle 2\nApporter le dossier')
+    expect((window as any).__xss).toBeUndefined()
+  })
+
   it('renders correctly when visible with event', () => {
     const event = {
       title: 'Test Event',

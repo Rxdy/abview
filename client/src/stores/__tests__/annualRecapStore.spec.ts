@@ -149,18 +149,39 @@ describe('useAnnualRecapStore', () => {
     expect(listStats[0].listTitle).toBe('Travail')
   })
 
-  it('applique les défauts quand le récap est partiel', async () => {
+  it('ne met aucune valeur inventée quand le récap est partiel', async () => {
     vi.mocked(calendarService.getRecapData).mockResolvedValueOnce({ weather: {} } as any)
 
     const store = useAnnualRecapStore()
     await store.fetchPastYearData()
 
     expect(store.pastYearEvents).toEqual([])
-    expect(store.averageTemp).toBe(15)
+    expect(store.averageTemp).toBe(0)
     expect(store.rainyDays).toBe(0)
     expect(store.sunnyDays).toBe(0)
-    expect(store.weatherDescription).toBe('variable')
+    expect(store.weatherDescription).toBe('')
     expect(store.weatherDays).toEqual([])
+  })
+
+  it('un second chargement sans archive efface les données du premier (rien de périmé à l’écran)', async () => {
+    const store = useAnnualRecapStore()
+    await store.fetchPastYearData()
+    expect(store.totalTasksCreated).toBeGreaterThan(0)
+    expect(store.weatherStats).not.toBeNull()
+
+    vi.mocked(calendarService.getRecapData).mockResolvedValueOnce({
+      year: 2026,
+      tasks: null,
+      weather: null,
+      events: [],
+      disponible: { tasks: false, weather: false, events: false },
+    } as any)
+    await store.fetchPastYearData()
+
+    expect(store.pastYearStats).toBeNull()
+    expect(store.totalTasksCreated).toBe(0)
+    expect(store.weatherStats).toBeNull()
+    expect(store.totalEvents).toBe(0)
   })
 
   it('les getters retournent des valeurs vides sans données chargées', () => {

@@ -20,9 +20,21 @@ import { rechargerSiNouvelleVersion } from '../utils/nouvelleVersion';
  * Google apparaît à l'écran en 1 minute au plus (avant : jusqu'à 6 minutes).
  */
 export const DUREE_CYCLE_MS = 30 * 1000;
+/** Plafond de l'attente entre deux tentatives quand le serveur ne répond pas. */
+export const DUREE_CYCLE_MAX_MS = 5 * 60 * 1000;
+
+/**
+ * Durée du cycle après `echecs` échecs de suite : 30 s au premier échec (comme avant), puis 1 min, 2 min, 4 min,
+ * plafonnée à 5 min. Un rechargement réussi remet 30 s. Évite de marteler un serveur qui est tombé.
+ */
+export function dureeCycleApresEchecs(echecs: number): number {
+  return Math.min(DUREE_CYCLE_MS * 2 ** Math.max(0, echecs - 1), DUREE_CYCLE_MAX_MS);
+}
 
 export const useProgressStore = defineStore('progress', () => {
-  const totalTime = DUREE_CYCLE_MS;
+  // Échecs de rechargement consécutifs : allongent le cycle (voir dureeCycleApresEchecs)
+  const echecsConsecutifs = ref(0);
+  const dureeCycle = computed(() => dureeCycleApresEchecs(echecsConsecutifs.value));
   const progress = ref(0);
   const startTime = ref(Date.now());
   const currentTime = ref(Date.now());
@@ -35,7 +47,7 @@ export const useProgressStore = defineStore('progress', () => {
 
   const timeRemaining = computed(() => {
     const elapsed = currentTime.value - startTime.value;
-    return Math.max(0, totalTime - elapsed);
+    return Math.max(0, dureeCycle.value - elapsed);
   });
 
   const nouveauCycle = () => {
@@ -66,6 +78,7 @@ export const useProgressStore = defineStore('progress', () => {
       enEchec.value = true;
     } finally {
       if (!enEchec.value) derniereActualisation.value = new Date();
+      echecsConsecutifs.value = enEchec.value ? echecsConsecutifs.value + 1 : 0;
       enCours.value = false;
       nouveauCycle();
     }
@@ -77,8 +90,8 @@ export const useProgressStore = defineStore('progress', () => {
     currentTime.value = Date.now();
     if (enCours.value) return; // la barre reste pleine pendant le rechargement
     const elapsed = currentTime.value - startTime.value;
-    progress.value = Math.min((elapsed / totalTime) * 100, 100);
-    if (elapsed >= totalTime) void actualiser();
+    progress.value = Math.min((elapsed / dureeCycle.value) * 100, 100);
+    if (elapsed >= dureeCycle.value) void actualiser();
   };
 
   const startProgress = async () => {
@@ -105,6 +118,8 @@ export const useProgressStore = defineStore('progress', () => {
     timeRemaining,
     derniereActualisation,
     enEchec,
+    echecsConsecutifs,
+    dureeCycle,
     enCours,
     startProgress,
     stopProgress,

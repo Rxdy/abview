@@ -1,20 +1,19 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useProgressStore, DUREE_CYCLE_MS } from '../progressStore'
+import { useProgressStore, DUREE_CYCLE_MS, DUREE_CYCLE_MAX_MS, dureeCycleApresEchecs } from '../progressStore'
 import { tasksService } from '../../services/tasksService'
 import { weatherService } from '../../services/weatherService'
 import { calendarService } from '../../services/calendarService'
 import { rechargerSiNouvelleVersion } from '../../utils/nouvelleVersion'
 
 vi.mock('../../services/tasksService', () => ({
-  tasksService: { getTasks: vi.fn(), updateTask: vi.fn() },
+  tasksService: { getTasks: vi.fn() },
 }))
 vi.mock('../../services/weatherService', () => ({
   weatherService: { getWeather: vi.fn() },
 }))
 vi.mock('../../services/calendarService', () => ({
   calendarService: {
-    getHoraires: vi.fn(),
     getCalendarEvents: vi.fn(),
     getRecapData: vi.fn(),
   },
@@ -30,7 +29,6 @@ describe('progressStore', () => {
     vi.useFakeTimers()
     vi.mocked(tasksService.getTasks).mockResolvedValue({ tasks: [], lastRefresh: null })
     vi.mocked(weatherService.getWeather).mockResolvedValue({ weather: null, lastRefresh: null })
-    vi.mocked(calendarService.getHoraires).mockResolvedValue({ horaires: [], lastRefresh: null })
     vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({
       events: [],
       lastRefresh: null,
@@ -81,7 +79,6 @@ describe('progressStore', () => {
 
     expect(tasksService.getTasks).toHaveBeenCalled()
     expect(weatherService.getWeather).toHaveBeenCalled()
-    expect(calendarService.getHoraires).toHaveBeenCalled()
     expect(store.progress).toBe(0) // cycle reparti
 
     store.stopProgress()
@@ -109,7 +106,6 @@ describe('progressStore', () => {
     // Rechargement bloqué : aucune promesse ne se résout
     vi.mocked(tasksService.getTasks).mockReturnValue(new Promise(() => {}))
     vi.mocked(weatherService.getWeather).mockReturnValue(new Promise(() => {}))
-    vi.mocked(calendarService.getHoraires).mockReturnValue(new Promise(() => {}))
     vi.mocked(calendarService.getCalendarEvents).mockReturnValue(new Promise(() => {}))
 
     const store = useProgressStore()
@@ -188,6 +184,50 @@ describe('progressStore', () => {
 
     expect(store.enEchec).toBe(false)
     expect(store.derniereActualisation?.toTimeString().slice(0, 8)).toBe('11:25:00') // 2 cycles de 30 s après 11:24:00
+
+    store.stopProgress()
+  })
+
+  it('dureeCycleApresEchecs : 30 s, 30 s, 1 min, 2 min, 4 min, puis plafonné à 5 min', () => {
+    expect([0, 1, 2, 3, 4, 5, 9].map(dureeCycleApresEchecs)).toEqual([
+      DUREE_CYCLE_MS,
+      DUREE_CYCLE_MS,
+      2 * DUREE_CYCLE_MS,
+      4 * DUREE_CYCLE_MS,
+      8 * DUREE_CYCLE_MS,
+      DUREE_CYCLE_MAX_MS,
+      DUREE_CYCLE_MAX_MS,
+    ])
+  })
+
+  it('serveur injoignable : l\'attente entre deux tentatives s\'allonge, puis revient à la normale', async () => {
+    const store = useProgressStore()
+    await store.startProgress()
+    expect(store.dureeCycle).toBe(DUREE_CYCLE_MS)
+
+    vi.mocked(tasksService.getTasks).mockRejectedValue(new Error('Failed to fetch'))
+    const appels = () => vi.mocked(tasksService.getTasks).mock.calls.length
+
+    await vi.advanceTimersByTimeAsync(DUREE_CYCLE_MS) // 1er échec → on réessaie après 30 s
+    expect(store.enEchec).toBe(true)
+    expect(store.dureeCycle).toBe(DUREE_CYCLE_MS)
+
+    await vi.advanceTimersByTimeAsync(DUREE_CYCLE_MS) // 2e échec → 1 min
+    expect(store.dureeCycle).toBe(2 * DUREE_CYCLE_MS)
+
+    const avant = appels()
+    await vi.advanceTimersByTimeAsync(DUREE_CYCLE_MS) // trop tôt : pas de nouvelle tentative
+    expect(appels()).toBe(avant)
+    await vi.advanceTimersByTimeAsync(DUREE_CYCLE_MS) // 1 min écoulée : nouvelle tentative
+    expect(appels()).toBe(avant + 1)
+    expect(store.dureeCycle).toBe(4 * DUREE_CYCLE_MS)
+
+    // Le réseau revient : la tentative suivante réussit et le rythme normal reprend, sans rechargement de la page
+    vi.mocked(tasksService.getTasks).mockResolvedValue({ tasks: [], lastRefresh: null })
+    await vi.advanceTimersByTimeAsync(4 * DUREE_CYCLE_MS)
+    expect(store.enEchec).toBe(false)
+    expect(store.echecsConsecutifs).toBe(0)
+    expect(store.dureeCycle).toBe(DUREE_CYCLE_MS)
 
     store.stopProgress()
   })

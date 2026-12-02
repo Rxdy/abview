@@ -8,7 +8,7 @@
         Heure : {{ event.startTime
         }}<span v-if="event.endTime"> - {{ event.endTime }}</span>
       </p>
-      <p v-if="event.description" v-html="event.description"></p>
+      <p v-if="description" class="description">{{ description }}</p>
       <p v-if="event.location">Lieu : {{ event.location }}</p>
       <div class="progress-bar">
         <div class="progress-fill"></div>
@@ -19,8 +19,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useLanguageStore } from '../stores/languageStore';
+import { texteDescription } from '../utils/texte';
 
 interface Event {
   title: string;
@@ -30,7 +31,7 @@ interface Event {
   location?: string;
 }
 
-defineProps<{
+const props = defineProps<{
   event?: Event | null;
   type: string;
   isVisible: boolean;
@@ -40,6 +41,8 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+// La description vient de Google Agenda : toujours affichée comme du texte (jamais comme du HTML)
+const description = computed(() => texteDescription(props.event?.description));
 const secondsLeft = ref(20);
 let interval: ReturnType<typeof setInterval> | null = null;
 const languageStore = useLanguageStore();
@@ -50,13 +53,13 @@ onMounted(() => {
     secondsLeft.value--;
     if (secondsLeft.value <= 0) {
       emit('close');
-      if (interval) clearInterval(interval);
+      clearInterval(interval!); // posé par onMounted, avant le premier tic
     }
   }, 1000);
 });
 
 onUnmounted(() => {
-  if (interval) clearInterval(interval);
+  clearInterval(interval!); // posé par onMounted
 });
 </script>
 
@@ -154,5 +157,8 @@ onUnmounted(() => {
   font-size: 0.8rem;
   font-weight: bold;
   color: var(--color-text);
+}
+.description {
+  white-space: pre-line;
 }
 </style>
