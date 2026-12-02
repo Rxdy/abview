@@ -148,7 +148,13 @@ export default class GoogleDataController {
       // Lire les données archivées de l'année passée
       const pastYearStats = statsService.getPastYearStats()
       const weatherStats = statsService.getPastYearWeatherStats()
-      const events = await calendarService.listPastYearEvents()
+      // Une panne de Google ne doit pas faire perdre les tâches et la météo : sans événements, l'écran saute cette diapositive
+      let events: Awaited<ReturnType<typeof calendarService.listPastYearEvents>> = []
+      try {
+        events = await calendarService.listPastYearEvents()
+      } catch (error) {
+        console.error('Recap : événements indisponibles', error)
+      }
 
       return response.json({
         year: new Date().getFullYear() - 1, // Année passée

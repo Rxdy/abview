@@ -8,9 +8,9 @@
 
 ## Reste à faire
 
-### Récap annuel — avant le 1er janvier 2027 (#109, #110)
-- **Repli si une source est vide** : aucun message n'est prévu aujourd'hui quand les événements, les tâches ou la météo manquent pour une slide.
-- **Essai en conditions réelles** : le récap ne s'est jamais affiché un 1er janvier. L'essayer avec une date forcée et des données d'une vraie année.
+### Récap annuel — avant le 1er janvier 2027 (#109)
+Le code est prêt : archives de l'année civile écoulée (événements, tâches, météo), jamais de données de l'année en cours présentées comme passées, diapositives sans données sautées, panne de Google sans effet sur les tâches et la météo, commandes de debug absentes du build de production.
+- **Reste : la répétition générale sur le Pi** avant l'échéance : ouvrir `http://<le Pi>/?recap` (affiche le récap sans attendre le 1er janvier, avec les données archivées de l'année précédente), vérifier l'enchaînement des diapositives et la fermeture. Vérifier aussi que les archives de 2026 se créent le 31/12 (`/app/donnees/recap/` : `events-2026.json`, `yearly-stats-2026.json`, `weather-yearly-stats-2026.json`).
 
 ### Fêtes (#114, #103)
 Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères). Voir `AUDIT_EVENTS_SPECIAUX.md`.

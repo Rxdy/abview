@@ -2,7 +2,7 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (11)
+## Terminé (12)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -52,6 +52,14 @@ Le thème devrait suivre le lever et le coucher du soleil ; aujourd’hui il ne 
 
 [Fichier BPMN](termine/theme.bpmn)
 
+### Récap de fin d’année
+
+Archivage quotidien des tâches et de la météo, puis affichage des cinq diapositives le 1er janvier à l’heure pile.
+
+![Récap de fin d’année](termine/recap-annuel.svg)
+
+[Fichier BPMN](termine/recap-annuel.bpmn)
+
 ### Rappeler un événement proche
 
 La logique de rappel (1 h et 30 min avant) et la modale existent et sont testées, mais le contrôle n’est jamais déclenché dans l’application.
@@ -91,13 +99,3 @@ L’écran affiche date et heure en français ; une barre suit le cycle de 5 min
 ![Afficher la date, l’heure et l’actualisation](termine/date-heure.svg)
 
 [Fichier BPMN](termine/date-heure.bpmn)
-
-## Non implémenté (1)
-
-### Récap de fin d’année
-
-Archivage quotidien des tâches et de la météo, puis affichage des cinq diapositives le 1er janvier à l’heure pile.
-
-![Récap de fin d’année](non-implemente/recap-annuel.svg)
-
-[Fichier BPMN](non-implemente/recap-annuel.bpmn)

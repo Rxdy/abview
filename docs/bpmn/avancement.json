@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "processus": 12,
   "etapes": 73,
   "couverture": {
-    "ok": 70,
-    "partiel": 2,
-    "manque": 1,
+    "ok": 73,
+    "partiel": 0,
+    "manque": 0,
     "hors": 0
   },
   "sections": {
-    "termine": 11,
+    "termine": 12,
     "partiel": 0,
-    "non-implemente": 1
+    "non-implemente": 0
   },
   "schemas": [
     {
@@ -83,13 +83,13 @@
     {
       "id": "recap-annuel",
       "titre": "Récap de fin d’année",
-      "section": "non-implemente",
+      "section": "termine",
       "etapes": 7,
-      "ok": 4,
-      "partiel": 2,
-      "manque": 1,
+      "ok": 7,
+      "partiel": 0,
+      "manque": 0,
       "hors": 0,
-      "avancement": 57
+      "avancement": 100
     },
     {
       "id": "notifications",

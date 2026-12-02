@@ -149,17 +149,17 @@ describe('useAnnualRecapStore', () => {
     expect(listStats[0].listTitle).toBe('Travail')
   })
 
-  it('applique les défauts quand le récap est partiel', async () => {
+  it('ne met aucune valeur inventée quand le récap est partiel', async () => {
     vi.mocked(calendarService.getRecapData).mockResolvedValueOnce({ weather: {} } as any)
 
     const store = useAnnualRecapStore()
     await store.fetchPastYearData()
 
     expect(store.pastYearEvents).toEqual([])
-    expect(store.averageTemp).toBe(15)
+    expect(store.averageTemp).toBe(0)
     expect(store.rainyDays).toBe(0)
     expect(store.sunnyDays).toBe(0)
-    expect(store.weatherDescription).toBe('variable')
+    expect(store.weatherDescription).toBe('')
     expect(store.weatherDays).toEqual([])
   })
 
