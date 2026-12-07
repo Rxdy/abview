@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-07",
   "processus": 17,
-  "etapes": 94,
+  "etapes": 96,
   "couverture": {
     "ok": 94,
-    "partiel": 0,
+    "partiel": 2,
     "manque": 0,
     "hors": 0
   },
   "sections": {
-    "termine": 17,
-    "partiel": 0,
+    "termine": 16,
+    "partiel": 1,
     "non-implemente": 0
   },
   "schemas": [
@@ -84,8 +84,8 @@
       "id": "recap-annuel",
       "titre": "Récap de fin d’année",
       "section": "termine",
-      "etapes": 7,
-      "ok": 7,
+      "etapes": 8,
+      "ok": 8,
       "partiel": 0,
       "manque": 0,
       "hors": 0,
@@ -94,13 +94,13 @@
     {
       "id": "notifications",
       "titre": "Rappeler un événement proche",
-      "section": "termine",
-      "etapes": 4,
-      "ok": 4,
-      "partiel": 0,
+      "section": "partiel",
+      "etapes": 5,
+      "ok": 3,
+      "partiel": 2,
       "manque": 0,
       "hors": 0,
-      "avancement": 100
+      "avancement": 60
     },
     {
       "id": "configuration",

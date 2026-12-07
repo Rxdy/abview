@@ -14,7 +14,17 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **Module compte à rebours** : les jours restants jusqu'à une date, « C'est aujourd'hui ! » le jour même, « Terminé » ensuite, mis à jour chaque minuit
 
 ### Corrigé
+- **Rappels** : la fenêtre de rappel ne reste plus affichée indéfiniment sur l'écran. Le compte à rebours de 20 s repart à chaque rappel, y compris quand un rappel de la file d'attente prend la suite. Les rappels à l'écran sont coupés (`RAPPELS_VISUELS_ACTIFS` dans `client/src/config/rappels.ts`) en attendant le rappel sonore (#178)
 - **Éditeur** : deux exemplaires d'un module aux mêmes réglages saisis dans un ordre différent sont maintenant reconnus comme identiques
+
+### Sécurité
+- **cross-spawn 7.1.2** (client) et **minimatch 11.0.10** (client et serveur) : failles corrigées
+
+### Modifié
+- **Racine du dépôt rangée** : documents sous `docs/` (dont `specs/` et `TODO`), fichiers Docker sous `docker/`, scripts sous `scripts/` ; le `package.json` de la racine est retiré
+- **Fenêtre de rappel** : refaite avec les jetons de la refonte (titre en grand, heure en accent, lieu, description, barre de progression fine), sans libellé « Rappel », et le voile derrière est léger pour garder l'écran lisible, jour et nuit
+- **Récap annuel** : il suit le tableau de bord. Chaque module présent donne ses diapositives (agenda : événements ; tâches : tâches puis utilisateurs ; météo : climat), un module absent n'en donne pas, et une même diapositive n'apparaît qu'une fois même si le module est placé plusieurs fois. La liste est figée à l'ouverture du récap. Photos, QR code et compte à rebours n'ont pas de récap
+- **Dépendances** : googleapis 191, plus les montées mineures du client, du serveur et des actions GitHub
 
 ### Retiré
 - **Route de mise à jour des tâches** : inutilisée par l'écran, retirée du serveur et du client
