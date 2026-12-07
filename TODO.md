@@ -35,7 +35,7 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 ## � Audits - TODOs Prioritaires
 
 ### Événements Spéciaux (Jours Fériés & Fêtes)
-Les 12 images de fêtes existent (jour et nuit) et `holidays.spec.ts` couvre les calculs de dates : voir `AUDIT_EVENTS_SPECIAUX.md`.
+Les 12 images de fêtes existent (jour et nuit) et `holidays.spec.ts` couvre les calculs de dates.
 - [ ] Pentecôte : le calcul donne le dimanche, le jour férié est le lundi (#103)
 - [ ] Ajouter Mardi gras, Saint-Valentin et fête des mères ; fiabiliser les dates du Ramadan (#114)
 
