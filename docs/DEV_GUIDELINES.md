@@ -111,7 +111,7 @@ Cette commande doit être exécutée avant chaque commit pour s'assurer qu'il n'
 ## Exceptions
 
 - Pour les tâches urgentes/minimes (ex. hotfix), contourner le spec si validé oralement.
-- Si un manque est identifié (ex. tests manquants), le noter dans TODO.md.
+- Si un manque est identifié (ex. tests manquants), le noter dans docs/TODO.md.
 ## Taille des fichiers et couverture de test
 
 ### Aucun fichier source au-dessus de 500 lignes
