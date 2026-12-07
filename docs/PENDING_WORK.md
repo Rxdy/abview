@@ -16,5 +16,5 @@ Le code est prêt : archives de l'année civile écoulée (événements, tâches
 Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères).
 
 ### Autres processus (#115, #117)
-- **Veille par capteur de présence** (#115) : en service sur le Pi (radar LD2410C en USB, service `abview-veille`), script et unité versionnés dans `scripts/capteur-presence` (`specs/capteur-presence.md`). Reste une idée : envoyer `valideSecondes` pour que la veille expire si le service s'arrête.
+- **Veille par capteur de présence** (#115) : en service sur le Pi (radar LD2410C en USB, service `abview-veille`), script et unité versionnés dans `scripts/capteur-presence` (`docs/specs/capteur-presence.md`). Reste une idée : envoyer `valideSecondes` pour que la veille expire si le service s'arrête.
 - **Horaires** (#117) : fait. Le planning est publié dans l’agenda par `planning-relay` (autre dépôt) ; la route `/horaires`, `horaires.json` et le code de transformation sont retirés. La garde alternée et « Echange enfants » ne sont plus affichés (échange abandonné ; garde alternée à publier par `planning-relay` si on la veut).
