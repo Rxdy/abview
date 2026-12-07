@@ -436,6 +436,63 @@ describe('AnnualRecapWrapper', () => {
     })
   })
 
+  describe('suit les modules du tableau de bord', () => {
+    const placement = (module: string) => ({ id: module, module, x: 1, y: 1 })
+    async function ouvrirAvec(modules: string[]) {
+      const { useDashboardStore } = await import('../../stores/dashboardStore')
+      useDashboardStore().configuration = { nom: 'Test', placements: modules.map(placement) }
+      const wrapper = mount(AnnualRecapWrapper)
+      ;(window as any).showAnnualRecap()
+      await wrapper.vm.$nextTick()
+      return wrapper
+    }
+    const affichees = async (wrapper: ReturnType<typeof mount>, nombre: number) => {
+      const noms: string[] = []
+      for (let i = 0; i < nombre; i++) {
+        ;(wrapper.vm as any).currentSlide = i
+        await wrapper.vm.$nextTick()
+        for (const nom of ['EventsSlide', 'TasksSlide', 'UserStatsSlide', 'WeatherSlide']) {
+          if (wrapper.findComponent({ name: nom }).exists()) noms.push(nom)
+        }
+      }
+      return noms
+    }
+
+    it('un module absent du tableau de bord n’a pas de diapositive', async () => {
+      const wrapper = await ouvrirAvec(['calendrier', 'taches'])
+      expect(await affichees(wrapper, 6)).toEqual(['EventsSlide', 'TasksSlide', 'UserStatsSlide'])
+      wrapper.unmount()
+    })
+
+    it('un module peut fournir plusieurs diapositives (tâches puis utilisateurs)', async () => {
+      const wrapper = await ouvrirAvec(['taches'])
+      expect(await affichees(wrapper, 6)).toEqual(['TasksSlide', 'UserStatsSlide'])
+      wrapper.unmount()
+    })
+
+    it('un module placé plusieurs fois ne donne ses diapositives qu’une fois', async () => {
+      const wrapper = await ouvrirAvec(['meteo', 'meteo', 'calendrier'])
+      expect(await affichees(wrapper, 6)).toEqual(['EventsSlide', 'WeatherSlide'])
+      wrapper.unmount()
+    })
+
+    it('photos, QR code et compte à rebours n’ont pas de récap : seul le message « pas disponible » reste', async () => {
+      const wrapper = await ouvrirAvec(['photos', 'qr', 'rebours'])
+      expect(wrapper.find('.sans-donnees').exists()).toBe(true)
+      expect(await affichees(wrapper, 4)).toEqual([])
+      wrapper.unmount()
+    })
+
+    it('un changement de disposition en cours de récap ne change pas les diapositives', async () => {
+      const wrapper = await ouvrirAvec(['calendrier', 'taches', 'meteo'])
+      const { useDashboardStore } = await import('../../stores/dashboardStore')
+      useDashboardStore().configuration = { nom: 'Autre', placements: [placement('photos')] }
+      await wrapper.vm.$nextTick()
+      expect(await affichees(wrapper, 6)).toEqual(['EventsSlide', 'TasksSlide', 'UserStatsSlide', 'WeatherSlide'])
+      wrapper.unmount()
+    })
+  })
+
   it('réagit aux changements de fullscreen sans erreur', () => {
     mount(AnnualRecapWrapper)
 
@@ -450,7 +507,8 @@ describe('AnnualRecapWrapper', () => {
     ;(window as any).showAnnualRecap()
     await wrapper.vm.$nextTick()
 
-    wrapper.vm.currentSlide = 3
+    // Ouverture, événements, tâches, utilisateurs, puis météo (ordre de modules/recaps.ts)
+    wrapper.vm.currentSlide = 4
     await wrapper.vm.$nextTick()
 
     expect(wrapper.text()).toContain('climat agréable')
