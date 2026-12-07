@@ -30,7 +30,7 @@
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="P10_veille_d2" name="Présence ou absence détectée"><bpmn:outgoing>P10_veille_flux1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:serviceTask id="P10_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Fait : scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (specs/capteur-presence.md)</bpmn:documentation><bpmn:incoming>P10_veille_flux1</bpmn:incoming><bpmn:outgoing>P10_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="P10_veille_t7" name="Appeler la route /veille"><bpmn:documentation>Fait : scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (docs/specs/capteur-presence.md)</bpmn:documentation><bpmn:incoming>P10_veille_flux1</bpmn:incoming><bpmn:outgoing>P10_veille_flux2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:startEvent id="P10_veille_d" name="Veille demandée"><bpmn:outgoing>P10_veille_flux3</bpmn:outgoing></bpmn:startEvent>
     <bpmn:manualTask id="P10_veille_t1" name="Lancer make veille-on ou veille-off"><bpmn:documentation>Fait : Makefile:28-37</bpmn:documentation><bpmn:incoming>P10_veille_flux3</bpmn:incoming><bpmn:outgoing>P10_veille_flux4</bpmn:outgoing></bpmn:manualTask>
     <bpmn:serviceTask id="P10_veille_t2" name="Enregistrer l’état de veille"><bpmn:documentation>Fait : veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée</bpmn:documentation><bpmn:incoming>P10_veille_flux12</bpmn:incoming><bpmn:outgoing>P10_veille_flux5</bpmn:outgoing></bpmn:serviceTask>
