@@ -75,7 +75,6 @@ export default class WeatherService {
         const url = `${this.baseUrl}/${encodeURIComponent(this.location)}?unitGroup=metric&key=${this.apiKey}&contentType=json`
         const response = await axios.get(url)
         const data = response.data
-        console.log('Nouvelles données récupérées:', data)
 
         const current = {
           datetime: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),

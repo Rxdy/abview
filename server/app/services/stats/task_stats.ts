@@ -143,7 +143,6 @@ export default class TaskStatsStore {
   }
 
   public updateTaskStatsFromCurrentState(taskLists: any[]): void {
-    console.log('🔄 Updating task stats from current state, received lists:', taskLists.length)
     const stats = this.getCurrentYearStats()
 
     // Reset all counters
@@ -156,7 +155,6 @@ export default class TaskStatsStore {
 
     // Count current state from all task lists
     taskLists.forEach((list) => {
-      console.log(`📋 Processing list: ${list.title} (${list.id}) with ${list.tasks.length} tasks`)
       let taskStat = stats.tasks.find((t) => t.listId === list.id)
 
       if (!taskStat) {
@@ -169,48 +167,27 @@ export default class TaskStatsStore {
           completed: 0,
         }
         stats.tasks.push(taskStat)
-        console.log(`➕ Created new stat entry for list: ${list.title}`)
       }
 
       // Count all tasks in this list
-      let createdCount = 0
-      let completedCount = 0
-
       list.tasks.forEach((task: any) => {
         // Every task is "created"
         if (!taskStat.createdIds.has(task.id)) {
           taskStat.createdIds.add(task.id)
-          createdCount++
         }
 
         // Count completed tasks
         if (task.status === 'completed' && !taskStat.completedIds.has(task.id)) {
           taskStat.completedIds.add(task.id)
-          completedCount++
-          console.log(`✅ Found completed task: ${task.title} in list ${list.title}`)
         }
       })
 
       // Update counters
       taskStat.created = taskStat.createdIds.size
       taskStat.completed = taskStat.completedIds.size
-
-      console.log(
-        `📊 List ${list.title}: ${createdCount} created, ${completedCount} completed (total: ${taskStat.created}/${taskStat.completed})`
-      )
     })
 
     this.saveStats(stats)
-    console.log(
-      '💾 Stats saved:',
-      stats.tasks.map((t) => ({
-        list: t.listTitle,
-        created: t.created,
-        completed: t.completed,
-        createdIdsSize: t.createdIds.size,
-        completedIdsSize: t.completedIds.size,
-      }))
-    )
   }
 
   public getPastYearStats(): YearStats | null {

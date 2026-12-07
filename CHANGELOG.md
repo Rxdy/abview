@@ -14,6 +14,9 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **Module compte à rebours** : les jours restants jusqu'à une date, « C'est aujourd'hui ! » le jour même, « Terminé » ensuite, mis à jour chaque minuit
 
 ### Corrigé
+- **Récap annuel** : le titre et les données prennent l'année du jour de l'ouverture, plus celle du chargement de la page (un kiosque allumé en décembre affichait « Rétrospective 2025 » le 1er janvier). Les nombres absurdes reçus (NaN, négatifs) deviennent 0 au lieu de s'afficher, et le serveur journalise la source vide (tâches, météo ou événements)
+- **Journaux** : plus de journal par tâche ni de réponse météo complète (les titres des tâches n'ont rien à faire dans les journaux du serveur), plus de journaux de débogage côté écran
+- **Calendrier** : le minuteur d'une heure des anniversaires s'arrête quand le module disparaît
 - **Rappels** : la fenêtre de rappel ne reste plus affichée indéfiniment sur l'écran. Le compte à rebours de 20 s repart à chaque rappel, y compris quand un rappel de la file d'attente prend la suite. Les rappels à l'écran sont coupés (`RAPPELS_VISUELS_ACTIFS` dans `client/src/config/rappels.ts`) en attendant le rappel sonore (#178)
 - **Éditeur** : deux exemplaires d'un module aux mêmes réglages saisis dans un ordre différent sont maintenant reconnus comme identiques
 

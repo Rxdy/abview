@@ -221,11 +221,12 @@ watch(() => currentDate.value, () => {
 });
 
 // Vérification périodique toutes les heures pour arrêter l'effet si nécessaire
-setInterval(() => {
+const minuteurAnniversaires = setInterval(() => {
   if (!calendarStore.loading) {
     checkForTodaysBirthdays();
   }
 }, 60 * 60 * 1000); // Toutes les heures
+onUnmounted(() => clearInterval(minuteurAnniversaires));
 </script>
 
 <style scoped>
