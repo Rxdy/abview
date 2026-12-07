@@ -10,7 +10,7 @@
       "sources": [
         "client",
         "CHANGELOG.md",
-        "nginx.conf",
+        "docker/nginx.conf",
         "Dockerfile",
         ".dockerignore"
       ]

@@ -1,5 +1,5 @@
 <template>
-  <div class="notification-modal" v-if="isVisible && event">
+  <div class="notification-modal" v-if="isVisible && event" :key="numeroAffichage">
     <div class="modal-content">
       <h2>{{ languageStore.t('reminder', 'notifications') }} : {{ event.title }}</h2>
       <p v-if="type === '1h'">{{ languageStore.t('eventReminder1h', 'notifications') }}</p>
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onUnmounted } from 'vue';
 import { useLanguageStore } from '../stores/languageStore';
 import { texteDescription } from '../utils/texte';
 
@@ -43,24 +43,41 @@ const emit = defineEmits<{
 
 // La description vient de Google Agenda : toujours affichée comme du texte (jamais comme du HTML)
 const description = computed(() => texteDescription(props.event?.description));
-const secondsLeft = ref(20);
+const DUREE_AFFICHAGE_S = 20;
+const secondsLeft = ref(DUREE_AFFICHAGE_S);
+// Change à chaque rappel affiché : recrée la barre de progression (l'animation CSS repart de zéro)
+const numeroAffichage = ref(0);
 let interval: ReturnType<typeof setInterval> | null = null;
 const languageStore = useLanguageStore();
 
-onMounted(() => {
-  secondsLeft.value = 20;
-  interval = setInterval(() => {
-    secondsLeft.value--;
-    if (secondsLeft.value <= 0) {
-      emit('close');
-      clearInterval(interval!); // posé par onMounted, avant le premier tic
-    }
-  }, 1000);
-});
+// Le composant reste monté en permanence (seul son contenu est masqué) : le compte à rebours doit donc repartir
+// à chaque affichage d'un rappel, et non au chargement de la page, sinon une modale affichée plus tard ne se ferme jamais.
+function arreter() {
+  if (interval) clearInterval(interval);
+  interval = null;
+}
 
-onUnmounted(() => {
-  clearInterval(interval!); // posé par onMounted
-});
+// On surveille aussi l'événement : quand un rappel de la file d'attente prend la suite, la modale reste visible
+// (le store la ferme et la rouvre dans le même cycle) et seul l'événement change.
+watch(
+  [() => props.isVisible, () => props.event],
+  ([visible]) => {
+    arreter();
+    if (!visible) return;
+    numeroAffichage.value++;
+    secondsLeft.value = DUREE_AFFICHAGE_S;
+    interval = setInterval(() => {
+      secondsLeft.value--;
+      if (secondsLeft.value <= 0) {
+        arreter();
+        emit('close');
+      }
+    }, 1000);
+  },
+  { immediate: true }
+);
+
+onUnmounted(arreter);
 </script>
 
 <style scoped>
@@ -137,7 +154,7 @@ onUnmounted(() => {
 .progress-fill {
   height: 100%;
   background-color: var(--color-accent);
-  animation: consume 17.4s linear forwards;
+  animation: consume 20s linear forwards;
 }
 
 @keyframes consume {
