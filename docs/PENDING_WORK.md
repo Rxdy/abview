@@ -13,7 +13,7 @@ Le code est prêt : archives de l'année civile écoulée (événements, tâches
 - **Reste : la répétition générale sur le Pi** avant l'échéance : ouvrir `http://<le Pi>/?recap` (affiche le récap sans attendre le 1er janvier, avec les données archivées de l'année précédente), vérifier l'enchaînement des diapositives et la fermeture. Vérifier aussi que les archives de 2026 se créent le 31/12 (`/app/donnees/recap/` : `events-2026.json`, `yearly-stats-2026.json`, `weather-yearly-stats-2026.json`).
 
 ### Fêtes (#114, #103)
-Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères). Voir `AUDIT_EVENTS_SPECIAUX.md`.
+Pentecôte (dimanche au lieu du lundi), dates du Ramadan approximatives, fêtes absentes (Mardi gras, Saint-Valentin, fête des mères).
 
 ### Autres processus (#115, #117)
 - **Veille par capteur de présence** (#115) : en service sur le Pi (radar LD2410C en USB, service `abview-veille`), script et unité versionnés dans `scripts/capteur-presence` (`specs/capteur-presence.md`). Reste une idée : envoyer `valideSecondes` pour que la veille expire si le service s'arrête.
