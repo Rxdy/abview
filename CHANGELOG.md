@@ -22,6 +22,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Modifié
 - **Racine du dépôt rangée** : documents sous `docs/` (dont `specs/` et `TODO`), fichiers Docker sous `docker/`, scripts sous `scripts/` ; le `package.json` de la racine est retiré
+- **Fenêtre de rappel** : refaite avec les jetons de la refonte (titre en grand, heure en accent, lieu, description, barre de progression fine), sans libellé « Rappel », et le voile derrière est léger pour garder l'écran lisible, jour et nuit
 - **Dépendances** : googleapis 191, plus les montées mineures du client, du serveur et des actions GitHub
 
 ### Retiré
