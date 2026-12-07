@@ -1,10 +1,7 @@
 <template>
   <div class="notification-modal" v-if="isVisible && event" :key="numeroAffichage">
     <div class="modal-content" role="alert">
-      <span class="etiquette">{{ languageStore.t('reminder', 'notifications') }}</span>
       <h2>{{ event.title }}</h2>
-      <p v-if="type === '1h'" class="delai">{{ languageStore.t('eventReminder1h', 'notifications') }}</p>
-      <p v-else-if="type === '30min'" class="delai">{{ languageStore.t('eventReminder30min', 'notifications') }}</p>
       <p class="heure num">
         {{ event.startTime }}<span v-if="event.endTime"> - {{ event.endTime }}</span>
       </p>
@@ -20,7 +17,6 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted } from 'vue';
-import { useLanguageStore } from '../stores/languageStore';
 import { texteDescription } from '../utils/texte';
 
 interface Event {
@@ -48,7 +44,6 @@ const secondsLeft = ref(DUREE_AFFICHAGE_S);
 // Change à chaque rappel affiché : recrée la barre de progression (l'animation CSS repart de zéro)
 const numeroAffichage = ref(0);
 let interval: ReturnType<typeof setInterval> | null = null;
-const languageStore = useLanguageStore();
 
 // Le composant reste monté en permanence (seul son contenu est masqué) : le compte à rebours doit donc repartir
 // à chaque affichage d'un rappel, et non au chargement de la page, sinon une modale affichée plus tard ne se ferme jamais.
@@ -84,7 +79,7 @@ onUnmounted(arreter);
 .notification-modal {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.2); /* l'écran reste lisible derrière : heure, agenda, météo */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,17 +115,6 @@ onUnmounted(arreter);
   }
 }
 
-.etiquette {
-  padding: var(--space-1) var(--space-4);
-  border-radius: var(--radius-pill);
-  background-color: var(--c-accent);
-  color: var(--c-on-accent);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 h2 {
   font-size: var(--fs-xxl);
   font-weight: 800;
@@ -140,11 +124,6 @@ h2 {
 
 p {
   margin: 0;
-}
-
-.delai {
-  color: var(--c-muted);
-  font-size: var(--fs-lg);
 }
 
 .heure {
