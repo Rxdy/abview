@@ -2,7 +2,7 @@
 
 > Généré par le skill `bpmn`. Dans VS Code : aperçu Markdown (Ctrl+Shift+V). Statut et avancement : [avancement.md](avancement.md).
 
-## Terminé (17)
+## Terminé (16)
 
 ### Afficher l’agenda sur 8 jours
 
@@ -54,19 +54,11 @@ Le thème est clair le jour et sombre la nuit, d’après le lever et le coucher
 
 ### Récap de fin d’année
 
-Archivage quotidien des tâches et de la météo, puis affichage des cinq diapositives le 1er janvier à l’heure pile.
+Archivage quotidien des tâches et de la météo, puis le 1er janvier à l’heure pile, affichage des diapositives des seuls modules présents sur le tableau de bord.
 
 ![Récap de fin d’année](termine/recap-annuel.svg)
 
 [Fichier BPMN](termine/recap-annuel.bpmn)
-
-### Rappeler un événement proche
-
-Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une modale de rappel.
-
-![Rappeler un événement proche](termine/notifications.svg)
-
-[Fichier BPMN](termine/notifications.bpmn)
 
 ### Changer la disposition de l’écran
 
@@ -139,3 +131,13 @@ Le module compte les jours jusqu’à une date réglée dans l’éditeur et se 
 ![Se recharger sur une nouvelle version](termine/rechargement.svg)
 
 [Fichier BPMN](termine/rechargement.bpmn)
+
+## Partiel (1)
+
+### Rappeler un événement proche
+
+Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une fenêtre de rappel de 20 s. Les rappels à l’écran sont coupés en attendant le rappel sonore.
+
+![Rappeler un événement proche](partiel/notifications.svg)
+
+[Fichier BPMN](partiel/notifications.bpmn)

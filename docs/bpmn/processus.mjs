@@ -3,7 +3,7 @@
 //   type : debut · fin · saisie · auto · manuel · choix ;  couverture : ok · partiel · manque · hors
 // Régénérer : node ~/.claude/skills/bpmn/scripts/generer.mjs docs/bpmn/processus.mjs
 // Visionneuse : node ~/.claude/skills/bpmn/scripts/visionneuse.mjs
-// État relevé le 2026-12-02 sur la branche dev (v3.8.0), vérifié dans le code.
+// État relevé le 2026-12-07 sur la branche feature/recap-par-modules, vérifié dans le code.
 
 export const NAMESPACE = 'https://abview.rxdy.fr/bpmn'
 
@@ -137,7 +137,7 @@ export const PROCESSUS = [
   {
     id: 'recap-annuel',
     titre: 'Récap de fin d’année',
-    resume: 'Archivage quotidien des tâches et de la météo, puis affichage des cinq diapositives le 1er janvier à l’heure pile.',
+    resume: 'Archivage quotidien des tâches et de la météo, puis le 1er janvier à l’heure pile, affichage des diapositives des seuls modules présents sur le tableau de bord.',
     voies: ['ecran', 'serveur', 'google'],
     noeuds: [
       ['d1', 'debut', 'serveur', 0, 1, 'Chaque jour'],
@@ -146,32 +146,36 @@ export const PROCESSUS = [
       ['d', 'debut', 'ecran', 0, 0, '1er janvier, à l’heure pile'],
       ['v', 'choix', 'ecran', 1, 0, 'Déjà vu cette heure ?'],
       ['f0', 'fin', 'ecran', 2, 1, 'Rien à afficher'],
-      ['t2', 'auto', 'ecran', 3, 0, 'Demander le récap au serveur', 'ok', 'AnnualRecapWrapper.vue:240-262 : une fois par heure, entre :00 et :01'],
-      ['t3', 'auto', 'serveur', 4, 0, 'Lire les archives de tâches et de météo', 'ok', 'GET /recap (google_data.ts:135-153)'],
-      ['v2', 'choix', 'serveur', 5, 0, 'Archive de l’année passée ?'],
-      ['t4', 'auto', 'google', 6, 0, 'Lire les événements archivés de l’année civile écoulée', 'ok', 'calendar.ts : events-AAAA.json, archivé le 31/12 ; relecture Google seulement si l’archive manque, sans faire tomber le récap en cas de panne'],
-      ['t5', 'auto', 'serveur', 6, 1, 'Renvoyer un état vide, jamais l’année en cours', 'ok', 'task_stats.ts et weather_stats.ts : null sans archive ; disponible{} dans la réponse'],
-      ['v3', 'choix', 'ecran', 7, 0, 'Une source est vide ?'],
-      ['t7', 'auto', 'ecran', 8, 1, 'Sauter la diapositive vide, ou afficher un message', 'ok', 'AnnualRecapWrapper.vue : diapositives construites selon les données, message « statistiques non disponibles » si tout est vide'],
-      ['t6', 'auto', 'ecran', 9, 0, 'Jouer les cinq diapositives', 'ok', 'Célébration, événements, tâches, météo, statistiques'],
-      ['f', 'fin', 'ecran', 10, 0, 'Récap terminé'],
+      ['tm', 'auto', 'ecran', 3, 0, 'Relever les modules présents sur le tableau de bord', 'ok', 'AnnualRecapWrapper.vue : modulesDuRecap, relus à chaque ouverture puis figés (la configuration est relue toutes les 60 s)'],
+      ['t2', 'auto', 'ecran', 4, 0, 'Demander le récap au serveur', 'ok', 'AnnualRecapWrapper.vue : une fois par heure, entre :00 et :01'],
+      ['t3', 'auto', 'serveur', 5, 0, 'Lire les archives de tâches et de météo', 'ok', 'GET /recap (google_data.ts:135-153)'],
+      ['v2', 'choix', 'serveur', 6, 0, 'Archive de l’année passée ?'],
+      ['t4', 'auto', 'google', 7, 0, 'Lire les événements archivés de l’année civile écoulée', 'ok', 'calendar.ts : events-AAAA.json, archivé le 31/12 ; relecture Google seulement si l’archive manque, sans faire tomber le récap en cas de panne'],
+      ['t5', 'auto', 'serveur', 7, 1, 'Renvoyer un état vide, jamais l’année en cours', 'ok', 'task_stats.ts et weather_stats.ts : null sans archive ; disponible{} dans la réponse'],
+      ['v3', 'choix', 'ecran', 8, 0, 'Aucune diapositive à montrer ?'],
+      ['t7', 'auto', 'ecran', 9, 1, 'Afficher « statistiques non disponibles »', 'ok', 'AnnualRecapWrapper.vue : message si seule la célébration reste'],
+      ['t6', 'auto', 'ecran', 10, 0, 'Jouer les diapositives des modules présents', 'ok', 'modules/recaps.ts : célébration, puis calendrier (événements), tâches (tâches, contributeurs), météo ; une diapositive sans données est sautée, photos, QR code et compte à rebours n’en ont pas'],
+      ['f', 'fin', 'ecran', 11, 0, 'Récap terminé'],
     ],
-    flux: [['d1', 'a1'], ['a1', 'fa'], ['d', 'v'], ['v', 'f0', 'Oui'], ['v', 't2', 'Non'], ['t2', 't3'], ['t3', 'v2'], ['v2', 't4', 'Oui'], ['v2', 't5', 'Non'], ['t4', 'v3'], ['t5', 'v3'], ['v3', 't7', 'Oui'], ['v3', 't6', 'Non'], ['t7', 't6'], ['t6', 'f']],
+    flux: [['d1', 'a1'], ['a1', 'fa'], ['d', 'v'], ['v', 'f0', 'Oui'], ['v', 'tm', 'Non'], ['tm', 't2'], ['t2', 't3'], ['t3', 'v2'], ['v2', 't4', 'Oui'], ['v2', 't5', 'Non'], ['t4', 'v3'], ['t5', 'v3'], ['v3', 't7', 'Oui'], ['v3', 't6', 'Non'], ['t7', 't6'], ['t6', 'f']],
   },
   {
     id: 'notifications',
     titre: 'Rappeler un événement proche',
-    resume: 'Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une modale de rappel.',
+    resume: 'Toutes les minutes, l’écran repère les événements qui commencent dans 1 h ou 30 min et affiche une fenêtre de rappel de 20 s. Les rappels à l’écran sont coupés en attendant le rappel sonore.',
     voies: ['ecran'],
     noeuds: [
       ['d', 'debut', 'ecran', 0, 0, 'Les événements du jour sont connus'],
-      ['t1', 'auto', 'ecran', 1, 0, 'Déclencher le contrôle des événements proches', 'ok', 'DashboardView.vue : contrôle chaque minute'],
-      ['t2', 'auto', 'ecran', 2, 0, 'Repérer les événements dans 1 h ou 30 min', 'ok', 'notificationsStore.ts:33-76'],
-      ['t3', 'auto', 'ecran', 3, 0, 'Programmer un rappel', 'ok', 'setTimeout par événement'],
-      ['t4', 'auto', 'ecran', 4, 0, 'Afficher la modale de rappel', 'ok', 'NotificationModal montée dans DashboardView.vue:17-22'],
-      ['f', 'fin', 'ecran', 5, 0, 'Rappel affiché'],
+      ['v', 'choix', 'ecran', 1, 0, 'Rappels à l’écran activés, hors aperçu ?'],
+      ['f2', 'fin', 'ecran', 2, 1, 'Aucun rappel affiché'],
+      ['t1', 'auto', 'ecran', 2, 0, 'Déclencher le contrôle des événements proches', 'partiel', 'DashboardView.vue : contrôle à chaque changement d’agenda et chaque minute ; coupé par RAPPELS_VISUELS_ACTIFS = false (config/rappels.ts) en attendant le buzzer'],
+      ['t2', 'auto', 'ecran', 3, 0, 'Repérer les événements dans 1 h ou 30 min', 'ok', 'notificationsStore.ts:33-76'],
+      ['t3', 'auto', 'ecran', 4, 0, 'Programmer un rappel', 'ok', 'setTimeout par événement'],
+      ['t4', 'auto', 'ecran', 5, 0, 'Afficher la fenêtre de rappel', 'partiel', 'NotificationModal.vue : fenêtre épurée aux couleurs de la refonte, sans libellé « Rappel » ; invisible tant que les rappels sont coupés'],
+      ['t5', 'auto', 'ecran', 6, 0, 'Fermer après 20 s, puis passer au rappel suivant de la file', 'ok', 'NotificationModal.vue : le compte à rebours repart à chaque rappel affiché (corrigé : il restait bloqué)'],
+      ['f', 'fin', 'ecran', 7, 0, 'Rappel terminé'],
     ],
-    flux: [['d', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'f']],
+    flux: [['d', 'v'], ['v', 't1', 'Oui'], ['v', 'f2', 'Non'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 't5'], ['t5', 'f']],
   },
   {
     id: 'configuration',
@@ -199,7 +203,7 @@ export const PROCESSUS = [
     voies: ['capteur', 'utilisateur', 'serveur', 'ecran'],
     noeuds: [
       ['d2', 'debut', 'capteur', 0, 0, 'Présence ou absence détectée'],
-      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'ok', 'scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (specs/capteur-presence.md)'],
+      ['t7', 'auto', 'capteur', 1, 0, 'Appeler la route /veille', 'ok', 'scripts/capteur-presence/ld2410_veille.py : service abview-veille sur le Pi, radar en USB, veille après 30 s sans personne à moins de 120 cm (docs/specs/capteur-presence.md)'],
       ['d', 'debut', 'utilisateur', 0, 0, 'Veille demandée'],
       ['t1', 'manuel', 'utilisateur', 1, 0, 'Lancer make veille-on ou veille-off', 'ok', 'Makefile:28-37'],
       ['t2', 'auto', 'serveur', 2, 0, 'Enregistrer l’état de veille', 'ok', 'veille.ts (service) : fichier veille.json du volume des données, expiration si la veille n’est pas renouvelée'],
@@ -326,7 +330,7 @@ export const PROCESSUS = [
     noeuds: [
       ['d', 'debut', 'ecran', 0, 0, 'Un cycle d’actualisation se termine'],
       ['t1', 'auto', 'ecran', 1, 0, 'Relever le fichier de code de la page', 'ok', 'nouvelleVersion.ts:14-21'],
-      ['t2', 'auto', 'nginx', 2, 0, 'Servir la page d’accueil', 'ok', 'nginx.conf:46-56 : index.html, jamais servi depuis le cache ; AdonisJS ne sert pas cette page'],
+      ['t2', 'auto', 'nginx', 2, 0, 'Servir la page d’accueil', 'ok', 'docker/nginx.conf:50-56 : index.html, jamais servi depuis le cache ; AdonisJS ne sert pas cette page'],
       ['v', 'choix', 'ecran', 3, 0, 'Un autre fichier de code est servi ?'],
       ['v2', 'choix', 'ecran', 4, 0, 'Dernier rechargement il y a plus de 5 min ?'],
       ['t3', 'auto', 'ecran', 5, 0, 'Recharger la page', 'ok', 'nouvelleVersion.ts:46-57 ; garde-fou anti-boucle en sessionStorage'],

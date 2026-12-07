@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 28 1654 322" width="1654" height="322" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Rappeler un événement proche</title>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22242a"/></marker></defs>
+<rect x="28" y="28" width="1654" height="322" fill="#fff"/>
+<g fill="none" stroke="#22242a" stroke-width="1.6"><rect x="40" y="40" width="1630" height="240"/><line x1="70" y1="40" x2="70" y2="280"/>
+<rect x="70" y="40" width="1600" height="240"/><line x1="100" y1="40" x2="100" y2="280"/>
+</g>
+<text transform="translate(59,160) rotate(-90)" text-anchor="middle" font-size="13" fill="#22242a">Rappeler un événement proche</text>
+<text transform="translate(89,160) rotate(-90)" text-anchor="middle" font-size="12" fill="#22242a">Écran (client Vue)</text>
+<polyline points="233,100 380,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="430,100 520,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="405,125 405,220 577,220" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="670,100 710,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="860,100 900,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="1050,100 1090,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="1240,100 1280,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<polyline points="1430,100 1527,100" fill="none" stroke="#22242a" stroke-width="1.6" marker-end="url(#fleche)" stroke-linejoin="round"/>
+<circle cx="215" cy="100" r="18" fill="#43a763" stroke="#1b5e34" stroke-width="2"/>
+<text x="215" y="133" text-anchor="middle" font-size="11" fill="#22242a"><tspan x="215" dy="0">Les événements du</tspan><tspan x="215" dy="13">jour sont connus</tspan></text>
+<polygon points="405,75 430,100 405,125 380,100" fill="#fff" stroke="#22242a" stroke-width="2"/>
+<g stroke="#22242a" stroke-width="3.2" fill="none"><path d="M398,93L412,107M412,93L398,107"/></g>
+<text x="348" y="139" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="348" dy="0">Rappels à</tspan><tspan x="348" dy="13">l’écran activés,</tspan><tspan x="348" dy="13">hors aperçu ?</tspan></text>
+<circle cx="595" cy="220" r="18" fill="#d9534f" stroke="#8e1f1b" stroke-width="4"/>
+<text x="595" y="253" text-anchor="middle" font-size="11" fill="#22242a"><tspan x="595" dy="0">Aucun rappel</tspan><tspan x="595" dy="13">affiché</tspan></text>
+<rect x="520" y="60" width="150" height="80" rx="10" fill="#ffeccc" stroke="#b26a00" stroke-width="2"/>
+<g transform="translate(528,66)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
+<text x="595" y="94.2" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="595" dy="0">Déclencher le</tspan><tspan x="595" dy="14.2">contrôle des</tspan><tspan x="595" dy="14.2">événements proches</tspan></text>
+<rect x="710" y="60" width="150" height="80" rx="10" fill="#d8f0dc" stroke="#2e7d32" stroke-width="2"/>
+<g transform="translate(718,66)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
+<text x="785" y="94.2" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="785" dy="0">Repérer les</tspan><tspan x="785" dy="14.2">événements dans 1 h</tspan><tspan x="785" dy="14.2">ou 30 min</tspan></text>
+<rect x="900" y="60" width="150" height="80" rx="10" fill="#d8f0dc" stroke="#2e7d32" stroke-width="2"/>
+<g transform="translate(908,66)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
+<text x="975" y="103.1" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="975" dy="0">Programmer un rappel</tspan></text>
+<rect x="1090" y="60" width="150" height="80" rx="10" fill="#ffeccc" stroke="#b26a00" stroke-width="2"/>
+<g transform="translate(1098,66)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
+<text x="1165" y="96" text-anchor="middle" font-size="12" fill="#22242a"><tspan x="1165" dy="0">Afficher la fenêtre</tspan><tspan x="1165" dy="14.2">de rappel</tspan></text>
+<rect x="1280" y="60" width="150" height="80" rx="10" fill="#d8f0dc" stroke="#2e7d32" stroke-width="2"/>
+<g transform="translate(1288,66)" fill="none" stroke="#333" stroke-width="1.3"><circle cx="7" cy="7" r="3.8"/><circle cx="7" cy="7" r="1.4"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(0 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(45 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(90 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(135 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(180 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(225 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(270 7 7)"/><line x1="7" y1="0.6" x2="7" y2="2.4" transform="rotate(315 7 7)"/></g>
+<text x="1355" y="93.4" text-anchor="middle" font-size="11" fill="#22242a"><tspan x="1355" dy="0">Fermer après 20 s,</tspan><tspan x="1355" dy="13">puis passer au rappel</tspan><tspan x="1355" dy="13">suivant de la file</tspan></text>
+<circle cx="1545" cy="100" r="18" fill="#d9534f" stroke="#8e1f1b" stroke-width="4"/>
+<text x="1545" y="133" text-anchor="middle" font-size="11" fill="#22242a"><tspan x="1545" dy="0">Rappel terminé</tspan></text>
+<text x="448.5" y="92" text-anchor="middle" font-size="12" fill="#22242a" stroke="#fff" stroke-width="4" paint-order="stroke"><tspan x="448.5" dy="0">Oui</tspan></text>
+<text x="421.5" y="142" text-anchor="middle" font-size="12" fill="#22242a" stroke="#fff" stroke-width="4" paint-order="stroke"><tspan x="421.5" dy="0">Non</tspan></text>
+<rect x="70" y="302" width="14" height="14" rx="3" fill="#d8f0dc" stroke="#2e7d32" stroke-width="1.6"/><text x="90" y="314" font-size="12" fill="#22242a">Fait</text>
+<rect x="140" y="302" width="14" height="14" rx="3" fill="#ffeccc" stroke="#b26a00" stroke-width="1.6"/><text x="160" y="314" font-size="12" fill="#22242a">Partiel</text>
+<rect x="231" y="302" width="14" height="14" rx="3" fill="#f9d3cf" stroke="#c62828" stroke-width="1.6"/><text x="251" y="314" font-size="12" fill="#22242a">Non implémenté</text>
+<rect x="371" y="302" width="14" height="14" rx="3" fill="#e8e8e8" stroke="#616161" stroke-width="1.6"/><text x="391" y="314" font-size="12" fill="#22242a">Hors périmètre</text>
+<circle cx="518" cy="309" r="7" fill="#43a763" stroke="#1b5e34" stroke-width="1.6"/><text x="531" y="314" font-size="12" fill="#22242a">Début</text>
+<circle cx="595" cy="309" r="7" fill="#d9534f" stroke="#8e1f1b" stroke-width="3"/><text x="608" y="314" font-size="12" fill="#22242a">Fin</text>
+</svg>

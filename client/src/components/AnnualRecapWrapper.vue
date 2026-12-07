@@ -28,38 +28,8 @@
             Les statistiques de {{ pastYear }} ne sont pas disponibles.
           </p>
 
-          <!-- Slide 1: Events -->
-          <EventsSlide
-            v-if="slideActive === 'events'"
-            :total-events="totalEvents"
-            :events-by-month="eventsByMonth"
-          />
-
-          <!-- Slide 2: Tasks -->
-          <TasksSlide
-            v-if="slideActive === 'tasks'"
-            :total-tasks-created="totalTasksCreated"
-            :total-tasks-completed="totalTasksCompleted"
-            :tasks-by-list="tasksByList"
-          />
-
-          <!-- Slide 3: Weather Stats -->
-          <WeatherSlide
-            v-if="slideActive === 'weather'"
-            :past-year="pastYear"
-            :average-temp="averageTemp"
-            :sunny-days="sunnyDays"
-            :rainy-days="rainyDays"
-            :weather-description="weatherDescription"
-            :weather-stats="weatherStats"
-            :is-fullscreen="isFullscreen"
-          />
-
-          <!-- Slide 4: User Stats -->
-          <UserStatsSlide
-            v-if="slideActive === 'users'"
-            :top-users-by-tasks="topUsersByTasks"
-          />
+          <!-- Diapositives des modules présents sur le tableau de bord (voir modules/recaps.ts) -->
+          <component :is="diapoActive.composant" v-if="diapoActive" v-bind="diapoActive.props" />
         </div>
 
         <!-- Barre de progression du timer -->
@@ -75,13 +45,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAnnualRecapStore } from '@/stores/annualRecapStore'
-import {
-  CelebrationSlide,
-  EventsSlide,
-  TasksSlide,
-  WeatherSlide,
-  UserStatsSlide
-} from './annual-recap'
+import { useDashboardStore } from '@/stores/dashboardStore'
+import { diaposDesModules } from '@/modules/recaps'
+import { CelebrationSlide } from './annual-recap'
 
 const emit = defineEmits<{
   close: []
@@ -112,14 +78,18 @@ const weatherStats = computed(() => store.weatherStats)
 const isAutoPlaying = computed(() => autoPlayInterval.value !== null)
 const topUsersByTasks = computed(() => store.topUsersByTasks)
 
-// Une diapositive sans données est sautée : jamais de valeurs inventées à l'écran.
-const slides = computed(() => [
-  'celebration',
-  ...(totalEvents.value > 0 ? ['events'] : []),
-  ...(totalTasksCreated.value > 0 ? ['tasks'] : []),
-  ...(weatherStats.value ? ['weather'] : []),
-  ...(topUsersByTasks.value.length > 0 ? ['users'] : []),
-])
+// Modules présents sur le tableau de bord, figés à l'ouverture du récap : la configuration est relue toutes les
+// 60 s, un changement en cours de récap ne doit pas décaler la diapositive affichée.
+const dashboard = useDashboardStore()
+const modulesPresents = () => dashboard.configuration.placements.map((p) => p.module)
+const modulesDuRecap = ref<string[]>(modulesPresents())
+
+// Chaque module présent donne ses diapositives (voir modules/recaps.ts) ; une diapositive sans données est sautée.
+const diapos = computed(() =>
+  diaposDesModules(modulesDuRecap.value, { store, anneePassee: pastYear, pleinEcran: isFullscreen.value })
+)
+const slides = computed(() => ['celebration', ...diapos.value.map((d) => d.id)])
+const diapoActive = computed(() => diapos.value.find((d) => d.id === slideActive.value))
 const derniereSlide = computed(() => slides.value.length - 1)
 const slideActive = computed(() => slides.value[currentSlide.value])
 const sansDonnees = computed(() => !isLoading.value && !error.value && slides.value.length === 1)
@@ -259,6 +229,7 @@ function retry() {
 }
 
 function afficher() {
+  modulesDuRecap.value = modulesPresents()
   currentSlide.value = 0
   isVisible.value = true
   store.fetchPastYearData()
