@@ -39,7 +39,7 @@ jobs:
                       docker:
                         - 'Dockerfile'
                         - 'docker-compose*.yml'
-                        - 'nginx.conf'
+                        - 'docker/**'
 
     branch-naming:
         name: Convention de nommage de branche

@@ -36,8 +36,8 @@ Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, 
 
 ### Événements Spéciaux (Jours Fériés & Fêtes)
 Les 12 images de fêtes existent (jour et nuit) et `holidays.spec.ts` couvre les calculs de dates.
-- [ ] Pentecôte : le calcul donne le dimanche, le jour férié est le lundi (#103)
-- [ ] Ajouter Mardi gras, Saint-Valentin et fête des mères ; fiabiliser les dates du Ramadan (#114)
+- [x] Pentecôte : le calcul donne le dimanche, le jour férié est le lundi (#103)
+- [x] Ajouter Mardi gras, Saint-Valentin et fête des mères ; fiabiliser les dates du Ramadan (#114)
 
 ### Wrap de Fin d'Année
 - [ ] Vérifier que l'API /recap retourne bien toutes les données requises (events, tasks, weather)
