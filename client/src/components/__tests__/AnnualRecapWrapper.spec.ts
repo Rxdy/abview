@@ -46,7 +46,13 @@ describe('AnnualRecapWrapper', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.useFakeTimers()
+    // Jour fixe, hors 1er janvier : le test ne dépend pas de la date à laquelle la suite tourne
+    vi.setSystemTime(new Date(2026, 5, 15, 12, 0, 0))
     localStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('renders loading state', async () => {
@@ -376,6 +382,8 @@ describe('AnnualRecapWrapper', () => {
     })
 
     it('le contrôle s’arrête quand le composant est retiré', () => {
+      // On ne compte que les minuteurs de ce composant, pas ceux laissés par un test précédent
+      vi.clearAllTimers()
       const wrapper = mount(AnnualRecapWrapper)
       wrapper.unmount()
       expect(vi.getTimerCount()).toBe(0)
