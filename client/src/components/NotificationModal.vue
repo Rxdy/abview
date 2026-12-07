@@ -1,19 +1,19 @@
 <template>
   <div class="notification-modal" v-if="isVisible && event" :key="numeroAffichage">
-    <div class="modal-content">
-      <h2>{{ languageStore.t('reminder', 'notifications') }} : {{ event.title }}</h2>
-      <p v-if="type === '1h'">{{ languageStore.t('eventReminder1h', 'notifications') }}</p>
-      <p v-else-if="type === '30min'">{{ languageStore.t('eventReminder30min', 'notifications') }}</p>
-      <p>
-        Heure : {{ event.startTime
-        }}<span v-if="event.endTime"> - {{ event.endTime }}</span>
+    <div class="modal-content" role="alert">
+      <span class="etiquette">{{ languageStore.t('reminder', 'notifications') }}</span>
+      <h2>{{ event.title }}</h2>
+      <p v-if="type === '1h'" class="delai">{{ languageStore.t('eventReminder1h', 'notifications') }}</p>
+      <p v-else-if="type === '30min'" class="delai">{{ languageStore.t('eventReminder30min', 'notifications') }}</p>
+      <p class="heure num">
+        {{ event.startTime }}<span v-if="event.endTime"> - {{ event.endTime }}</span>
       </p>
+      <p v-if="event.location" class="lieu">{{ event.location }}</p>
       <p v-if="description" class="description">{{ description }}</p>
-      <p v-if="event.location">Lieu : {{ event.location }}</p>
       <div class="progress-bar">
         <div class="progress-fill"></div>
-        <span class="countdown-text">{{ secondsLeft }}s</span>
       </div>
+      <span class="countdown-text num">{{ secondsLeft }}s</span>
     </div>
   </div>
 </template>
@@ -83,11 +83,8 @@ onUnmounted(arreter);
 <style scoped>
 .notification-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -95,21 +92,27 @@ onUnmounted(arreter);
 }
 
 .modal-content {
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  padding: clamp(15px, 3vh, 30px);
-  border-radius: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: calc(560 * var(--px));
+  max-width: 90%;
+  padding: calc(28 * var(--px)) calc(32 * var(--px)) calc(20 * var(--px));
+  background-color: var(--c-surface);
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 calc(12 * var(--px)) calc(40 * var(--px)) rgba(0, 0, 0, 0.35);
   text-align: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  animation: fadeIn 0.3s;
-  width: 80%;
-  max-width: 600px;
+  animation: apparition 0.3s ease-out;
 }
 
-@keyframes fadeIn {
+@keyframes apparition {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.94);
   }
   to {
     opacity: 1;
@@ -117,43 +120,66 @@ onUnmounted(arreter);
   }
 }
 
-.modal-content h2 {
-  margin-bottom: 10px;
-  font-size: clamp(1.2rem, 3vh, 2rem);
+.etiquette {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--c-accent);
+  color: var(--c-on-accent);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.modal-content p {
-  margin-bottom: 10px;
-  font-size: clamp(1rem, 2.5vh, 1.5rem);
+h2 {
+  font-size: var(--fs-xxl);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-.close-button {
-  background-color: var(--color-accent);
-  color: var(--color-text);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-bottom: 10px;
+p {
+  margin: 0;
 }
 
-.close-button:hover {
-  opacity: 0.8;
+.delai {
+  color: var(--c-muted);
+  font-size: var(--fs-lg);
+}
+
+.heure {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--c-accent-text);
+}
+
+.lieu {
+  color: var(--c-muted);
+  font-size: var(--fs-lg);
+}
+
+.description {
+  max-height: calc(110 * var(--px));
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-item);
+  background-color: var(--c-chip);
+  font-size: var(--fs-md);
+  white-space: pre-line;
 }
 
 .progress-bar {
   width: 100%;
-  height: clamp(8px, 1.5vh, 15px);
-  background-color: var(--color-gray);
-  border-radius: 5px;
+  height: calc(6 * var(--px));
+  margin-top: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--c-chip);
   overflow: hidden;
-  margin-top: 10px;
-  position: relative;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: var(--color-accent);
+  background-color: var(--c-accent);
   animation: consume 20s linear forwards;
 }
 
@@ -167,15 +193,8 @@ onUnmounted(arreter);
 }
 
 .countdown-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 0.8rem;
-  font-weight: bold;
-  color: var(--color-text);
-}
-.description {
-  white-space: pre-line;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 </style>
