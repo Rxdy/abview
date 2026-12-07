@@ -483,6 +483,19 @@ describe('AnnualRecapWrapper', () => {
       wrapper.unmount()
     })
 
+    it('à l’ouverture, le récap relit les modules en place (page ouverte depuis des jours)', async () => {
+      const { useDashboardStore } = await import('../../stores/dashboardStore')
+      const dashboard = useDashboardStore()
+      dashboard.configuration = { nom: 'Au démarrage', placements: [placement('calendrier')] }
+      const wrapper = mount(AnnualRecapWrapper)
+      // La disposition change pendant que la page reste ouverte, puis le récap s'ouvre
+      dashboard.configuration = { nom: 'Relue', placements: [placement('meteo')] }
+      ;(window as any).showAnnualRecap()
+      await wrapper.vm.$nextTick()
+      expect(await affichees(wrapper, 4)).toEqual(['WeatherSlide'])
+      wrapper.unmount()
+    })
+
     it('un changement de disposition en cours de récap ne change pas les diapositives', async () => {
       const wrapper = await ouvrirAvec(['calendrier', 'taches', 'meteo'])
       const { useDashboardStore } = await import('../../stores/dashboardStore')
