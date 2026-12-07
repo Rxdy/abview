@@ -1,5 +1,5 @@
 /*
- * Jetons de la refonte graphique (modèle « D · Mélange », specs/refonte-graphique.md).
+ * Jetons de la refonte graphique (modèle « D · Mélange », docs/specs/refonte-graphique.md).
  *
  * La maquette est dessinée en 1280×720 ; le kiosque affiche du 1920×1080. Les tailles passent
  * par --px (1 px de maquette) pour garder les proportions quelle que soit la largeur d'écran :
