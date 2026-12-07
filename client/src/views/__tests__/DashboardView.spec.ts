@@ -15,6 +15,8 @@ vi.mock('../../stores/notificationsStore', () => ({
   useNotificationsStore: () => mockNotificationsStore
 }))
 
+vi.mock('../../config/rappels', () => ({ RAPPELS_VISUELS_ACTIFS: true }))
+
 const placement = (el: Element) => { const s = (el as HTMLElement).style; return `grid-column: ${s.gridColumn}; grid-row: ${s.gridRow}` }
 
 describe('DashboardView', () => {
@@ -189,5 +191,20 @@ describe('DashboardView : disposition pilotée par la configuration', () => {
     const style = wrapper.find('[data-module=meteo]').attributes('style')
     expect(style).toContain('span 6')
     expect(style).toContain('span 3')
+  })
+})
+
+describe('DashboardView : rappels visuels coupés', () => {
+  it('ne lance aucun contrôle de rappel quand l’interrupteur est coupé', async () => {
+    vi.resetModules()
+    mockNotificationsStore.checkUpcomingEvents.mockClear()
+    vi.doMock('../../config/rappels', () => ({ RAPPELS_VISUELS_ACTIFS: false }))
+    vi.useFakeTimers()
+    const { default: Vue } = await import('../../views/DashboardView.vue')
+    mount(Vue, { global: { stubs: { CalendarModule: true, WeatherModule: true, TasksModule: true, NotificationModal: true } } })
+    vi.advanceTimersByTime(180_000)
+    expect(mockNotificationsStore.checkUpcomingEvents).not.toHaveBeenCalled()
+    vi.useRealTimers()
+    vi.doUnmock('../../config/rappels')
   })
 })

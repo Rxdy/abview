@@ -1,10 +1,13 @@
 #!/bin/bash
 
 # Build and push AbView images to GitHub Container Registry
-# Usage: ./build-and-push.sh [tag]
+# Usage: scripts/build-and-push.sh [tag]  (peut être lancé depuis n'importe quel dossier)
 # Default tag: latest
 
 set -e
+
+# Le Dockerfile est à la racine du dépôt
+cd "$(dirname "$0")/.."
 
 TAG=${1:-latest}
 REGISTRY="ghcr.io/rxdy/abview"

@@ -128,7 +128,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [v3.2.0] — 2026-10-10
 
 ### Modifié
-- **Interface** : refonte graphique complète sur le modèle « D · Mélange » (jour et nuit), voir `specs/refonte-graphique.md`
+- **Interface** : refonte graphique complète sur le modèle « D · Mélange » (jour et nuit), voir `docs/specs/refonte-graphique.md`
 - **En-tête** : plus bas, logo AbView, pilule date/heure centrée, nom du foyer à droite
 - **Agenda** : jours en cartes, aujourd'hui en bleu, événements en cartes pastel par catégorie (travail, garde, sport, santé, poubelle, anniversaire, fêtes) ; images des anniversaires et fêtes conservées sous un voile
 - **Météo** : carte unique, détails sur 2 colonnes, prévisions 4 jours en ligne

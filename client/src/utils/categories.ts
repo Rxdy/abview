@@ -1,6 +1,6 @@
 /**
  * Catégorie d'un événement de l'agenda : étiquette, couleurs (jetons --cat-* de base.css) et
- * image de fond éventuelle. Seul endroit où un événement est classé (specs/refonte-graphique.md).
+ * image de fond éventuelle. Seul endroit où un événement est classé (docs/specs/refonte-graphique.md).
  *
  * Ordre de décision, du plus fiable au moins fiable :
  *  1. la catégorie déclarée par la source : propriété

@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue';
 import NotificationModal from '../components/NotificationModal.vue';
+import { RAPPELS_VISUELS_ACTIFS } from '../config/rappels';
 import { useNotificationsStore } from '../stores/notificationsStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import { useCalendarStore } from '../stores/calendarStore';
@@ -48,11 +49,11 @@ let minuteurRappels: ReturnType<typeof setInterval> | undefined;
 watch(
   () => calendarStore.allEvents,
   () => {
-    if (!props.figee) notificationsStore.checkUpcomingEvents();
+    if (RAPPELS_VISUELS_ACTIFS && !props.figee) notificationsStore.checkUpcomingEvents();
   }
 );
 onMounted(() => {
-  if (props.figee) return;
+  if (!RAPPELS_VISUELS_ACTIFS || props.figee) return;
   notificationsStore.checkUpcomingEvents();
   minuteurRappels = setInterval(() => notificationsStore.checkUpcomingEvents(), 60_000);
 });

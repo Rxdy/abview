@@ -4,7 +4,7 @@ Ce fichier définit les règles et bonnes pratiques pour développer sur ce proj
 
 ## Processus Général
 
-- **Avant tout développement substantiel** : Créer un fichier de spécifications (ex. `specs/feature-name.md`) décrivant l'objectif, la structure proposée, les étapes, et les dépendances. Inclure des exemples ou des wireframes si pertinent.
+- **Avant tout développement substantiel** : Créer un fichier de spécifications (ex. `docs/specs/feature-name.md`) décrivant l'objectif, la structure proposée, les étapes, et les dépendances. Inclure des exemples ou des wireframes si pertinent.
 - **Validation** : Attendre la validation explicite de l'utilisateur sur le spec avant de produire du code. Si refusé, ajuster et re-valider.
 - **Découpage** : Pour les tâches complexes, découper en sous-tâches validées étape par étape. Éviter les changements massifs sans itération.
 - **Références** : Se référer implicitement à ce fichier pour chaque interaction. Pas besoin de le rappeler à chaque prompt.
@@ -111,7 +111,7 @@ Cette commande doit être exécutée avant chaque commit pour s'assurer qu'il n'
 ## Exceptions
 
 - Pour les tâches urgentes/minimes (ex. hotfix), contourner le spec si validé oralement.
-- Si un manque est identifié (ex. tests manquants), le noter dans TODO.md.
+- Si un manque est identifié (ex. tests manquants), le noter dans docs/TODO.md.
 ## Taille des fichiers et couverture de test
 
 ### Aucun fichier source au-dessus de 500 lignes

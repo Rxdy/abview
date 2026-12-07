@@ -26,7 +26,7 @@ FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc
 COPY --from=frontend-builder /app/client/dist /usr/share/nginx/html
 
 # Copy nginx configuration
-COPY nginx.conf /etc/nginx/nginx.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80
 
@@ -71,7 +71,7 @@ RUN ls -la /app/bin/server.js || (echo "ERROR: /app/bin/server.js not found!" &&
 EXPOSE 3333
 
 # Le serveur ne tourne pas en root : le script d'entrée remet les volumes (logs, données) à l'utilisateur node puis lui laisse la main
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 ENTRYPOINT ["docker-entrypoint.sh"]
 

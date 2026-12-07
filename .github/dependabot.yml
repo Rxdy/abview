@@ -4,18 +4,6 @@ version: 2
 updates:
   - package-ecosystem: npm
     target-branch: dev
-    directory: "/"
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Paris
-    open-pull-requests-limit: 5
-    groups:
-      npm-mineures:
-        update-types: [minor, patch]
-  - package-ecosystem: npm
-    target-branch: dev
     directory: "/client"
     ignore:
       # TypeScript 7 (réécrit en Go) : pas encore pris en charge par vue-tsc / l'outillage ; à revoir plus tard

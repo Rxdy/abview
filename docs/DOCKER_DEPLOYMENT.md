@@ -23,7 +23,7 @@ docker build --target frontend -t abview-frontend .
 docker build --target backend -t abview-backend .
 
 # Ou utiliser le script fourni
-./build-and-push.sh [tag]
+scripts/build-and-push.sh [tag]
 ```
 
 ### Push vers GHCR

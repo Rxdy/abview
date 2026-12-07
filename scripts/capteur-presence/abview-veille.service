@@ -1,4 +1,4 @@
-# Service du capteur de présence, copie de /etc/systemd/system/abview-veille.service sur le Pi (voir specs/capteur-presence.md).
+# Service du capteur de présence, copie de /etc/systemd/system/abview-veille.service sur le Pi (voir docs/specs/capteur-presence.md).
 [Unit]
 Description=Capteur LD2410C -> mode veille AbView
 After=network-online.target docker.service
