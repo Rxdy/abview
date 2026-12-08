@@ -17,8 +17,10 @@ echo "=== Vérification du déploiement AbView sur $HOST ==="
 
 echo ""
 echo "--- Conteneurs Docker ---"
-"${SSH_CMD[@]}" "docker compose -f ~/abview/docker-compose.prod.yml ps" \
-    || echo "⚠️  Impossible de lister les conteneurs (chemin ~/abview correct ?)"
+# `docker compose ps` lit le fichier compose, donc exige les variables des secrets (APP_KEY...) : on interroge Docker
+# directement par l'étiquette du projet, sans aucun secret.
+"${SSH_CMD[@]}" "docker ps -a --filter label=com.docker.compose.project=abview --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'" \
+    || echo "⚠️  Impossible de lister les conteneurs (Docker injoignable ?)"
 
 echo ""
 echo "--- Healthchecks HTTP ---"
