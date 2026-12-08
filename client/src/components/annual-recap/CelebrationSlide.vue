@@ -24,9 +24,9 @@ defineProps<Props>()
 <style scoped>
 .slide {
   padding: 16px;
-  color: white;
+  color: var(--c-text);
   height: 100%;
-  background: #1a1a1a;
+  background: var(--c-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -52,21 +52,21 @@ defineProps<Props>()
   margin: 20px 0;
   text-align: center;
   text-align: center;
-  color: #fff;
+  color: var(--c-text);
 }
 
 .celebration-subtitle {
   font-size: 2.5rem;
   margin: 16px 0;
   text-align: center;
-  color: #e0e0e0;
+  color: var(--c-text);
 }
 
 .celebration-message {
   font-size: 2rem;
   margin: 12px 0;
   text-align: center;
-  color: #e0e0e0;
+  color: var(--c-text);
 }
 
 @keyframes bounce {

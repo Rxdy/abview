@@ -54,9 +54,9 @@ function getListColor(userName: string): string {
 <style scoped>
 .slide {
   padding: 16px;
-  color: white;
+  color: var(--c-text);
   height: 100%;
-  background: #1a1a1a;
+  background: var(--c-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -70,7 +70,7 @@ function getListColor(userName: string): string {
 
 .slide h3 {
   margin: 0 0 16px 0;
-  color: #fff;
+  color: var(--c-text);
   font-size: 1.8rem;
 }
 
@@ -84,17 +84,17 @@ function getListColor(userName: string): string {
 }
 
 .user-stat-card {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
   border-radius: 12px;
   padding: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid color-mix(in srgb, var(--c-text) 20%, transparent);
   animation: fadeInUp 0.8s ease-out both;
   transition: transform 0.2s ease;
 }
 
 .user-stat-card:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--c-text) 15%, transparent);
 }
 
 .user-header {
@@ -110,14 +110,14 @@ function getListColor(userName: string): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: #fff; /* initiale sur un disque de la couleur de la personne */
   font-weight: bold;
   font-size: 1.2rem;
   margin-right: 12px;
 }
 
 .user-name {
-  color: #fff;
+  color: var(--c-text);
   font-size: 1.3rem;
   font-weight: 600;
 }
@@ -136,13 +136,13 @@ function getListColor(userName: string): string {
   display: block;
   font-size: 1.5rem;
   font-weight: bold;
-  color: #fff;
+  color: var(--c-text);
   margin-bottom: 4px;
 }
 
 .stat-label {
   font-size: 0.8rem;
-  color: #e0e0e0;
+  color: var(--c-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -158,7 +158,7 @@ function getListColor(userName: string): string {
 .top-list-message p {
   margin: 0;
   font-size: 1.1rem;
-  color: white;
+  color: #fff; /* sur le dégradé rose */
   font-weight: 500;
 }
 
