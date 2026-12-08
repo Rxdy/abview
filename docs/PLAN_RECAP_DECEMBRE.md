@@ -46,3 +46,11 @@ Ordre : #190, #192, #191, puis #193 (le prochain changement d'heure est le 28/03
 - `test-court` sur client et serveur à chaque lot ; seuils de couverture inchangés.
 - Relecture `relecteur` (Opus) de chaque PR.
 - Fin : tableau de bord de l'état des issues, mise à jour de la mémoire du projet.
+
+## Check-list de la répétition sur le Pi (#195, à faire avec Rudy)
+1. `ssh rp-meliodas` (validation Tailscale), `scripts/check-remote.sh` : conteneurs et healthchecks verts, version de l'image à jour (avec les correctifs #190/#192 et le thème du récap).
+2. Fuseau : `date` sur le Pi et dans les conteneurs (`docker exec ... date`) : Europe/Paris partout ; Chromium suit le fuseau du Pi.
+3. Archives : dans le volume `RECAP_DIR`, présence de `yearly-stats.json` et `weather-yearly-stats.json` ; année affichée = 2026 ; `yearly-stats-2025.json` et `weather-yearly-stats-2025.json` présents ou non (la diapo météo 2026 peut être incomplète : archives effacées avant le 1er décembre).
+4. Ouvrir `/?recap` sur l'écran (prend la main sur le kiosque, à faire à un moment convenu) : une diapo par module présent (calendrier, tâches + utilisateurs, météo), aucune pour QR / compte à rebours / photos ; jour et nuit ; retour au tableau de bord à la fin.
+5. Test à date simulée si possible : avancer l'horloge au 31/12 23:59 sur un serveur de staging, vérifier l'ouverture à 00:00:00 du 1er janvier et que `yearly-stats-2026.json` contient toutes les tâches de l'année.
+6. Heure sans réseau (#191) : décider avec Rudy s'il faut signaler une heure douteuse à l'écran.
