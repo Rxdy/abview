@@ -97,4 +97,32 @@ describe('DateTimeModule', () => {
     expect(wrapper.find('.heure').text()).toBe('09:05:07')
     expect(wrapper.find('.secondes').text()).toBe(':07')
   })
+
+  describe('changements d\'heure (Europe/Paris)', () => {
+    it('passage à l\'heure d\'hiver : 02:59:59 puis 02:00:00, sans saut ni blocage', async () => {
+      vi.setSystemTime(new Date('2026-10-25T00:59:59Z')) // 02:59:59 CEST
+      const wrapper = mount(DateTimeModule)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.heure').text()).toBe('02:59:59')
+
+      vi.advanceTimersByTime(1000) // 01:00:00Z = 02:00:00 CET
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.heure').text()).toBe('02:00:00')
+
+      vi.advanceTimersByTime(1000)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.heure').text()).toBe('02:00:01')
+    })
+
+    it('passage à l\'heure d\'été : 01:59:59 puis 03:00:00', async () => {
+      vi.setSystemTime(new Date('2027-03-28T00:59:59Z')) // 01:59:59 CET
+      const wrapper = mount(DateTimeModule)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.heure').text()).toBe('01:59:59')
+
+      vi.advanceTimersByTime(1000) // 01:00:00Z = 03:00:00 CEST
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.heure').text()).toBe('03:00:00')
+    })
+  })
 })
