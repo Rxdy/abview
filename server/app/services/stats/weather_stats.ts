@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireArchive } from '#services/stats/archive_file'
 import type { WeatherDayStats, WeatherYearStats } from '#services/stats/types'
 
 /**
@@ -33,10 +34,8 @@ export default class WeatherStatsStore {
       // If file is from a previous year, archive it and return a fresh one
       if (stats.year && stats.year !== currentYear) {
         const archiveFile = path.join(this.statsDir, `weather-yearly-stats-${stats.year}.json`)
-        if (!fs.existsSync(archiveFile)) {
-          fs.writeFileSync(archiveFile, JSON.stringify(stats, null, 2))
-          console.log(`📦 Données météo de l'année ${stats.year} archivées automatiquement`)
-        }
+        ecrireArchive(archiveFile, stats)
+        console.log(`📦 Données météo de l'année ${stats.year} archivées automatiquement`)
         const newStats: WeatherYearStats = {
           year: currentYear,
           days: [],

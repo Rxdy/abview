@@ -76,7 +76,7 @@
           <div class="lists-stats-grid">
             <div v-for="list in tasksByList" :key="list.listId" class="list-stat-card">
               <div class="list-header">
-                <div class="list-name" :style="{ color: getListColor(list.listTitle) }">
+                <div class="list-name" :style="{ '--couleur-liste': getListColor(list.listTitle) }">
                   {{ list.listTitle }}
                 </div>
                 <div class="list-success-rate">{{ Math.round((list.completed / list.created) * 100) }}%</div>

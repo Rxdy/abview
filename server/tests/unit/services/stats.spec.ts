@@ -625,9 +625,16 @@ test.group('StatsService', (group) => {
   }) => {
     const service = new StatsService()
     const annee = new Date().getFullYear()
-    avecDate(new Date(annee, 0, 1, 0, 30, 0), () => {
-      service.recordWeatherDay({ description: 'clear', icon: 'clear-day', temp: 5 })
-    })
+    const tzAvant = process.env.TZ
+    process.env.TZ = 'Europe/Paris' // en UTC (fuseau des tests) la veille UTC et le jour local se confondent
+    try {
+      avecDate(new Date(annee, 0, 1, 0, 30, 0), () => {
+        service.recordWeatherDay({ description: 'clear', icon: 'clear-day', temp: 5 })
+      })
+    } finally {
+      if (tzAvant === undefined) delete process.env.TZ
+      else process.env.TZ = tzAvant
+    }
     const jours = JSON.parse(
       fs.readFileSync(
         path.join(tmpDir, 'app', 'database', 'recap', 'weather-yearly-stats.json'),
@@ -718,5 +725,38 @@ test.group('StatsService', (group) => {
       `yearly-stats-${new Date().getFullYear()}.json`
     )
     assert.isFalse(fs.existsSync(archivePath))
+  })
+
+  test('une archive tronquée par une coupure de courant est remplacée, jamais conservée', ({
+    assert,
+  }) => {
+    const service = new StatsService()
+    const anneeCourante = new Date().getFullYear()
+    const recapDir = path.join(tmpDir, 'app', 'database', 'recap')
+    const archive = path.join(recapDir, `yearly-stats-${anneeCourante - 1}.json`)
+    fs.writeFileSync(archive, '{"year": 20')
+    fs.writeFileSync(
+      path.join(recapDir, 'yearly-stats.json'),
+      JSON.stringify({
+        year: anneeCourante - 1,
+        tasks: [
+          {
+            listId: 'l',
+            listTitle: 'L',
+            created: 4,
+            completed: 3,
+            createdIds: ['a'],
+            completedIds: ['b'],
+          },
+        ],
+        userStats: [],
+        listStats: [],
+      })
+    )
+
+    service.checkAndArchiveIfNeeded()
+
+    assert.equal(JSON.parse(fs.readFileSync(archive, 'utf8')).tasks[0].created, 4)
+    assert.isFalse(fs.existsSync(`${archive}.tmp`))
   })
 })

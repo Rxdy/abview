@@ -199,10 +199,16 @@
 }
 
 .list-name {
+  color: var(--couleur-liste);
   font-size: 1.1rem;
   font-weight: 600;
   flex: 1;
   margin-right: 12px;
+}
+
+/* Le jour, la couleur de la liste est assombrie pour rester lisible sur le fond clair */
+.light-theme .list-name {
+  color: color-mix(in srgb, var(--couleur-liste) 60%, black);
 }
 
 .list-success-rate {

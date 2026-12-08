@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireArchive } from '#services/stats/archive_file'
 import type { ListStats, TaskStats, UserTaskStats, YearStats } from '#services/stats/types'
 
 /**
@@ -63,19 +64,16 @@ export default class TaskStatsStore {
       const oldYear = stats.year
       const archiveFile = path.join(this.statsDir, `yearly-stats-${oldYear}.json`)
 
-      // Archive if not already archived
-      if (!fs.existsSync(archiveFile)) {
-        const serializableStats = {
-          ...stats,
-          tasks: stats.tasks.map((task) => ({
-            ...task,
-            createdIds: Array.from(task.createdIds),
-            completedIds: Array.from(task.completedIds),
-          })),
-        }
-        fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
-        console.log(`📦 Données de l'année ${oldYear} archivées automatiquement au démarrage`)
-      }
+      // Archive (atomique, sans écraser une archive lisible) avant de repartir de zéro
+      ecrireArchive(archiveFile, {
+        ...stats,
+        tasks: stats.tasks.map((task) => ({
+          ...task,
+          createdIds: Array.from(task.createdIds),
+          completedIds: Array.from(task.completedIds),
+        })),
+      })
+      console.log(`📦 Données de l'année ${oldYear} archivées automatiquement`)
 
       const newStats = {
         year: currentYear,
@@ -248,18 +246,15 @@ export default class TaskStatsStore {
     if (stats.year < currentYear) {
       const archiveFile = path.join(this.statsDir, `yearly-stats-${stats.year}.json`)
 
-      if (!fs.existsSync(archiveFile)) {
-        // Convert Sets to arrays for JSON serialization
-        const serializableStats = {
-          ...stats,
-          tasks: stats.tasks.map((task) => ({
-            ...task,
-            createdIds: Array.from(task.createdIds),
-            completedIds: Array.from(task.completedIds),
-          })),
-        }
-        fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
-      }
+      // Convert Sets to arrays for JSON serialization
+      ecrireArchive(archiveFile, {
+        ...stats,
+        tasks: stats.tasks.map((task) => ({
+          ...task,
+          createdIds: Array.from(task.createdIds),
+          completedIds: Array.from(task.completedIds),
+        })),
+      })
 
       // Reset for the current year
       this.saveStats({ year: currentYear, tasks: [], userStats: [], listStats: [] })
