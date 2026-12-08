@@ -73,7 +73,7 @@ export default class WeatherStatsStore {
 
   public recordWeatherDay(weatherDay: any): void {
     const stats = this.loadWeatherStats()
-    const today = new Date().toISOString().split('T')[0] // YYYY-MM-DD format
+    const today = new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD, date locale (et non UTC : minuit en France est la veille en UTC)
 
     // Check if we already have data for today
     const existingDay = stats.days.find((d) => d.date === today)
@@ -143,6 +143,8 @@ export default class WeatherStatsStore {
   }
 
   public getPastYearWeatherStats(): WeatherYearStats | null {
+    // Le 1er janvier à minuit, l'archive n'existe pas encore : la lecture du fichier courant la crée
+    this.loadWeatherStats()
     const currentYear = new Date().getFullYear()
     const pastYear = currentYear - 1
     const statsFile = path.join(this.statsDir, `weather-yearly-stats-${pastYear}.json`)
@@ -173,28 +175,12 @@ export default class WeatherStatsStore {
     return null
   }
 
+  /**
+   * Archive la météo d'une année révolue puis repart de zéro : `loadWeatherStats` s'en charge dès qu'elle lit
+   * un fichier d'une année passée, sans jamais écraser une archive existante. Rien n'est archivé avant le 1er janvier.
+   */
   public archiveWeatherCurrentYear(): void {
-    const currentYear = new Date().getFullYear()
-    const stats = this.loadWeatherStats()
-
-    if (stats.year === currentYear) {
-      const archiveFile = path.join(this.statsDir, `weather-yearly-stats-${currentYear}.json`)
-
-      fs.writeFileSync(archiveFile, JSON.stringify(stats, null, 2))
-
-      // Reset for new year
-      const newStats: WeatherYearStats = {
-        year: currentYear + 1,
-        days: [],
-        averageTemp: 15,
-        rainyDays: 0,
-        sunnyDays: 0,
-        description: 'ensoleillée',
-      }
-      this.saveWeatherStats(newStats)
-
-      console.log(`🌤️ Données météo archivées pour l'année ${currentYear}`)
-    }
+    this.loadWeatherStats()
   }
 
   public cleanOldWeatherData(): void {

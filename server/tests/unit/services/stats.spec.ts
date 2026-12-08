@@ -4,6 +4,23 @@ import os from 'node:os'
 import path from 'node:path'
 import StatsService from '#services/stats'
 
+/** Exécute `fn` avec une horloge figée à `fixed` (les appels à `new Date()` sans argument la lisent). */
+function avecDate<T>(fixed: Date, fn: () => T): T {
+  const RealDate = Date
+  globalThis.Date = class extends RealDate {
+    constructor(...args: any[]) {
+      if (args.length === 0) super(fixed.getTime())
+      else super(...(args as [number]))
+    }
+  } as DateConstructor
+  globalThis.Date.now = () => fixed.getTime()
+  try {
+    return fn()
+  } finally {
+    globalThis.Date = RealDate
+  }
+}
+
 test.group('StatsService', (group) => {
   let tmpDir: string
   let originalCwd: string
@@ -216,7 +233,7 @@ test.group('StatsService', (group) => {
     assert.equal(past!.listStats[0].listTitle, 'Rudy')
   })
 
-  test('archiveCurrentYear archive puis réinitialise pour year+1', ({ assert }) => {
+  test('archiveCurrentYear n’archive rien tant que l’année n’est pas révolue', ({ assert }) => {
     const service = new StatsService()
     service.recordTaskCreated('list-1', 'Rudy', 'task-1')
     const currentYear = new Date().getFullYear()
@@ -230,10 +247,8 @@ test.group('StatsService', (group) => {
       'recap',
       `yearly-stats-${currentYear}.json`
     )
-    assert.isTrue(fs.existsSync(archivePath))
-
-    const stats = service.getCurrentYearStats()
-    assert.deepEqual(stats.tasks, [])
+    assert.isFalse(fs.existsSync(archivePath))
+    assert.lengthOf(service.getCurrentYearStats().tasks, 1)
   })
 
   test('recordWeatherDay calcule isRainy/isSunny et les agrégats', ({ assert }) => {
@@ -528,40 +543,98 @@ test.group('StatsService', (group) => {
     assert.equal(stats!.description, 'variable')
   })
 
-  test('checkAndArchiveIfNeeded archive les données le 31 décembre', ({ assert }) => {
+  test('le 31 décembre rien n’est archivé : une tâche terminée le soir est comptée dans l’année qui se termine', ({
+    assert,
+  }) => {
     const service = new StatsService()
     service.recordTaskCreated('list-1', 'Rudy', 'task-1')
     const currentYear = new Date().getFullYear()
 
-    const RealDate = Date
-    const fixed = new RealDate(currentYear, 11, 31, 12, 0, 0)
-    globalThis.Date = class extends RealDate {
-      constructor(...args: any[]) {
-        if (args.length === 0) {
-          super(fixed.getTime())
-        } else {
-          super(...(args as [number]))
-        }
-      }
-    } as DateConstructor
-    globalThis.Date.now = () => fixed.getTime()
-
-    try {
+    avecDate(new Date(currentYear, 11, 31, 12, 0, 0), () => {
       service.checkAndArchiveIfNeeded()
-    } finally {
-      globalThis.Date = RealDate
-    }
+      service.recordTaskCompleted('list-1', 'Rudy', 'task-1')
+    })
 
-    const archivePath = path.join(
-      tmpDir,
-      'app',
-      'database',
-      'recap',
-      `yearly-stats-${currentYear}.json`
+    const recapDir = path.join(tmpDir, 'app', 'database', 'recap')
+    assert.isFalse(fs.existsSync(path.join(recapDir, `yearly-stats-${currentYear}.json`)))
+    assert.isFalse(fs.existsSync(path.join(recapDir, `yearly-stats-${currentYear + 1}.json`)))
+    const live = JSON.parse(fs.readFileSync(path.join(recapDir, 'yearly-stats.json'), 'utf8'))
+    assert.equal(live.year, currentYear)
+    assert.equal(live.tasks[0].completed, 1)
+  })
+
+  test('le 1er janvier à minuit, le récap trouve l’archive de l’année écoulée complète', ({
+    assert,
+  }) => {
+    const service = new StatsService()
+    service.recordTaskCreated('list-1', 'Rudy', 'task-1')
+    const currentYear = new Date().getFullYear()
+
+    avecDate(new Date(currentYear, 11, 31, 23, 59, 0), () => {
+      service.recordTaskCompleted('list-1', 'Rudy', 'task-1')
+    })
+    const passe = avecDate(new Date(currentYear + 1, 0, 1, 0, 0, 0), () =>
+      service.getPastYearStats()
     )
-    assert.isTrue(fs.existsSync(archivePath))
-    const archived = JSON.parse(fs.readFileSync(archivePath, 'utf8'))
-    assert.deepEqual(archived.tasks[0].createdIds, ['task-1'])
+
+    assert.isNotNull(passe)
+    assert.equal(passe!.year, currentYear)
+    assert.equal(passe!.tasks[0].created, 1)
+    assert.equal(passe!.tasks[0].completed, 1)
+  })
+
+  test('une archive existante n’est jamais écrasée par le rattrapage', ({ assert }) => {
+    const service = new StatsService()
+    const anneeCourante = new Date().getFullYear()
+    const recapDir = path.join(tmpDir, 'app', 'database', 'recap')
+    const archive = path.join(recapDir, `yearly-stats-${anneeCourante - 1}.json`)
+    fs.writeFileSync(
+      archive,
+      JSON.stringify({
+        year: anneeCourante - 1,
+        tasks: [
+          {
+            listId: 'l',
+            listTitle: 'L',
+            created: 9,
+            completed: 9,
+            createdIds: [],
+            completedIds: [],
+          },
+        ],
+        userStats: [],
+        listStats: [],
+      })
+    )
+    fs.writeFileSync(
+      path.join(recapDir, 'yearly-stats.json'),
+      JSON.stringify({ year: anneeCourante - 1, tasks: [], userStats: [], listStats: [] })
+    )
+
+    service.checkAndArchiveIfNeeded()
+
+    assert.equal(JSON.parse(fs.readFileSync(archive, 'utf8')).tasks[0].created, 9)
+    assert.equal(
+      JSON.parse(fs.readFileSync(path.join(recapDir, 'yearly-stats.json'), 'utf8')).year,
+      anneeCourante
+    )
+  })
+
+  test('la météo du 1er janvier à minuit est datée du jour local, pas de la veille UTC', ({
+    assert,
+  }) => {
+    const service = new StatsService()
+    const annee = new Date().getFullYear()
+    avecDate(new Date(annee, 0, 1, 0, 30, 0), () => {
+      service.recordWeatherDay({ description: 'clear', icon: 'clear-day', temp: 5 })
+    })
+    const jours = JSON.parse(
+      fs.readFileSync(
+        path.join(tmpDir, 'app', 'database', 'recap', 'weather-yearly-stats.json'),
+        'utf8'
+      )
+    ).days
+    assert.equal(jours[0].date, `${annee}-01-01`)
   })
 
   test('les données météo sont purgées en février', ({ assert }) => {
@@ -605,45 +678,45 @@ test.group('StatsService', (group) => {
     assert.equal(saved.description, 'ensoleillée')
   })
 
-  test('startArchivingCheck programme une vérification quotidienne', ({ assert }) => {
+  test('startArchivingCheck vérifie à minuit pile puis toutes les heures', ({ assert }) => {
     const originalSetInterval = global.setInterval
-    let capturedCallback: (() => void) | null = null
-    let capturedDelay = 0
+    const originalSetTimeout = global.setTimeout
+    let intervalCb: (() => void) | null = null
+    let intervalDelay = 0
+    let timeoutDelay = 0
     global.setInterval = ((cb: any, delay: number) => {
-      capturedCallback = cb
-      capturedDelay = delay
+      intervalCb = cb
+      intervalDelay = delay
       return 0 as any
     }) as typeof setInterval
+    global.setTimeout = ((_cb: any, delay: number) => {
+      timeoutDelay = delay
+      return 0 as any
+    }) as typeof setTimeout
 
     try {
-      StatsService.startArchivingCheck()
-      assert.equal(capturedDelay, 24 * 60 * 60 * 1000)
-      assert.isFunction(capturedCallback)
-      // Jour normal : le tick ne doit rien archiver ni planter
-      assert.doesNotThrow(() => capturedCallback!())
+      avecDate(new Date(2026, 11, 31, 23, 0, 0), () => StatsService.startArchivingCheck())
+      assert.equal(intervalDelay, 60 * 60 * 1000)
+      assert.equal(timeoutDelay, 60 * 60 * 1000 + 1000) // 1 s après minuit
+      assert.doesNotThrow(() => intervalCb!())
     } finally {
       global.setInterval = originalSetInterval
+      global.setTimeout = originalSetTimeout
     }
   })
 
-  test("checkAndArchiveIfNeeded n'archive pas en dehors du 31 décembre", ({ assert }) => {
+  test("checkAndArchiveIfNeeded n'archive pas l'année en cours", ({ assert }) => {
     const service = new StatsService()
     service.recordTaskCreated('list-1', 'Rudy', 'task-1')
 
-    // On ne mocke pas la date ici : le test vérifie juste qu'aucune archive
-    // n'est créée un jour "normal" (le test échouerait le 31/12, cas limite
-    // accepté pour rester simple).
-    const today = new Date()
-    if (today.getMonth() !== 11 || today.getDate() !== 31) {
-      service.checkAndArchiveIfNeeded()
-      const archivePath = path.join(
-        tmpDir,
-        'app',
-        'database',
-        'recap',
-        `yearly-stats-${today.getFullYear()}.json`
-      )
-      assert.isFalse(fs.existsSync(archivePath))
-    }
+    service.checkAndArchiveIfNeeded()
+    const archivePath = path.join(
+      tmpDir,
+      'app',
+      'database',
+      'recap',
+      `yearly-stats-${new Date().getFullYear()}.json`
+    )
+    assert.isFalse(fs.existsSync(archivePath))
   })
 })

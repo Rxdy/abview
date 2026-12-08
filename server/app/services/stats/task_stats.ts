@@ -191,6 +191,8 @@ export default class TaskStatsStore {
   }
 
   public getPastYearStats(): YearStats | null {
+    // Le 1er janvier à minuit, l'archive de l'année écoulée n'existe pas encore : on la crée avant de la lire
+    this.archiveTaskStats()
     const currentYear = new Date().getFullYear()
     const pastYear = currentYear - 1
     const statsFile = path.join(this.statsDir, `yearly-stats-${pastYear}.json`)
@@ -234,34 +236,33 @@ export default class TaskStatsStore {
     return null
   }
 
-  /** Archive les statistiques de tâches de leur propre année (le 31 décembre, ou en rattrapage) puis repart de zéro. */
+  /**
+   * Archive les statistiques d'une année révolue (rattrapage) puis repart de zéro pour l'année en cours.
+   * Jamais avant le 1er janvier : le 31 décembre les statistiques restent celles de l'année qui se termine,
+   * et une archive déjà écrite n'est jamais écrasée.
+   */
   public archiveTaskStats(): void {
     const currentYear = new Date().getFullYear()
     const stats = this.loadStats()
 
-    // On archive l'année des statistiques elles-mêmes : le 31 décembre, ou en rattrapage si le serveur n'a pas tourné ce jour-là
-    if (stats.year <= currentYear) {
+    if (stats.year < currentYear) {
       const archiveFile = path.join(this.statsDir, `yearly-stats-${stats.year}.json`)
 
-      // Convert Sets to arrays for JSON serialization
-      const serializableStats = {
-        ...stats,
-        tasks: stats.tasks.map((task) => ({
-          ...task,
-          createdIds: Array.from(task.createdIds),
-          completedIds: Array.from(task.completedIds),
-        })),
+      if (!fs.existsSync(archiveFile)) {
+        // Convert Sets to arrays for JSON serialization
+        const serializableStats = {
+          ...stats,
+          tasks: stats.tasks.map((task) => ({
+            ...task,
+            createdIds: Array.from(task.createdIds),
+            completedIds: Array.from(task.completedIds),
+          })),
+        }
+        fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
       }
 
-      fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
-
-      // Reset for new year
-      this.saveStats({
-        year: Math.max(stats.year + 1, currentYear),
-        tasks: [],
-        userStats: [],
-        listStats: [],
-      })
+      // Reset for the current year
+      this.saveStats({ year: currentYear, tasks: [], userStats: [], listStats: [] })
     }
   }
 

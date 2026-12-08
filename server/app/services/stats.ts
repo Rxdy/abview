@@ -68,34 +68,41 @@ export default class StatsService {
     this.meteo.cleanOldWeatherData()
   }
 
+  /** Archive les statistiques d'une année révolue, jamais celles de l'année en cours (même le 31 décembre). */
   public checkAndArchiveIfNeeded(): void {
-    const now = new Date()
-    const currentYear = now.getFullYear()
-    const currentMonth = now.getMonth() + 1 // 1-12
-    const currentDay = now.getDate()
+    const currentYear = new Date().getFullYear()
 
-    // Archive le 31 décembre, ou tout de suite si les statistiques en cours sont celles d'une année révolue (serveur arrêté le 31)
-    // (la météo se rattrape seule : loadWeatherStats archive une année révolue dès qu'elle la lit)
-    if (currentMonth === 12 && currentDay === 31) {
-      console.log(`📅 Fin d'année ${currentYear} détectée - archivage des données...`)
+    if (this.taches.loadStats().year < currentYear) {
+      console.log('📅 Nouvelle année détectée - archivage des statistiques de l’année écoulée...')
       this.archiveCurrentYear()
-    } else if (this.taches.loadStats().year < currentYear) {
-      console.log('📅 Statistiques d’une année révolue détectées - archivage en rattrapage...')
-      this.archiveTaskStats()
-      this.meteo.loadWeatherStats()
     }
+    // La météo s'archive seule : loadWeatherStats archive une année révolue dès qu'elle la lit
+    this.meteo.loadWeatherStats()
   }
 
-  // Vérification automatique quotidienne de l'archivage
+  /** Vérifie à minuit pile, puis toutes les heures en filet de sécurité (serveur arrêté, horloge corrigée tard). */
   static startArchivingCheck() {
     const service = new StatsService()
-    // Vérifier une fois par jour (toutes les 24 heures)
-    setInterval(
-      () => {
+    const heure = 60 * 60 * 1000
+
+    const programmerMinuit = () => {
+      const maintenant = new Date()
+      const minuit = new Date(
+        maintenant.getFullYear(),
+        maintenant.getMonth(),
+        maintenant.getDate() + 1,
+        0,
+        0,
+        1
+      )
+      setTimeout(() => {
         service.checkAndArchiveIfNeeded()
-      },
-      24 * 60 * 60 * 1000
-    )
+        programmerMinuit()
+      }, minuit.getTime() - maintenant.getTime())
+    }
+    programmerMinuit()
+
+    setInterval(() => service.checkAndArchiveIfNeeded(), heure)
 
     // Vérifier immédiatement au démarrage
     service.checkAndArchiveIfNeeded()
