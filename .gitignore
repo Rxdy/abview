@@ -2,8 +2,7 @@
 
 # Local environment and secret files
 .env
-doppler.json
-run-with-doppler.sh
+.env.get-token
 
 token.json
 
