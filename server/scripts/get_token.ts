@@ -26,7 +26,7 @@ function ecrireDansEnv(cle: string, valeur: string) {
     // `mode` ne joue qu'à la création : on resserre aussi les droits d'un .env qui existait déjà
     chmodSync(fichier, 0o600)
   } catch {
-    console.warn('⚠️ Droits de .env non resserrés (fichier d\'un autre compte ?)')
+    console.warn("⚠️ Droits de .env non resserrés (fichier d'un autre compte ?)")
   }
   return fichier
 }
@@ -80,12 +80,16 @@ async function main() {
     if (tokens.refresh_token) {
       try {
         const fichier = ecrireDansEnv('GOOGLE_REFRESH_TOKEN', tokens.refresh_token)
-        console.log(`✅ GOOGLE_REFRESH_TOKEN écrit dans ${fichier} (sur le Pi : le recopier dans ~/abview/.env, puis \`docker compose -f docker-compose.prod.yml up -d\` ; un simple restart ne relit pas l'environnement)`)
+        console.log(
+          `✅ GOOGLE_REFRESH_TOKEN écrit dans ${fichier} (sur le Pi : le recopier dans ~/abview/.env, puis \`docker compose -f docker-compose.prod.yml up -d\` ; un simple restart ne relit pas l'environnement)`
+        )
       } catch (error) {
         // Le jeton n'est délivré qu'une fois : on le garde dans un fichier de secours plutôt que de le perdre
         const secours = resolve(import.meta.dirname, '../../.env.get-token')
         writeFileSync(secours, `GOOGLE_REFRESH_TOKEN=${tokens.refresh_token}\n`, { mode: 0o600 })
-        console.error(`Écriture de .env impossible (${(error as Error).message}). Jeton gardé dans ${secours} : à recopier dans .env.`)
+        console.error(
+          `Écriture de .env impossible (${(error as Error).message}). Jeton gardé dans ${secours} : à recopier dans .env.`
+        )
       }
     } else {
       console.warn('Aucun refresh_token généré, `.env` non modifié.')
