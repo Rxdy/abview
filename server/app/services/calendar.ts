@@ -47,7 +47,7 @@ export default class GoogleCalendarService {
 
     const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri)
 
-    // Injecter le token depuis Doppler ou fichier sécurisé si nécessaire
+    // Le jeton de rafraîchissement vient de l'environnement (fichier .env)
     oauth2Client.setCredentials({
       refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
       expiry_date: 0,
