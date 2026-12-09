@@ -5,12 +5,14 @@ import LogsController from '#controllers/logs'
 import ConfigurationsController from '#controllers/configurations'
 import PhotosController from '#controllers/photos'
 import VeilleController from '#controllers/veille'
+import AnnoncesController from '#controllers/annonces'
 
 const googleDataController = new GoogleDataController()
 const logsController = new LogsController()
 const configurationsController = new ConfigurationsController()
 const photosController = new PhotosController()
 const veilleController = new VeilleController()
+const annoncesController = new AnnoncesController()
 
 // État global pour le timer de progression
 let progressCycleStart = Date.now()
@@ -74,6 +76,11 @@ router.delete(
 // Mode veille : lecture libre (l'écran), écriture avec jeton (commande, puis capteur de présence)
 router.get('/veille', veilleController.etat.bind(veilleController))
 router.put('/veille', veilleController.regler.bind(veilleController))
+
+// Annonces vocales : un service externe dépose (jeton ABVIEW_ANNONCES_TOKEN), le lecteur du Pi relève et marque lue (jeton d'administration)
+router.post('/annonces', annoncesController.ajouter.bind(annoncesController))
+router.get('/annonces', annoncesController.enAttente.bind(annoncesController))
+router.post('/annonces/:id/lue', annoncesController.lue.bind(annoncesController))
 
 // Photos (module Photos) : tirage au hasard dans abflow, et fichiers relayés
 router.get('/photos/aleatoires', photosController.aleatoires.bind(photosController))

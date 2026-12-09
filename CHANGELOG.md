@@ -10,6 +10,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Ajouté
+- **Annonces vocales (webhook)** : un service externe dépose un texte (`POST /annonces`, 300 caractères au plus, priorité normale ou haute, valable 10 s à 24 h, 600 s par défaut) avec son propre jeton `ABVIEW_ANNONCES_TOKEN`, qui ne donne aucun autre droit. Le lecteur du Pi relève les annonces à dire (`GET /annonces`) et les marque lues (`POST /annonces/:id/lue`) avec le jeton d'administration. Une clé facultative évite les doublons quand l'émetteur réessaie ; au-delà de 50 annonces en attente, le dépôt est refusé (429). La file survit au redémarrage. nginx relaie la nouvelle route. Le lecteur sur le Pi (Piper) reste à écrire
 - **Module QR code** : un texte (adresse, Wi-Fi) devient un QR code, points sombres sur fond clair dans les deux thèmes, plusieurs exemplaires possibles (trois au plus)
 - **Module compte à rebours** : les jours restants jusqu'à une date, « C'est aujourd'hui ! » le jour même, « Terminé » ensuite, mis à jour chaque minuit
 
@@ -21,6 +22,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **cross-spawn 7.1.2** (client) et **minimatch 11.0.10** (client et serveur) : failles corrigées
 
 ### Modifié
+- **Plus de Doppler** : les secrets viennent d'un fichier `.env` à côté du compose (`.env.example` liste toutes les variables). `make run`, `make prod` et `make get-token` ne passent plus par Doppler ; `make get-token` écrit `GOOGLE_REFRESH_TOKEN` dans `.env`. `GOOGLE_ACCESS_TOKEN`, que le serveur ne lisait pas, et `server/scripts/refresh_token.ts` sont retirés
 - **Racine du dépôt rangée** : documents sous `docs/` (dont `specs/` et `TODO`), fichiers Docker sous `docker/`, scripts sous `scripts/` ; le `package.json` de la racine est retiré
 - **Fenêtre de rappel** : refaite avec les jetons de la refonte (titre en grand, heure en accent, lieu, description, barre de progression fine), sans libellé « Rappel », et le voile derrière est léger pour garder l'écran lisible, jour et nuit
 - **Récap annuel** : il suit le tableau de bord. Chaque module présent donne ses diapositives (agenda : événements ; tâches : tâches puis utilisateurs ; météo : climat), un module absent n'en donne pas, et une même diapositive n'apparaît qu'une fois même si le module est placé plusieurs fois. La liste est figée à l'ouverture du récap. Photos, QR code et compte à rebours n'ont pas de récap

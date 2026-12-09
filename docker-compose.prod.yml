@@ -32,12 +32,11 @@ services:
             # Statistiques et archives du récap annuel : dans le volume ./donnees, gardées entre deux mises à jour de l'image
             - RECAP_DIR=/app/donnees/recap
             - LOG_LEVEL=info
-            - APP_KEY=${APP_KEY:?APP_KEY manquant (Doppler, projet abview)}
+            - APP_KEY=${APP_KEY:?APP_KEY manquant (à définir dans le fichier .env à côté de ce compose)}
             - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
             - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
             - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
             - GOOGLE_REFRESH_TOKEN=${GOOGLE_REFRESH_TOKEN}
-            - GOOGLE_ACCESS_TOKEN=${GOOGLE_ACCESS_TOKEN}
             # Clé Visual Crossing : VISUAL_CROSSING_API_KEY, ou l'ancien nom OPENWEATHER_API_KEY tant que le secret n'est pas renommé
             - VISUAL_CROSSING_API_KEY=${VISUAL_CROSSING_API_KEY:-${OPENWEATHER_API_KEY:-}}
             - WEATHER_LOCATION=${WEATHER_LOCATION:-saint just saint rambert}
@@ -46,6 +45,8 @@ services:
             - ABFLOW_API_KEY=${ABFLOW_API_KEY:-}
             # Jeton d'écriture des configurations de l'écran ; vide = écriture coupée (la lecture reste libre)
             - ABVIEW_ADMIN_TOKEN=${ABVIEW_ADMIN_TOKEN:-}
+            # Annonces vocales : jeton du service qui dépose les annonces (ne peut rien d'autre) ; vide = dépôt coupé (503)
+            - ABVIEW_ANNONCES_TOKEN=${ABVIEW_ANNONCES_TOKEN:-}
         restart: unless-stopped
         mem_limit: 384m
         healthcheck:

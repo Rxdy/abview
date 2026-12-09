@@ -50,7 +50,7 @@ docker-compose -f docker-compose.prod.yml ps
 ```
 
 ### Variables d'Environnement Requises
-Créer un fichier `.env` ou définir les variables :
+Créer un fichier `.env` dans le dossier du compose (à partir de `.env.example` : `cp .env.example .env`, permissions 600), avec au minimum les variables ci-dessous. `.env.example` liste aussi les variables facultatives (`ABVIEW_ADMIN_TOKEN`, `ABVIEW_ANNONCES_TOKEN`, `ABFLOW_URL`, `ABFLOW_API_KEY`) : sans elles l'application démarre, mais sans écriture d'administration, sans annonces et sans photos.
 
 ```bash
 # Application
@@ -69,7 +69,6 @@ GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
 GOOGLE_REDIRECT_URI=your-google-redirect-uri
 GOOGLE_REFRESH_TOKEN=your-google-refresh-token
-GOOGLE_ACCESS_TOKEN=your-google-access-token
 
 # OpenWeather
 VISUAL_CROSSING_API_KEY=your-visual-crossing-api-key   # ancien nom accepté : OPENWEATHER_API_KEY
