@@ -72,6 +72,8 @@ services:
             - ABVIEW_ADMIN_TOKEN=${ABVIEW_ADMIN_TOKEN:-}
             - SPEAK_WEBHOOK_URL=http://speak:3001/webhook/joue
             - SPEAK_WEBHOOK_SECRET=${SPEAK_WEBHOOK_SECRET:-}
+            # Point d'accès interne de speak qui rend le vocal d'une clé (même secret que le webhook)
+            - SPEAK_AUDIO_URL=http://speak:3001
             # Carte USB visée par son nom, pas par son numéro (à vérifier sur le Pi : aplay -L)
             - AUDIO_PERIPHERIQUE=${AUDIO_PERIPHERIQUE:-plughw:CARD=Audio,DEV=0}
         devices:
