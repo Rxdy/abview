@@ -20,6 +20,7 @@ import tempfile
 import struct
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 import wave
@@ -30,7 +31,13 @@ PREFIXE_SPEAK = "speak:"
 MARGE_EXPIRATION_S = 60
 ATTENTE_MAX_S = 30
 ESSAIS_MAX = 3
+DUREE_VOCAL_MAX_S = 30  # un vocal est coupé à 30 s, quelle que soit sa durée réelle
+TAILLE_VOCAL_MAX = 5 * 1024 * 1024  # garde-fou mémoire (speak limite à environ 1 Mo)
 VIVANT = "/tmp/vivant"
+
+
+class VocalIndisponible(OSError):
+    """speak ne rend pas le vocal (injoignable, 5xx) : l'annonce reste non lue, sans être comptée en échec de lecture."""
 
 
 def journal(**champs):
@@ -45,6 +52,8 @@ class Config:
         self.jeton_admin = env.get("ABVIEW_ADMIN_TOKEN", "")
         self.webhook_url = env.get("SPEAK_WEBHOOK_URL", "http://speak:3001/webhook/joue")
         self.webhook_secret = env.get("SPEAK_WEBHOOK_SECRET", "")
+        # Point d'accès interne de speak qui rend le vocal d'une clé (F19) : réseau Docker seulement
+        self.speak_url = env.get("SPEAK_AUDIO_URL", "http://speak:3001").rstrip("/")
         self.voix = env.get("PIPER_VOIX", "/voix/voix.onnx")
         self.peripherique = env.get("AUDIO_PERIPHERIQUE", "plughw:CARD=Audio,DEV=0")
         self.carillon = env.get("CARILLON", "1") != "0"  # petit son avant la voix ; CARILLON=0 pour le couper
@@ -76,6 +85,26 @@ def http(methode, url, entetes=None, corps=None, delai=10):
         return statut, json.loads(brut) if brut else None
     except ValueError:
         return statut, None
+
+
+def signer_audio(secret, horodatage, identifiant, chemin):
+    """HMAC-SHA256 hex de « audio.horodatage.identifiant.chemin » : même calcul que speak (signerAudio dans webhook.ts)."""
+    message = f"audio.{horodatage}.{identifiant}.{chemin}".encode("utf-8")
+    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def http_octets(url, entetes=None, delai=15):
+    """GET binaire, lu en mémoire (jamais sur disque). Renvoie (statut, octets). Une erreur réseau lève OSError."""
+    requete = urllib.request.Request(url, method="GET", headers=entetes or {})
+    try:
+        with urllib.request.urlopen(requete, timeout=delai) as r:
+            brut = r.read(TAILLE_VOCAL_MAX + 1)
+            statut = r.status
+    except urllib.error.HTTPError as e:
+        return e.code, b""
+    if len(brut) > TAILLE_VOCAL_MAX:
+        raise OSError("vocal trop volumineux")
+    return statut, brut
 
 
 def ecrire_carillon(chemin, cadence=22050):
@@ -113,11 +142,31 @@ def jouer_piper(config, texte):
         subprocess.run(["aplay", "-q", "-D", config.peripherique, wav], check=True, timeout=300)
 
 
+def jouer_vocal(config, octets):
+    """Décode le vocal (WebM/Opus, MP4, OGG…) avec ffmpeg, coupé à 30 s, puis le joue sur la carte USB.
+    Tout reste en mémoire : ni fichier temporaire, ni écriture disque (cahier des charges speak, N7)."""
+    # memfd : un fichier anonyme en mémoire, que ffmpeg peut parcourir (un MP4 dont l'index est en fin de fichier
+    # ne se lit pas depuis un tube) ; jamais écrit sur disque.
+    fd = os.memfd_create("vocal")
+    try:
+        with open(fd, "wb", closefd=False) as f:
+            f.write(octets)
+        wav = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", f"/proc/self/fd/{fd}", "-t", str(DUREE_VOCAL_MAX_S), "-vn", "-f", "wav", "pipe:1"],
+            check=True, timeout=60, capture_output=True, pass_fds=(fd,),
+        ).stdout
+    finally:
+        os.close(fd)
+    subprocess.run(["aplay", "-q", "-D", config.peripherique, "-"], input=wav, check=True, timeout=DUREE_VOCAL_MAX_S + 30)
+
+
 class Lecteur:
-    def __init__(self, config, http_=http, jouer=jouer_piper, attendre=time.sleep, maintenant=time.time):
+    def __init__(self, config, http_=http, jouer=jouer_piper, attendre=time.sleep, maintenant=time.time, audio=http_octets, vocal=jouer_vocal):
         self.config = config
         self.http = http_
         self.jouer = jouer
+        self.audio = audio
+        self.vocal = vocal
         self.attendre = attendre
         self.maintenant = maintenant
         self.joues = {}  # id -> instant du prochain essai de « lue » (déjà lue à voix haute et notifiée)
@@ -184,6 +233,28 @@ class Lecteur:
         del self.webhooks[identifiant]
         return True
 
+    def recuperer_vocal(self, cle):
+        """Le vocal de la clé, ou None s'il n'existe plus (404 : déjà joué, expiré, speak redémarré). Autre échec : exception."""
+        chemin = "/audio/" + urllib.parse.quote(cle, safe="")  # signé tel qu'envoyé
+        horodatage = int(self.maintenant())
+        identifiant = uuid.uuid4().hex
+        entetes = {
+            "x-speak-horodatage": str(horodatage),
+            "x-speak-id": identifiant,
+            "x-speak-signature": signer_audio(self.config.webhook_secret, horodatage, identifiant, chemin),
+        }
+        try:
+            statut, octets = self.audio(self.config.speak_url + chemin, entetes)
+        except VocalIndisponible:
+            raise
+        except OSError as e:
+            raise VocalIndisponible(type(e).__name__) from e
+        if statut == 200 and octets:
+            return octets
+        if statut == 404:
+            return None
+        raise VocalIndisponible(f"GET /audio : statut {statut}")
+
     def marquer_lue(self, identifiant):
         """200 ou 404 (annonce déjà expirée) : terminé."""
         statut, _ = self.http("POST", f"{self.config.url}/annonces/{identifiant}/lue", self._admin())
@@ -207,13 +278,30 @@ class Lecteur:
                 # surtout pas pendant le silence nocturne calculé par speak (F14).
                 journal(evenement="expiree_sans_lecture", id=identifiant)
             else:
-                # Ordre voulu : l'écran se réveille et montre la modale, puis la voix
-                if self.signaler_dite(identifiant):
-                    self.attendre(self.config.delai_affichage)
-                self.jouer(self.config, annonce["texte"])
-                self.lectures += 1
                 cle = annonce.get("cle")
-                if isinstance(cle, str) and cle.startswith(PREFIXE_SPEAK):
+                de_speak = isinstance(cle, str) and cle.startswith(PREFIXE_SPEAK)
+                # Le vocal est récupéré avant de parler : s'il manque (404), on ne dit pas « Message de X » dans le vide,
+                # et sans « joué » : speak le garde « expiré ». Une panne de speak laisse l'annonce non lue, sans rien dire.
+                vocal = self.recuperer_vocal(cle) if de_speak else None
+                if de_speak and vocal is None:
+                    journal(evenement="vocal_introuvable", id=identifiant)
+                    de_speak = False  # ni voix, ni webhook : l'annonce est seulement marquée lue plus bas
+                    muette = True
+                else:
+                    muette = False
+                if not muette:
+                    # Ordre voulu : l'écran se réveille et montre la modale, puis la voix
+                    if self.signaler_dite(identifiant):
+                        self.attendre(self.config.delai_affichage)
+                    self.jouer(self.config, annonce["texte"])
+                    if vocal is not None:
+                        # Un vocal illisible ne doit pas répéter le préfixe à chaque tour : « joué » est tout de même envoyé.
+                        try:
+                            self.vocal(self.config, vocal)
+                        except Exception as e:  # noqa: BLE001
+                            journal(evenement="vocal_illisible", id=identifiant, erreur=type(e).__name__)
+                    self.lectures += 1
+                if de_speak:
                     try:
                         expire = datetime.fromisoformat(annonce["expireLe"]).timestamp()
                     except (KeyError, ValueError, TypeError):
@@ -249,7 +337,8 @@ class Lecteur:
                 self.traiter(annonce)
             except Exception as e:  # noqa: BLE001 : texte illisible, synthèse en échec, réseau coupé…
                 journal(evenement="annonce_en_echec", id=annonce.get("id"), erreur=type(e).__name__)
-                en_echec.append(annonce.get("id"))
+                if not isinstance(e, VocalIndisponible):  # panne de speak : retentée jusqu'à l'expiration, jamais abandonnée
+                    en_echec.append(annonce.get("id"))
         # Si aucune annonce n'a pu être dite dans ce tour, la cause est probablement générale (carte son absente) :
         # on n'abandonne personne. Sinon, une annonce qui échoue ESSAIS_MAX fois est écartée pour ne plus rejouer en boucle.
         if self.lectures:

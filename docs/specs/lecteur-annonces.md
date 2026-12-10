@@ -11,7 +11,8 @@ Le lecteur est le seul consommateur de la file d'annonces (`GET /annonces`, `POS
 1. Toutes les 3 s : `GET /annonces` (ordre d'AbView : priorité haute, puis ancienneté).
 2. Pour chaque annonce : `POST /annonces/:id/dite` (l'écran réveille la veille et montre la modale), attente de `DELAI_AFFICHAGE_S` (4 s par défaut, l'écran relit toutes les 3 s), puis synthèse Piper (texte sur l'entrée standard, WAV temporaire) puis `aplay -D <carte USB>`.
 3. Si la `cle` commence par `speak:` : `POST` signé sur le webhook de speak. Une nouvelle tentative a un nouvel identifiant. Les annonces sans clé ou d'un autre producteur ne déclenchent aucun webhook.
-4. `POST /annonces/:id/lue`, une fois speak prévenu ou le « joué » abandonné. Un 404 (annonce expirée pendant la lecture) compte comme terminé.
+4. Vocal (clé `speak:`) : avant de parler, `GET {SPEAK_AUDIO_URL}/audio/<clé>` signé (HMAC `audio.horodatage.id.chemin`, même secret que le webhook). Après le préfixe « Message de <prénom>. » dit par Piper, le vocal est décodé par ffmpeg (WebM/Opus, MP4, OGG…), **coupé à 30 s**, puis joué par `aplay`, le tout en mémoire (aucun fichier). Un 404 (déjà joué, expiré, speak redémarré) : rien n'est dit, pas de webhook (speak garde « expiré »), l'annonce est marquée lue. Une autre erreur (speak injoignable) : rien n'est dit, l'annonce reste non lue et est retentée.
+5. `POST /annonces/:id/lue`, une fois speak prévenu ou le « joué » abandonné. Un 404 (annonce expirée pendant la lecture) compte comme terminé.
 
 Un échec de synthèse ou de lecture laisse l'annonce non lue : elle est retentée au tour suivant. Une panne entre la lecture et « lue » la fait relire au redémarrage (choix du client : une double lecture rare plutôt qu'un « joué » perdu).
 
@@ -49,14 +50,15 @@ Le lecteur ne s'arrête jamais pour speak : l'annonce est dite une seule fois, p
 - Non privilégié : `/dev/snd` + `group_add: "29"`. La voix (`voix.onnx` et son `.json`) est montée en lecture seule depuis le Pi.
 - Carte USB visée par son nom (`AUDIO_PERIPHERIQUE`), jamais HDMI.
 - Petit « ding-dong » avant chaque annonce, généré par le lecteur (`CARILLON=0` pour le couper).
-- Variables : `ABVIEW_ADMIN_TOKEN`, `SPEAK_WEBHOOK_SECRET` (le lecteur refuse de démarrer sans elles).
+- Variables : `ABVIEW_ADMIN_TOKEN`, `SPEAK_WEBHOOK_SECRET`, `SPEAK_AUDIO_URL` (défaut `http://speak:3001`) (le lecteur refuse de démarrer sans elles).
 
 ## Non vérifié (à contrôler sur le Pi, test F13)
 
 - le nom exact de la carte USB (`aplay -L`) et la présence de `voix.onnx.json` à côté de la voix ;
 - la compatibilité de la voix du Pi avec `piper-tts` 1.9.0 ;
 - la charge du processeur pendant une synthèse ;
-- le groupe `audio` = 29 sur l'hôte.
+- le groupe `audio` = 29 sur l'hôte ;
+- le décodage ffmpeg d'un vrai vocal de téléphone (WebM/Opus Android, MP4/AAC iPhone) et la lecture sur la carte USB.
 
 ## Tests
 

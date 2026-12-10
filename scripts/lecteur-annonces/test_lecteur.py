@@ -25,11 +25,28 @@ class Monde:
         self.evenements = []
         self.chrono = []  # ordre dite / attente / jouer, à part des évenements pour ne pas changer les autres tests
         self.dite = 200
+        self.audio_statut = 200
+        self.vocal_echec = False
+        self.sons = []  # récupération et lecture du vocal, à part des évenements
         self.non_lues = list(annonces)
         self.webhook = webhook if webhook is not None else [200]
         self.lue = lue
         self.t = 1_000_000.0
         self.lu_a_voix_haute = []
+
+    def vocal(self, config, octets):
+        self.sons.append("vocal")
+        self.chrono.append("vocal")
+        if self.vocal_echec:
+            raise subprocess.CalledProcessError(1, "ffmpeg")
+        self.vocal_joue = octets
+
+    def audio(self, url, entetes=None, delai=15):
+        self.sons.append("audio")
+        self.dernier_audio = (url, entetes)
+        if self.audio_statut == "reseau":
+            raise OSError("injoignable")
+        return self.audio_statut, (b"OCTETS" if self.audio_statut == 200 else b"")
 
     def jouer(self, config, texte):
         self.lu_a_voix_haute.append(texte)
@@ -69,7 +86,7 @@ class Monde:
         raise AssertionError(url)
 
     def lecteur(self):
-        return Lecteur(CONFIG, http_=self.http, jouer=self.jouer, attendre=self.attendre, maintenant=self.maintenant)
+        return Lecteur(CONFIG, http_=self.http, jouer=self.jouer, attendre=self.attendre, maintenant=self.maintenant, audio=self.audio, vocal=self.vocal)
 
 
 def tours(m, lecteur, n, pas=3.0):
@@ -84,6 +101,7 @@ class TestOrdre(unittest.TestCase):
         m = Monde([annonce()])
         m.lecteur().tour()
         self.assertEqual(m.evenements, ["jouer", "webhook", "lue"])
+        self.assertEqual(m.sons, ["audio", "vocal"])
         self.assertEqual(m.non_lues, [])
 
     def test_webhook_retente_jusqu_au_succes_avant_lue(self):
@@ -318,6 +336,67 @@ class TestAffichageAvantLaVoix(unittest.TestCase):
     def test_delai_reglable(self):
         self.assertEqual(Config({"DELAI_AFFICHAGE_S": "6"}).delai_affichage, 6.0)
         self.assertEqual(CONFIG.delai_affichage, 4.0)
+
+
+
+
+class TestVocal(unittest.TestCase):
+    def test_vocal_signe_demande_puis_joue_apres_le_prefixe(self):
+        m = Monde([annonce(cle="speak:abc")])
+        m.lecteur().tour()
+        url, entetes = m.dernier_audio
+        self.assertEqual(url, "http://speak:3001/audio/speak%3Aabc")
+        attendu = lecteur.signer_audio("secret-de-test", entetes["x-speak-horodatage"], entetes["x-speak-id"], "/audio/speak%3Aabc")
+        self.assertEqual(entetes["x-speak-signature"], attendu)
+        self.assertEqual(m.vocal_joue, b"OCTETS")
+        self.assertEqual([c for c in m.chrono if c in ("jouer", "vocal")], ["jouer", "vocal"])
+
+    def test_vocal_illisible_n_est_pas_rejoue_en_boucle(self):
+        m = Monde([annonce()])
+        m.vocal_echec = True
+        m.lecteur().tour()
+        self.assertEqual(m.lu_a_voix_haute.__len__(), 1)
+        self.assertEqual(m.evenements, ["jouer", "webhook", "lue"])
+        self.assertEqual(m.non_lues, [])
+
+    def test_panne_de_speak_n_abandonne_jamais_l_annonce(self):
+        m = Monde([annonce(id_="a1"), annonce(id_="b1", cle="agenda:1")])
+        m.audio_statut = "reseau"
+        lec = m.lecteur()
+        tours(m, lec, 6)
+        self.assertEqual([a["id"] for a in m.non_lues], ["a1"])
+
+    def test_vocal_introuvable_marque_lue_sans_voix_ni_webhook(self):
+        m = Monde([annonce()])
+        m.audio_statut = 404
+        m.lecteur().tour()
+        self.assertEqual(m.evenements, ["lue"])
+        self.assertEqual(m.sons, ["audio"])
+
+    def test_speak_en_panne_laisse_l_annonce_non_lue_et_silencieuse(self):
+        m = Monde([annonce()])
+        m.audio_statut = "reseau"
+        m.lecteur().tour()
+        self.assertEqual(m.evenements, [])
+        self.assertEqual(m.sons, ["audio"])
+        self.assertEqual(len(m.non_lues), 1)
+
+    def test_annonce_sans_cle_speak_ne_demande_pas_de_vocal(self):
+        m = Monde([annonce(cle="agenda:1")])
+        m.lecteur().tour()
+        self.assertEqual(m.evenements, ["jouer", "lue"])
+
+
+class TestSignatureAudio(unittest.TestCase):
+    def test_signature_identique_a_celle_de_speak(self):
+        # Valeur calculée avec createHmac de Node sur « audio.1000000.id-fixe./audio/speak%3Aabc » (signerAudio de speak)
+        self.assertEqual(
+            lecteur.signer_audio("secret-de-test", 1000000, "id-fixe", "/audio/speak%3Aabc"),
+            "2cba9b08ecc3e43653a1a701c72133eaa02b4826cc17df99c8b48c05ab431594",
+        )
+
+    def test_signer_audio_distinct_du_webhook(self):
+        self.assertNotEqual(lecteur.signer_audio("s", 1, "i", "/audio/x"), lecteur.signer("s", 1, "i", "/audio/x"))
 
 
 if __name__ == "__main__":
