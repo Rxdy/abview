@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { useCalendarStore } from './calendarStore';
+import { useDashboardStore } from './dashboardStore';
 
 interface Notification {
   event: any;
@@ -76,6 +77,8 @@ export const useNotificationsStore = defineStore('notifications', {
     },
     showNotification(event: any, type: '1h' | '30min') {
       const notification: Notification = { event, type, shown: true };
+      // Un rappel qui sonne réveille l'écran, comme une personne détectée devant
+      useDashboardStore().reveiller();
       // Une modale est déjà ouverte : on garde ce rappel pour après sa fermeture au lieu de l'écraser
       if (this.isModalVisible) {
         this.enAttente.push(notification);
@@ -85,6 +88,7 @@ export const useNotificationsStore = defineStore('notifications', {
       this.isModalVisible = true;
     },
     closeNotification() {
+      useDashboardStore().reveiller();
       this.isModalVisible = false;
       this.currentNotification = null;
       const suivante = this.enAttente.shift();
