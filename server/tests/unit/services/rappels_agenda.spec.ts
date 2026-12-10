@@ -2,7 +2,7 @@ import { test } from '@japa/runner'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import AnnoncesService from '#services/annonces'
+import AnnoncesService, { ErreurAnnonce } from '#services/annonces'
 import RappelsAgenda, { direHeure, rappelsDus } from '#services/rappels_agenda'
 import type { Event } from '#services/calendar'
 
@@ -135,6 +135,28 @@ test.group('Rappels d’agenda (annonces vocales)', () => {
       if (ancien === undefined) delete process.env.DONNEES_DIR
       else process.env.DONNEES_DIR = ancien
       fs.rmSync(dossier, { recursive: true, force: true })
+    }
+  })
+
+  test('une file pleine ne bloque pas : le rappel est réessayé au tour suivant', async ({
+    assert,
+  }) => {
+    const avertissements: string[] = []
+    const avertir = console.warn
+    console.warn = (...args: unknown[]) => void avertissements.push(args.join(' '))
+    try {
+      const plein = {
+        ajouter: () => {
+          throw new ErreurAnnonce(429, 'File pleine')
+        },
+        retirerEnAttente: () => 0,
+      } as unknown as AnnoncesService
+      const rappels = new RappelsAgenda({ listEvents: async () => [evenement({})] }, plein)
+      assert.equal(await rappels.verifier(a('17:10')), 0)
+      assert.lengthOf(avertissements, 1)
+      assert.notInclude(avertissements[0], 'PAP') // jamais le texte de l'annonce
+    } finally {
+      console.warn = avertir
     }
   })
 })
