@@ -3,6 +3,7 @@ import server from '@adonisjs/core/services/server'
 import WeatherService from '#services/weather'
 import StatsService from '#services/stats'
 import GoogleCalendarService from '#services/calendar'
+import RappelsAgenda from '#services/rappels_agenda'
 
 /**
  * Error handler
@@ -42,3 +43,11 @@ StatsService.startArchivingCheck()
  * Start events archiving check (agenda de l'année qui se termine, pour le récap annuel)
  */
 GoogleCalendarService.startArchivingCheck()
+
+/**
+ * Rappels d'agenda : déposés dans la file d'annonces (voix du lecteur + modale de l'écran).
+ * Seulement avec un jeton de dépôt réglé, comme le reste des annonces.
+ */
+if (process.env.ABVIEW_ANNONCES_TOKEN) {
+  RappelsAgenda.demarrer()
+}

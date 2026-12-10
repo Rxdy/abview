@@ -49,4 +49,17 @@ export default class AnnoncesController {
     if (!annonce) return ctx.response.status(404).json({ error: 'Annonce inconnue ou périmée' })
     return ctx.response.json(annonce)
   }
+
+  /** POST /annonces/:id/dite : le lecteur commence à la dire (l'écran affiche alors la modale). 404 si inconnue ou périmée. */
+  public async dite(ctx: HttpContext) {
+    if (!autoriser(ctx)) return
+    const annonce = service.marquerDite(ctx.params.id)
+    if (!annonce) return ctx.response.status(404).json({ error: 'Annonce inconnue ou périmée' })
+    return ctx.response.json(annonce)
+  }
+
+  /** GET /annonces/affichage : lecture libre (l'écran). Seulement les annonces en train d'être dites, sans clé ni historique. */
+  public async affichage({ response }: HttpContext) {
+    return response.json({ annonces: service.affichage() })
+  }
 }

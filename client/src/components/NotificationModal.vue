@@ -2,13 +2,13 @@
   <div class="notification-modal" v-if="isVisible && event" :key="numeroAffichage">
     <div class="modal-content" role="alert">
       <h2>{{ event.title }}</h2>
-      <p class="heure num">
+      <p v-if="event.startTime" class="heure num">
         {{ event.startTime }}<span v-if="event.endTime"> - {{ event.endTime }}</span>
       </p>
       <p v-if="event.location" class="lieu">{{ event.location }}</p>
       <p v-if="description" class="description">{{ description }}</p>
       <div class="progress-bar">
-        <div class="progress-fill"></div>
+        <div class="progress-fill" :style="{ animationDuration: `${duree}s` }"></div>
       </div>
       <span class="countdown-text num">{{ secondsLeft }}s</span>
     </div>
@@ -25,6 +25,8 @@ interface Event {
   endTime?: string;
   description?: string;
   location?: string;
+  /** Durée d'affichage en secondes (20 par défaut ; une annonce vocale reste plus longtemps, le temps de la voix) */
+  dureeS?: number;
 }
 
 const props = defineProps<{
@@ -40,6 +42,7 @@ const emit = defineEmits<{
 // La description vient de Google Agenda : toujours affichée comme du texte (jamais comme du HTML)
 const description = computed(() => texteDescription(props.event?.description));
 const DUREE_AFFICHAGE_S = 20;
+const duree = computed(() => props.event?.dureeS ?? DUREE_AFFICHAGE_S);
 const secondsLeft = ref(DUREE_AFFICHAGE_S);
 // Change à chaque rappel affiché : recrée la barre de progression (l'animation CSS repart de zéro)
 const numeroAffichage = ref(0);
@@ -60,7 +63,7 @@ watch(
     arreter();
     if (!visible) return;
     numeroAffichage.value++;
-    secondsLeft.value = DUREE_AFFICHAGE_S;
+    secondsLeft.value = duree.value;
     interval = setInterval(() => {
       secondsLeft.value--;
       if (secondsLeft.value <= 0) {

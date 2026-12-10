@@ -59,5 +59,37 @@ services:
             # Configurations de l'écran (favorites) : gardées entre deux mises à jour de l'image
             - ./donnees:/app/donnees
 
+    # Lecteur d'annonces vocales (Piper) : relève les annonces, les lit sur la carte USB, prévient speak, les marque lues.
+    # Non privilégié : seulement /dev/snd et le groupe audio (numéro 29 sur le Pi). Voix montée en lecture seule.
+    lecteur:
+        image: ghcr.io/rxdy/abview/lecteur:latest
+        labels:
+            - "com.centurylinklabs.watchtower.enable=true"
+        environment:
+            - TZ=Europe/Paris
+            - ABVIEW_URL=http://backend:3333
+            # Seul le lecteur détient le jeton d'administration (speak n'a que le jeton des annonces)
+            - ABVIEW_ADMIN_TOKEN=${ABVIEW_ADMIN_TOKEN:-}
+            - SPEAK_WEBHOOK_URL=http://speak:3001/webhook/joue
+            - SPEAK_WEBHOOK_SECRET=${SPEAK_WEBHOOK_SECRET:-}
+            # Carte USB visée par son nom, pas par son numéro (à vérifier sur le Pi : aplay -L)
+            - AUDIO_PERIPHERIQUE=${AUDIO_PERIPHERIQUE:-plughw:CARD=Audio,DEV=0}
+        devices:
+            - /dev/snd:/dev/snd
+        group_add:
+            - "29"
+        volumes:
+            - ${PIPER_VOIX_FICHIER:-/home/rudya/piper/voix.onnx}:/voix/voix.onnx:ro
+            - ${PIPER_VOIX_FICHIER:-/home/rudya/piper/voix.onnx}.json:/voix/voix.onnx.json:ro
+        restart: unless-stopped
+        mem_limit: 512m
+        healthcheck:
+            test: ["CMD", "sh", "-c", "test -n \"$(find /tmp/vivant -mmin -15 2>/dev/null)\""]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+        networks:
+            - default
+
 networks:
     default: {}
