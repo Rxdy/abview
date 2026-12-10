@@ -366,6 +366,8 @@ describe('AnnualRecapWrapper', () => {
       await wrapper.vm.$nextTick()
 
       expect(wrapper.vm.isVisible).toBe(true)
+      // La page a été ouverte l'année d'avant : le titre raconte bien l'année qui vient de se terminer
+      expect(wrapper.find('h1').text()).toContain(`Rétrospective ${year}`)
     })
 
     it('un récap en cours n’est pas masqué quand la fenêtre de 2 minutes se termine', async () => {

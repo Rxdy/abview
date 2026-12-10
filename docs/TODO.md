@@ -1,68 +1,32 @@
-# TODO.md - Gestion des Tâches
+# TODO.md - Suivi des tâches
 
-Ce fichier sert à suivre les tâches en cours, les améliorations à apporter, et les éléments à prioriser pour le développement du projet AbView.
+Ce fichier ne garde que ce qui reste à faire. L'historique de ce qui est livré est dans `CHANGELOG.md` ; le détail du travail en cours est dans `docs/PENDING_WORK.md`.
 
-## ✅ Tâches Terminées
+*Dernière mise à jour : 7 décembre 2026.*
 
-### Récemment Implémentées
-- [x] Masquer les outils de développement en production (raccourcis clavier et variables globales)
-- [x] Corriger l'affichage des dates pour les événements all-day (pas de plage de dates)
-- [x] Afficher les lieux uniquement pour les événements timed avec lieu
-- [x] Ajuster le scroll horizontal des tâches lors des changements de nombre de listes
-- [x] Créer et appliquer les DEV_GUIDELINES
-- [x] Supprimer les références au starter v2 des guidelines
-- [x] Corriger le background de la météo actuelle en mode clair
-- [x] Réduire la durée des timers verticaux à 10 secondes et améliorer la fluidité
+## Avant le 1er janvier 2027 (récap annuel)
 
-## 🔄 Tâches en Cours
+- [ ] Répétition générale sur le Pi : ouvrir `http://<le Pi>/?recap` avec les archives de l'année précédente, vérifier l'enchaînement des diapositives, le titre de l'année et la fermeture
+- [ ] Le 31 décembre, vérifier que les archives de 2026 se créent (`/app/donnees/recap/` : `events-2026.json`, `yearly-stats-2026.json`, `weather-yearly-stats-2026.json`)
+- [ ] Le 1er janvier, lire les journaux du serveur : une alerte « Recap : pas de … » indique quelle source est vide
 
-### Améliorations Fonctionnelles
-- [ ] Optimiser les performances de rendu des événements
-- [x] Améliorer la gestion des erreurs réseau
-- [ ] Ajouter des tests unitaires pour les composants critiques
+## À faire
 
-### Maintenance
-- [ ] Nettoyer les logs temporaires et variables de debug
-- [ ] Mettre à jour les dépendances
-- [ ] Vérifier la compatibilité navigateurs
+- [ ] Visuel jour/nuit du récap
+- [ ] Rappels à l'écran : les réactiver (`RAPPELS_VISUELS_ACTIFS` dans `client/src/config/rappels.ts`) quand le rappel sonore existe
+- [ ] Fusionner `sharp` dans `main` (capteur de présence)
+- [ ] Synchronisation horaire en conditions réelles : un Pi sans réseau qui démarre avec une heure fausse l'affiche telle quelle (vérifier `timesyncd` ou `chrony` sur le Pi)
+- [ ] Archivage du 31 décembre : le contrôle part d'une heure qui dérive (toutes les 24 h depuis le démarrage du serveur) ; ce qui change après cette heure manque au récap
 
-## 📋 Tâches à Prioriser
+## Idées
 
-### Technique
-- [x] Implémenter un système de cache pour les données météo (cache serveur de 5 min)
-- [ ] Configurer les notifications push (si applicable)
+- [ ] Calendrier : `allEvents` renvoie un nouveau tableau à chaque lecture, ce qui relance deux observateurs profonds à chaque minute ; mesurer avant de toucher
+- [ ] Vérifier la compatibilité des navigateurs (le kiosque n'utilise que Chromium)
+- [ ] Notifications push (seulement si le rappel sonore ne suffit pas)
 
-## � Audits - TODOs Prioritaires
+## Fait récemment
 
-### Événements Spéciaux (Jours Fériés & Fêtes)
-Les 12 images de fêtes existent (jour et nuit) et `holidays.spec.ts` couvre les calculs de dates.
-- [x] Pentecôte : le calcul donne le dimanche, le jour férié est le lundi (#103)
-- [x] Ajouter Mardi gras, Saint-Valentin et fête des mères ; fiabiliser les dates du Ramadan (#114)
-
-### Wrap de Fin d'Année
-- [ ] Vérifier que l'API /recap retourne bien toutes les données requises (events, tasks, weather)
-- [ ] Ajouter fallback si données manquantes pour certains modules
-- [ ] Tester l'affichage en conditions réelles (date forcée avec de vraies données), puis le 1er janvier 2027
-- [ ] Ajouter logs de debug pour diagnostiquer les données manquantes
-- [x] Implémenter système de sauvegarde automatique des données toute l'année (archivage côté serveur)
-- [ ] Ajouter vérification d'intégrité des données avant affichage
-
-## �🐛 Bugs à Corriger
-
-- [x] Vérifier l'affichage des événements multi-jours
-- [ ] Tester la synchronisation horaire en conditions réelles
-
-## 📝 Notes et Idées
-
-- Consulter régulièrement ce fichier pour prioriser les tâches
-- Créer des specs pour les nouvelles fonctionnalités substantielles
-- Respecter les DEV_GUIDELINES pour chaque développement
-
-## 🔄 Revue Régulière
-
-- [ ] Revue hebdomadaire des tâches (chaque lundi)
-- [ ] Nettoyage des tâches terminées (mensuel)
-
----
-
-*Dernière mise à jour: 30 janvier 2026*
+- [x] Récap annuel : suit les modules du tableau de bord, relit l'année à chaque ouverture, valide les données reçues, journalise la source vide
+- [x] Journaux de débogage retirés (météo, tâches, récap) ; plus de titres de tâches dans les journaux du serveur
+- [x] Schémas BPMN à jour (`docs/bpmn/`)
+- [x] Gestion des erreurs réseau, cache météo, archivage de fin d'année, fêtes et jours fériés (voir `CHANGELOG.md`)

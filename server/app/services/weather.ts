@@ -75,7 +75,6 @@ export default class WeatherService {
         const url = `${this.baseUrl}/${encodeURIComponent(this.location)}?unitGroup=metric&key=${this.apiKey}&contentType=json`
         const response = await axios.get(url)
         const data = response.data
-        console.log('Nouvelles données récupérées:', data)
 
         const current = {
           datetime: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
@@ -130,7 +129,11 @@ export default class WeatherService {
           this.statsService.recordWeatherDay(forecast[0])
         }
       } catch (error) {
-        console.error('Erreur récupération météo:', error)
+        // Jamais l'objet d'erreur entier : celui d'axios contient l'adresse demandée, donc la clé de l'API
+        console.error(
+          'Erreur récupération météo :',
+          error instanceof Error ? error.message : 'erreur inconnue'
+        )
         this.lastFailure = now
       }
     }

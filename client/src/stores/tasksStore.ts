@@ -30,9 +30,6 @@ export const useTasksStore = defineStore('tasks', {
         if (newHash !== this.lastHash) {
           this.tasks = result.tasks;
           this.lastHash = newHash;
-          console.log('Tasks updated');
-        } else {
-          console.log('Tasks unchanged');
         }
         // Toujours mettre à jour lastRefresh avec le datetime du serveur (APIs Google)
         if (result.lastRefresh) {
