@@ -37,8 +37,17 @@ test.group('Rappels d’agenda (annonces vocales)', () => {
     assert.equal(une[0].texte, 'Rappel : Rendez vous PAP, à 18 heures, dans une heure.')
     const demi = rappelsDus(e, a('17:40'))
     assert.match(demi[0].cle, /:30min$/)
-    assert.include(demi[0].texte, 'dans 30 minutes')
+    assert.include(demi[0].texte, 'dans 20 minutes')
     assert.lengthOf(rappelsDus(e, a('18:05')), 0) // déjà commencé
+  })
+
+  test('le rappel « 30 min » dit le délai réel quand il reste moins de 30 minutes', ({
+    assert,
+  }) => {
+    const e = [evenement({})] // 18 h
+    assert.include(rappelsDus(e, a('17:40'))[0].texte, 'dans 20 minutes')
+    assert.include(rappelsDus(e, a('17:53'))[0].texte, 'dans 7 minutes')
+    assert.include(rappelsDus(e, a('17:59'))[0].texte, 'dans 1 minute.')
   })
 
   test('ni poste de travail, ni périscolaire, ni journée entière', ({ assert }) => {
@@ -71,7 +80,7 @@ test.group('Rappels d’agenda (annonces vocales)', () => {
     assert.lengthOf(rappelsDus([p], a('18:30')), 0)
     const une = rappelsDus([p], a('19:05'))
     assert.equal(une[0].texte, 'Rappel : Poubelle, Jaune, à 20 heures, dans une heure.')
-    assert.include(rappelsDus([p], a('19:35'))[0].texte, 'dans 30 minutes')
+    assert.include(rappelsDus([p], a('19:35'))[0].texte, 'dans 25 minutes')
   })
 
   test('un événement déplacé est rappelé à sa nouvelle heure (nouvelle clé)', ({ assert }) => {

@@ -26,7 +26,7 @@ Ordre voulu : annonce déclenchée, veille retirée, modale affichée, puis voix
 ## Rappels d'agenda
 
 Le serveur dépose lui-même les rappels dans la file (`app/services/rappels_agenda.ts`, toutes les 30 s, seulement si `ABVIEW_ANNONCES_TOKEN` est réglé) : une seule source pour la voix et la modale.
-- Événements horodatés, sauf postes de travail (`travail`), périscolaire et journées entières : « Rappel : {titre}, à {heure}, dans une heure » entre 1 h et 30 min avant, puis « … dans 30 minutes ».
+- Événements horodatés, sauf postes de travail (`travail`), périscolaire et journées entières : « Rappel : {titre}, à {heure}, dans une heure » entre 1 h et 30 min avant, puis « … dans N minutes » (N = délai réel, 30 au plus : le rappel part dès qu'il reste 30 minutes ou moins).
 - Poubelle : aucune règle propre. L'événement « Poubelle — {couleur} » de planning-relay est placé à 20 h, donc annoncé à 19 h puis 19 h 30 par la règle commune.
 - Aucun rappel de 22 h à 8 h (heure de Paris). Clé `rappel:{id}:{début}:{type}` : pas de doublon, un événement déplacé est rappelé à sa nouvelle heure.
 - Les rappels visuels de l'écran (`RAPPELS_VISUELS_ACTIFS`, coupés en attendant le buzzer) restent coupés : la modale vient désormais des annonces.

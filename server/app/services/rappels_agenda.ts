@@ -77,7 +77,10 @@ export function rappelsDus(evenements: Event[], maintenant: Date): RappelAAnnonc
     // « dans une heure » seulement s'il reste de la marge avant le rappel « 30 min » (pas deux annonces à une minute d'écart)
     else if (delai <= UNE_HEURE && delai > UNE_DEMI_HEURE + MARGE_1H) type = '1h'
     if (!type) continue
-    const quand = type === '1h' ? 'dans une heure' : 'dans 30 minutes'
+    // Le rappel « 30 min » part dès qu'il reste 30 minutes ou moins (redémarrage, événement ajouté tard) : on dit le délai réel
+    const minutes = Math.max(1, Math.round(delai / MINUTE))
+    const quand =
+      type === '1h' ? 'dans une heure' : `dans ${minutes} ${minutes > 1 ? 'minutes' : 'minute'}`
     rappels.push({
       cle: `rappel:${e.id}:${e.start}:${type}`,
       texte: `Rappel : ${titre}, à ${direHeure(debut)}, ${quand}.`,
