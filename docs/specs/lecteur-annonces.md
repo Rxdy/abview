@@ -1,6 +1,6 @@
 # Lecteur d'annonces vocales
 
-Statut : **à valider** (règle du dépôt : spec validée avant mise en production). Le besoin complet, les critères et les décisions du client sont dans le cahier des charges du service speak (`/home/rxdy/dev/speak/cahier-des-charges.md`, v8.1, validé le 10/12/2026) : F4, F4 bis, F5, F12, F15, F16, N2, N6.
+Statut : **à valider** (mis à jour le 2026-12-10 : signal « dite », modale et veille, rappels d'agenda) (règle du dépôt : spec validée avant mise en production). Le besoin complet, les critères et les décisions du client sont dans le cahier des charges du service speak (`/home/rxdy/dev/speak/cahier-des-charges.md`, v8.1, validé le 10/12/2026) : F4, F4 bis, F5, F12, F15, F16, N2, N6.
 
 ## Rôle
 
@@ -9,11 +9,27 @@ Le lecteur est le seul consommateur de la file d'annonces (`GET /annonces`, `POS
 ## Fonctionnement
 
 1. Toutes les 3 s : `GET /annonces` (ordre d'AbView : priorité haute, puis ancienneté).
-2. Pour chaque annonce : synthèse Piper (texte sur l'entrée standard, WAV temporaire) puis `aplay -D <carte USB>`.
+2. Pour chaque annonce : `POST /annonces/:id/dite` (l'écran réveille la veille et montre la modale), attente de `DELAI_AFFICHAGE_S` (4 s par défaut, l'écran relit toutes les 3 s), puis synthèse Piper (texte sur l'entrée standard, WAV temporaire) puis `aplay -D <carte USB>`.
 3. Si la `cle` commence par `speak:` : `POST` signé sur le webhook de speak. Une nouvelle tentative a un nouvel identifiant. Les annonces sans clé ou d'un autre producteur ne déclenchent aucun webhook.
 4. `POST /annonces/:id/lue`, une fois speak prévenu ou le « joué » abandonné. Un 404 (annonce expirée pendant la lecture) compte comme terminé.
 
 Un échec de synthèse ou de lecture laisse l'annonce non lue : elle est retentée au tour suivant. Une panne entre la lecture et « lue » la fait relire au redémarrage (choix du client : une double lecture rare plutôt qu'un « joué » perdu).
+
+## Écran : modale et veille
+
+Ordre voulu : annonce déclenchée, veille retirée, modale affichée, puis voix.
+- Le lecteur prévient AbView juste avant de parler (`POST /annonces/:id/dite`, jeton d'administration). Un échec de ce signal n'empêche jamais la voix.
+- L'écran relit `GET /annonces/affichage` toutes les 3 s (lecture libre, comme `/veille`). Le serveur ne rend que les annonces dont la voix a commencé depuis moins d'une minute, avec `id`, `texte`, `priorite`, `diteLe` : jamais la clé, ni les annonces non dites ou anciennes. **Le texte d'une annonce est donc lisible sans jeton, pendant une minute, par tout appareil qui joint le port 8082 du Pi.** Décision de Rudy à confirmer avant la mise en production.
+- Pour chaque annonce nouvelle, le client coupe la veille (`reveiller`) et ouvre la modale (30 s, le temps de la voix). Une annonce passe devant un rappel d'agenda affiché, qui revient après.
+- La modale et le suivi vivent dans `DashboardView` (aperçu de l'éditeur exclu).
+
+## Rappels d'agenda
+
+Le serveur dépose lui-même les rappels dans la file (`app/services/rappels_agenda.ts`, toutes les 30 s, seulement si `ABVIEW_ANNONCES_TOKEN` est réglé) : une seule source pour la voix et la modale.
+- Événements horodatés, sauf postes de travail (`travail`), périscolaire et journées entières : « Rappel : {titre}, à {heure}, dans une heure » entre 1 h et 30 min avant, puis « … dans 30 minutes ».
+- Poubelle : aucune règle propre. L'événement « Poubelle — {couleur} » de planning-relay est placé à 20 h, donc annoncé à 19 h puis 19 h 30 par la règle commune.
+- Aucun rappel de 22 h à 8 h (heure de Paris). Clé `rappel:{id}:{début}:{type}` : pas de doublon, un événement déplacé est rappelé à sa nouvelle heure.
+- Les rappels visuels de l'écran (`RAPPELS_VISUELS_ACTIFS`, coupés en attendant le buzzer) restent coupés : la modale vient désormais des annonces.
 
 ## Procédure si speak est injoignable
 

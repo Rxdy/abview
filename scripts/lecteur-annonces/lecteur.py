@@ -49,6 +49,8 @@ class Config:
         self.peripherique = env.get("AUDIO_PERIPHERIQUE", "plughw:CARD=Audio,DEV=0")
         self.carillon = env.get("CARILLON", "1") != "0"  # petit son avant la voix ; CARILLON=0 pour le couper
         self.intervalle = float(env.get("INTERVALLE_S", "3"))
+        # Temps laissé à l'écran (qui relit toutes les 3 s) pour réveiller et afficher la modale avant la voix
+        self.delai_affichage = float(env.get("DELAI_AFFICHAGE_S", "4"))
 
     def manquants(self):
         return [n for n, v in (("ABVIEW_ADMIN_TOKEN", self.jeton_admin), ("SPEAK_WEBHOOK_SECRET", self.webhook_secret)) if not v]
@@ -133,6 +135,18 @@ class Lecteur:
             raise OSError(f"GET /annonces : statut {statut}")
         return donnees.get("annonces", [])
 
+    def signaler_dite(self, identifiant):
+        """Prévient AbView que la voix va commencer : l'écran réveille la veille et affiche la modale. N'empêche jamais la lecture."""
+        try:
+            statut, _ = self.http("POST", f"{self.config.url}/annonces/{identifiant}/dite", self._admin())
+        except Exception as e:  # noqa: BLE001
+            journal(evenement="dite_en_echec", id=identifiant, erreur=type(e).__name__)
+            return False
+        if statut != 200:
+            journal(evenement="dite_refusee", id=identifiant, statut=statut)
+            return False
+        return True
+
     def prevenir_speak(self, cle):
         """Une tentative de webhook « joué » (nouvel identifiant à chaque fois). Renvoie « ok », « definitif » ou « echec »."""
         corps = json.dumps({"cle": cle}, separators=(",", ":"))
@@ -193,6 +207,9 @@ class Lecteur:
                 # surtout pas pendant le silence nocturne calculé par speak (F14).
                 journal(evenement="expiree_sans_lecture", id=identifiant)
             else:
+                # Ordre voulu : l'écran se réveille et montre la modale, puis la voix
+                if self.signaler_dite(identifiant):
+                    self.attendre(self.config.delai_affichage)
                 self.jouer(self.config, annonce["texte"])
                 self.lectures += 1
                 cle = annonce.get("cle")

@@ -23,6 +23,8 @@ class Monde:
 
     def __init__(self, annonces, webhook=None, lue=200):
         self.evenements = []
+        self.chrono = []  # ordre dite / attente / jouer, à part des évenements pour ne pas changer les autres tests
+        self.dite = 200
         self.non_lues = list(annonces)
         self.webhook = webhook if webhook is not None else [200]
         self.lue = lue
@@ -32,9 +34,11 @@ class Monde:
     def jouer(self, config, texte):
         self.lu_a_voix_haute.append(texte)
         self.evenements.append("jouer")
+        self.chrono.append("jouer")
 
     def attendre(self, s):
         self.t += s
+        self.chrono.append(("attente", s))
 
     def maintenant(self):
         return self.t
@@ -51,6 +55,11 @@ class Monde:
             if statut == "tronque":
                 raise http.client.IncompleteRead(b"")
             return statut, {}
+        if url.endswith("/dite"):
+            self.chrono.append("dite")
+            if self.dite == "reseau":
+                raise OSError("injoignable")
+            return self.dite, {}
         if url.endswith("/lue"):
             self.evenements.append("lue")
             if self.lue in (200, 404):
@@ -287,6 +296,28 @@ class TestConfig(unittest.TestCase):
 
     def test_carte_usb_par_defaut_pas_hdmi(self):
         self.assertEqual(Config({}).peripherique, "plughw:CARD=Audio,DEV=0")
+
+
+class TestAffichageAvantLaVoix(unittest.TestCase):
+    def lecteur(self, monde):
+        return Lecteur(CONFIG, http_=monde.http, jouer=monde.jouer, attendre=monde.attendre, maintenant=monde.maintenant)
+
+    def test_dite_puis_attente_puis_voix(self):
+        monde = Monde([annonce(cle=None)])
+        self.lecteur(monde).traiter(annonce(cle=None))
+        self.assertEqual(monde.chrono[:3], ["dite", ("attente", CONFIG.delai_affichage), "jouer"])
+
+    def test_la_voix_part_meme_si_dite_echoue(self):
+        for etat in (500, "reseau"):
+            monde = Monde([annonce(cle=None)])
+            monde.dite = etat
+            self.lecteur(monde).traiter(annonce(cle=None))
+            self.assertEqual(monde.lu_a_voix_haute, ["Message de Marie. Bonjour"])
+            self.assertNotIn(("attente", CONFIG.delai_affichage), monde.chrono)  # pas d'attente inutile
+
+    def test_delai_reglable(self):
+        self.assertEqual(Config({"DELAI_AFFICHAGE_S": "6"}).delai_affichage, 6.0)
+        self.assertEqual(CONFIG.delai_affichage, 4.0)
 
 
 if __name__ == "__main__":

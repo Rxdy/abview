@@ -4,12 +4,14 @@ import { useDashboardStore } from './dashboardStore';
 
 interface Notification {
   event: any;
-  type: '1h' | '30min';
+  type: '1h' | '30min' | 'annonce';
   shown: boolean;
 }
 
 const UNE_HEURE = 60 * 60 * 1000;
 const UNE_DEMI_HEURE = 30 * 60 * 1000;
+/** Durée de la modale d'une annonce : couvre la voix (carillon, texte jusqu'à 300 caractères). */
+const DUREE_ANNONCE_S = 30;
 
 /** Début d'un événement tel que l'écran le connaît (agenda : `start`, planning : `date`). */
 const debutDe = (event: any): string => event.start || event.date || '';
@@ -83,6 +85,25 @@ export const useNotificationsStore = defineStore('notifications', {
       if (this.isModalVisible) {
         this.enAttente.push(notification);
         return;
+      }
+      this.currentNotification = notification;
+      this.isModalVisible = true;
+    },
+    /**
+     * Une annonce vocale est en train d'être dite : l'écran se réveille et la modale passe devant un rappel d'agenda
+     * (celui-ci revient après). Le texte est celui que la voix lit ; la modale reste le temps de la voix.
+     */
+    afficherAnnonce(annonce: { id: string; texte: string }) {
+      useDashboardStore().reveiller();
+      const notification: Notification = {
+        event: { id: `annonce:${annonce.id}`, title: annonce.texte, startTime: '', dureeS: DUREE_ANNONCE_S },
+        type: 'annonce',
+        shown: true,
+      };
+      if (this.isModalVisible && this.currentNotification) {
+        // Une annonce déjà affichée a fini d'être dite (le lecteur les dit l'une après l'autre) : la nouvelle la remplace,
+        // sinon l'écran montrerait le texte d'avant pendant la voix suivante. Un rappel d'agenda, lui, reprend après.
+        if (this.currentNotification.type !== 'annonce') this.enAttente.unshift(this.currentNotification);
       }
       this.currentNotification = notification;
       this.isModalVisible = true;
