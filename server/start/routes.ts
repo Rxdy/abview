@@ -81,6 +81,9 @@ router.put('/veille', veilleController.regler.bind(veilleController))
 router.post('/annonces', annoncesController.ajouter.bind(annoncesController))
 router.get('/annonces', annoncesController.enAttente.bind(annoncesController))
 router.post('/annonces/:id/lue', annoncesController.lue.bind(annoncesController))
+router.post('/annonces/:id/dite', annoncesController.dite.bind(annoncesController))
+// Lecture libre pour l'écran : seulement ce qui est en train d'être dit, texte et priorité
+router.get('/annonces/affichage', annoncesController.affichage.bind(annoncesController))
 
 // Photos (module Photos) : tirage au hasard dans abflow, et fichiers relayés
 router.get('/photos/aleatoires', photosController.aleatoires.bind(photosController))

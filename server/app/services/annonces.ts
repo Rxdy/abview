@@ -13,6 +13,8 @@ export interface Annonce {
   expireLe: string
   /** Heure à laquelle le Pi l'a annoncée (ISO), null tant qu'elle attend. */
   lueLe: string | null
+  /** Heure à laquelle le Pi a commencé à la dire (ISO), null tant qu'elle n'est pas prise. L'écran affiche la modale à ce moment-là. */
+  diteLe: string | null
   /** Clé facultative de l'émetteur : un second envoi avec la même clé ne crée pas de doublon. */
   cle: string | null
 }
@@ -24,6 +26,8 @@ export const VALIDITE_DEFAUT = 600
 export const CLE_MAX = 100
 /** Annonces en attente au plus : au-delà, le producteur reçoit un refus plutôt que de noyer le haut-parleur. */
 export const ATTENTE_MAX = 50
+/** Une annonce reste affichable à l'écran ce nombre de secondes après le début de la voix (la modale couvre la voix). */
+export const AFFICHAGE_SECONDES = 60
 /** Annonces gardées au total (les lues restent jusqu'à leur expiration, pour qu'un « lue » rejoué reste valable). */
 const TOTAL_MAX = 200
 
@@ -83,17 +87,20 @@ export default class AnnoncesService {
     try {
       const liste = JSON.parse(brut)
       if (!Array.isArray(liste)) throw new Error('liste attendue')
-      return liste.filter(
-        (a): a is Annonce =>
-          a &&
-          typeof a.id === 'string' &&
-          typeof a.texte === 'string' &&
-          (a.priorite === 'normale' || a.priorite === 'haute') &&
-          typeof a.creeLe === 'string' &&
-          typeof a.expireLe === 'string' &&
-          (a.lueLe === null || typeof a.lueLe === 'string') &&
-          (a.cle === null || typeof a.cle === 'string')
-      )
+      return liste
+        .filter(
+          (a): a is Annonce =>
+            a &&
+            typeof a.id === 'string' &&
+            typeof a.texte === 'string' &&
+            (a.priorite === 'normale' || a.priorite === 'haute') &&
+            typeof a.creeLe === 'string' &&
+            typeof a.expireLe === 'string' &&
+            (a.lueLe === null || typeof a.lueLe === 'string') &&
+            (a.cle === null || typeof a.cle === 'string') &&
+            (a.diteLe === undefined || a.diteLe === null || typeof a.diteLe === 'string')
+        )
+        .map((a) => ({ ...a, diteLe: a.diteLe ?? null })) // fichiers écrits avant ce champ
     } catch (erreur) {
       // La prochaine écriture écrasera ce fichier : on le dit, sans jamais citer son contenu.
       // Jamais `.message` : celui de JSON.parse cite un morceau du texte du fichier.
@@ -192,6 +199,7 @@ export default class AnnoncesService {
       creeLe: new Date(maintenant).toISOString(),
       expireLe: new Date(maintenant + (validite as number) * 1000).toISOString(),
       lueLe: null,
+      diteLe: null,
       cle,
     }
     this.ecrire([...liste, annonce])
@@ -208,5 +216,43 @@ export default class AnnoncesService {
       this.ecrire(liste)
     }
     return annonce
+  }
+
+  /**
+   * Le lecteur commence à dire l'annonce : l'écran peut afficher la modale et réveiller l'écran.
+   * Rejouable (une relecture après panne ne change pas l'heure). null si l'annonce est inconnue ou périmée.
+   */
+  marquerDite(id: string, maintenant = Date.now()): Annonce | null {
+    const liste = this.vivantes(maintenant)
+    const annonce = liste.find((a) => a.id === id)
+    if (!annonce) return null
+    if (annonce.diteLe === null) {
+      annonce.diteLe = new Date(maintenant).toISOString()
+      this.ecrire(liste)
+    }
+    return annonce
+  }
+
+  /**
+   * Ce que l'écran a le droit de voir sans jeton : les annonces dont la voix a commencé depuis moins d'une minute,
+   * avec le seul texte, la priorité et l'identifiant (jamais la clé ni l'historique). Filtré ici, avec l'horloge du serveur.
+   */
+  affichage(
+    maintenant = Date.now()
+  ): { id: string; texte: string; priorite: Priorite; diteLe: string }[] {
+    return this.vivantes(maintenant)
+      .filter(
+        (a) => a.diteLe !== null && maintenant - Date.parse(a.diteLe) < AFFICHAGE_SECONDES * 1000
+      )
+      .sort((a, b) => Date.parse(a.diteLe!) - Date.parse(b.diteLe!))
+      .map((a) => ({ id: a.id, texte: a.texte, priorite: a.priorite, diteLe: a.diteLe! }))
+  }
+
+  /** Retire les annonces en attente (ni dites ni lues) que `filtre` désigne. Rend leur nombre. */
+  retirerEnAttente(filtre: (a: Annonce) => boolean, maintenant = Date.now()): number {
+    const liste = this.vivantes(maintenant)
+    const gardees = liste.filter((a) => !(a.lueLe === null && a.diteLe === null && filtre(a)))
+    if (gardees.length !== liste.length) this.ecrire(gardees)
+    return liste.length - gardees.length
   }
 }

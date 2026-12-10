@@ -43,6 +43,15 @@ test.group('Annonces vocales', (group) => {
   const deposer = async (client: any, corps: object) =>
     client.post('/annonces').headers(PRODUCTEUR).json(corps)
 
+  const deposerEtLire = async (client: any, corps: object) => {
+    const r = await deposer(client, corps)
+    return r.body()
+  }
+  const statutDe = async (reponse: Promise<any>) => {
+    const r = await reponse
+    return r.status()
+  }
+
   test('dépose une annonce puis le lecteur la relève', async ({ client, assert }) => {
     const r = await deposer(client, { texte: '  Le dîner est prêt  ' })
     r.assertStatus(201)
@@ -276,5 +285,82 @@ test.group('Annonces vocales', (group) => {
     }
     await verifier(deposer(client, { texte: 'ok' }), 201)
     assert.lengthOf(new AnnoncesService().enAttente(), 1)
+  })
+
+  test("l'écran ne voit que les annonces dont la voix a commencé, sans clé", async ({
+    client,
+    assert,
+  }) => {
+    const a = await deposerEtLire(client, { texte: 'Pas encore dite', cle: 'secret-1' })
+    const b = await deposerEtLire(client, { texte: 'En cours', cle: 'secret-2' })
+
+    // Sans jeton, et rien tant que le lecteur n'a pas commencé
+    let r = await client.get('/annonces/affichage')
+    r.assertStatus(200)
+    assert.deepEqual(r.body().annonces, [])
+
+    const dite = await client.post(`/annonces/${b.id}/dite`).headers(LECTEUR)
+    dite.assertStatus(200)
+    r = await client.get('/annonces/affichage')
+    assert.lengthOf(r.body().annonces, 1)
+    assert.deepEqual(Object.keys(r.body().annonces[0]).sort(), [
+      'diteLe',
+      'id',
+      'priorite',
+      'texte',
+    ])
+    assert.equal(r.body().annonces[0].id, b.id)
+    assert.notInclude(JSON.stringify(r.body()), 'secret-')
+    assert.notInclude(JSON.stringify(r.body()), a.id)
+  })
+
+  test('« dite » demande le jeton, est rejouable et refuse une annonce inconnue', async ({
+    client,
+    assert,
+  }) => {
+    const a = await deposerEtLire(client, { texte: 'Bonjour' })
+    assert.equal(await statutDe(client.post(`/annonces/${a.id}/dite`)), 401)
+    assert.equal(await statutDe(client.post(`/annonces/${a.id}/dite`).headers(PRODUCTEUR)), 401)
+    const premiere = await client.post(`/annonces/${a.id}/dite`).headers(LECTEUR)
+    const seconde = await client.post(`/annonces/${a.id}/dite`).headers(LECTEUR)
+    assert.equal(seconde.body().diteLe, premiere.body().diteLe)
+    assert.equal(await statutDe(client.post('/annonces/inconnue/dite').headers(LECTEUR)), 404)
+  })
+
+  test("l'affichage s'éteint une minute après le début de la voix et ignore les périmées", ({
+    assert,
+  }) => {
+    const service = new AnnoncesService()
+    const t0 = Date.parse('2026-12-10T20:00:00Z')
+    const { annonce } = service.ajouter({ texte: 'Bonsoir', valideSecondes: 600 }, t0)
+    service.marquerDite(annonce.id, t0 + 1000)
+    assert.lengthOf(service.affichage(t0 + 30_000), 1)
+    assert.lengthOf(service.affichage(t0 + 62_000), 0)
+    const courte = service.ajouter({ texte: 'Courte', valideSecondes: 10 }, t0).annonce
+    service.marquerDite(courte.id, t0 + 2000)
+    assert.notInclude(
+      service.affichage(t0 + 15_000).map((x) => x.id),
+      courte.id
+    )
+  })
+
+  test('un fichier écrit avant le champ « diteLe » reste lisible', ({ assert }) => {
+    fs.writeFileSync(
+      path.join(dossier, 'annonces.json'),
+      JSON.stringify([
+        {
+          id: 'x',
+          texte: 'Ancien',
+          priorite: 'normale',
+          creeLe: new Date().toISOString(),
+          expireLe: new Date(Date.now() + 60_000).toISOString(),
+          lueLe: null,
+          cle: null,
+        },
+      ])
+    )
+    const service = new AnnoncesService()
+    assert.lengthOf(service.enAttente(), 1)
+    assert.isNull(service.enAttente()[0].diteLe)
   })
 })

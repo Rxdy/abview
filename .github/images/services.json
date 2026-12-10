@@ -25,6 +25,14 @@
         "Dockerfile",
         ".dockerignore"
       ]
+    },
+    "lecteur": {
+      "image": "abview/lecteur",
+      "contexte": "scripts/lecteur-annonces",
+      "dockerfile": "scripts/lecteur-annonces/Dockerfile",
+      "sources": [
+        "scripts/lecteur-annonces"
+      ]
     }
   }
 }
