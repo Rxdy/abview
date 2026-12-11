@@ -40,6 +40,30 @@ describe('annoncesStore', () => {
     expect(notifications.isModalVisible).toBe(false)
   })
 
+  it("la modale se ferme dès que la voix est finie (l'annonce n'est plus rendue), sans attendre la durée de secours", async () => {
+    const notifications = useNotificationsStore()
+    vi.mocked(apiService.get).mockResolvedValue({ annonces: [annonce('a1')] })
+    await useAnnoncesStore().charger()
+    expect(notifications.isModalVisible).toBe(true)
+
+    vi.mocked(apiService.get).mockResolvedValue({ annonces: [] })
+    await useAnnoncesStore().charger()
+    expect(notifications.isModalVisible).toBe(false)
+    expect(notifications.currentNotification).toBeNull()
+  })
+
+  it("la fin d'une annonce ne ferme pas la modale d'un rappel d'agenda", async () => {
+    const notifications = useNotificationsStore()
+    vi.mocked(apiService.get).mockResolvedValue({ annonces: [annonce('a1')] })
+    await useAnnoncesStore().charger()
+    notifications.closeNotification()
+    notifications.showNotification({ id: 'ev1', title: 'RDV' }, '30min')
+    vi.mocked(apiService.get).mockResolvedValue({ annonces: [] })
+    await useAnnoncesStore().charger()
+    expect(notifications.isModalVisible).toBe(true)
+    expect(notifications.currentNotification?.event.id).toBe('ev1')
+  })
+
   it('une panne du serveur ne change rien', async () => {
     vi.mocked(apiService.get).mockRejectedValue(new Error('HTTP error! status: 500'))
     await useAnnoncesStore().charger()

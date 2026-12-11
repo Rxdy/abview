@@ -327,6 +327,16 @@ test.group('Annonces vocales', (group) => {
     assert.equal(await statutDe(client.post('/annonces/inconnue/dite').headers(LECTEUR)), 404)
   })
 
+  test("l'affichage n'est plus rendu dès que l'annonce est lue (la voix est finie)", ({ assert }) => {
+    const service = new AnnoncesService()
+    const t0 = Date.parse('2026-12-10T20:00:00Z')
+    const { annonce } = service.ajouter({ texte: 'Bonsoir', valideSecondes: 600 }, t0)
+    service.marquerDite(annonce.id, t0 + 1000)
+    assert.lengthOf(service.affichage(t0 + 5_000), 1)
+    service.marquerLue(annonce.id, t0 + 8_000)
+    assert.lengthOf(service.affichage(t0 + 9_000), 0)
+  })
+
   test("l'affichage s'éteint une minute après le début de la voix et ignore les périmées", ({
     assert,
   }) => {

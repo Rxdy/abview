@@ -10,7 +10,7 @@ interface Notification {
 
 const UNE_HEURE = 60 * 60 * 1000;
 const UNE_DEMI_HEURE = 30 * 60 * 1000;
-/** Durée de la modale d'une annonce : couvre la voix (carillon, texte jusqu'à 300 caractères). */
+/** Durée de secours de la modale d'une annonce : elle se ferme normalement dès que la voix est finie (annonce marquée lue). */
 const DUREE_ANNONCE_S = 30;
 
 /** Début d'un événement tel que l'écran le connaît (agenda : `start`, planning : `date`). */
@@ -107,6 +107,12 @@ export const useNotificationsStore = defineStore('notifications', {
       }
       this.currentNotification = notification;
       this.isModalVisible = true;
+    },
+    /** La voix d'une annonce est finie : sa modale se ferme (ou elle quitte la file si elle n'était pas encore affichée). */
+    fermerAnnonce(id: string) {
+      const identifiant = `annonce:${id}`;
+      this.enAttente = this.enAttente.filter((n) => n.event?.id !== identifiant);
+      if (this.isModalVisible && this.currentNotification?.event?.id === identifiant) this.closeNotification();
     },
     closeNotification() {
       useDashboardStore().reveiller();

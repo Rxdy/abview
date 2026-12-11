@@ -126,11 +126,23 @@ def ecrire_carillon(chemin, cadence=22050):
         w.writeframes(b"".join(struct.pack("<h", int(max(-1.0, min(1.0, e)) * 32767)) for e in echantillons))
 
 
-def jouer_piper(config, texte):
-    """Carillon, synthèse Piper (texte sur l'entrée standard), puis lecture sur la carte USB, jamais sur HDMI."""
+def jouer_piper(config, texte, attente=None):
+    """Synthèse Piper (texte sur l'entrée standard), carillon, puis lecture sur la carte USB, jamais sur HDMI.
+    `attente` (délai d'affichage de la modale) s'exécute PENDANT la synthèse : la voix ne démarre qu'une fois les deux finis,
+    donc la modale n'attend pas la synthèse en plus de son délai."""
     with tempfile.TemporaryDirectory() as dossier:
         wav = os.path.join(dossier, "annonce.wav")
-        subprocess.run(["piper", "-m", config.voix, "-f", wav], input=texte.encode("utf-8"), check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        synthese = subprocess.Popen(["piper", "-m", config.voix, "-f", wav], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if attente is not None:
+                attente()
+            synthese.communicate(texte.encode("utf-8"), timeout=120)
+        except BaseException:
+            synthese.kill()
+            synthese.wait()
+            raise
+        if synthese.returncode != 0:
+            raise subprocess.CalledProcessError(synthese.returncode, "piper")
         if config.carillon:
             # Le carillon ne doit jamais empêcher de dire l'annonce : s'il échoue, on lit la voix quand même.
             try:
@@ -140,6 +152,16 @@ def jouer_piper(config, texte):
             except Exception as e:  # noqa: BLE001
                 journal(evenement="carillon_en_echec", erreur=type(e).__name__)
         subprocess.run(["aplay", "-q", "-D", config.peripherique, wav], check=True, timeout=300)
+
+
+# Un vocal de téléphone sort 15 à 20 dB sous la voix de synthèse (Piper, environ -13 LUFS). On le comprime, on le ramène
+# à -12 LUFS, puis on le pousse de 5 dB derrière un limiteur : il passe au-dessus des annonces (environ -10 LUFS) sans saturer
+# (crête à -0,1 dBFS sur banc de mesure). Le volume de l'enceinte reste commun à tout ce que le lecteur dit.
+FILTRE_VOLUME = (
+    "acompressor=threshold=0.05:ratio=4:attack=5:release=120:makeup=4,"
+    "loudnorm=I=-12:TP=-1.5:LRA=7,volume=5dB,"
+    "alimiter=limit=0.89:level=disabled:attack=1:release=40"
+)
 
 
 def jouer_vocal(config, octets):
@@ -152,7 +174,7 @@ def jouer_vocal(config, octets):
         with open(fd, "wb", closefd=False) as f:
             f.write(octets)
         wav = subprocess.run(
-            ["ffmpeg", "-v", "error", "-i", f"/proc/self/fd/{fd}", "-t", str(DUREE_VOCAL_MAX_S), "-vn", "-f", "wav", "pipe:1"],
+            ["ffmpeg", "-nostdin", "-v", "error", "-i", f"/proc/self/fd/{fd}", "-t", str(DUREE_VOCAL_MAX_S), "-vn", "-af", FILTRE_VOLUME, "-ar", "48000", "-f", "wav", "pipe:1"],
             check=True, timeout=60, capture_output=True, pass_fds=(fd,),
         ).stdout
     finally:
@@ -291,9 +313,9 @@ class Lecteur:
                     muette = False
                 if not muette:
                     # Ordre voulu : l'écran se réveille et montre la modale, puis la voix
-                    if self.signaler_dite(identifiant):
-                        self.attendre(self.config.delai_affichage)
-                    self.jouer(self.config, annonce["texte"])
+                    # La synthèse se fait pendant le délai d'affichage, pas après.
+                    attente = (lambda: self.attendre(self.config.delai_affichage)) if self.signaler_dite(identifiant) else None
+                    self.jouer(self.config, annonce["texte"], attente)
                     if vocal is not None:
                         # Un vocal illisible ne doit pas répéter le préfixe à chaque tour : « joué » est tout de même envoyé.
                         try:
