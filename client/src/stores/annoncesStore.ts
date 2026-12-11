@@ -36,7 +36,12 @@ export const useAnnoncesStore = defineStore('annonces', {
         notifications.afficherAnnonce(annonce);
       }
       // Une annonce qui n'est plus rendue par le serveur n'a plus à être retenue : la mémoire ne grossit pas
-      for (const id of [...this.vues]) if (!presentes.has(id)) this.vues.delete(id);
+      for (const id of [...this.vues]) {
+        if (presentes.has(id)) continue;
+        this.vues.delete(id);
+        // La voix est finie (le serveur ne la rend plus) : la modale se ferme au lieu d'attendre la fin de sa durée de secours
+        notifications.fermerAnnonce(id);
+      }
     },
 
     /** Relit les annonces toutes les 3 s ; rend la fonction qui arrête la relecture. */
