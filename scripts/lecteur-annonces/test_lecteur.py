@@ -356,7 +356,8 @@ class TestVolumeVocal(unittest.TestCase):
             subprocess.run = vrai
         ffmpeg = next(c for c in appels if c[0] == "ffmpeg")
         self.assertEqual(ffmpeg[ffmpeg.index("-af") + 1], lecteur.FILTRE_VOLUME)
-        self.assertIn("loudnorm", lecteur.FILTRE_VOLUME)
+        for filtre in ("acompressor", "loudnorm", "alimiter"):  # le limiteur est ce qui évite la saturation
+            self.assertIn(filtre, lecteur.FILTRE_VOLUME)
         self.assertEqual(ffmpeg[ffmpeg.index("-ar") + 1], "48000")  # loudnorm travaille en 192 kHz : on revient à un taux que la carte accepte
         self.assertIn("-nostdin", ffmpeg)
 

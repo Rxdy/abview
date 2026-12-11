@@ -142,9 +142,14 @@ def jouer_piper(config, texte):
         subprocess.run(["aplay", "-q", "-D", config.peripherique, wav], check=True, timeout=300)
 
 
-# Un vocal de téléphone sort 15 à 20 dB sous la voix de synthèse (Piper, environ -14 LUFS) : on le ramène au même niveau,
-# quel que soit l'appareil ou la distance au micro. Le plafond de crête (-1,5 dB) évite de saturer l'enceinte.
-FILTRE_VOLUME = "loudnorm=I=-15:TP=-1.5:LRA=11"
+# Un vocal de téléphone sort 15 à 20 dB sous la voix de synthèse (Piper, environ -13 LUFS). On le comprime, on le ramène
+# à -12 LUFS, puis on le pousse de 5 dB derrière un limiteur : il passe au-dessus des annonces (environ -10 LUFS) sans saturer
+# (crête à -0,1 dBFS sur banc de mesure). Le volume de l'enceinte reste commun à tout ce que le lecteur dit.
+FILTRE_VOLUME = (
+    "acompressor=threshold=0.05:ratio=4:attack=5:release=120:makeup=4,"
+    "loudnorm=I=-12:TP=-1.5:LRA=7,volume=5dB,"
+    "alimiter=limit=0.89:level=disabled:attack=1:release=40"
+)
 
 
 def jouer_vocal(config, octets):
