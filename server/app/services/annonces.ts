@@ -234,7 +234,7 @@ export default class AnnoncesService {
   }
 
   /**
-   * Ce que l'écran a le droit de voir sans jeton : les annonces dont la voix a commencé depuis moins d'une minute,
+   * Ce que l'écran a le droit de voir sans jeton : les annonces dont la voix a commencé depuis moins d'une minute et n'est pas finie,
    * avec le seul texte, la priorité et l'identifiant (jamais la clé ni l'historique). Filtré ici, avec l'horloge du serveur.
    */
   affichage(
@@ -242,7 +242,8 @@ export default class AnnoncesService {
   ): { id: string; texte: string; priorite: Priorite; diteLe: string }[] {
     return this.vivantes(maintenant)
       .filter(
-        (a) => a.diteLe !== null && maintenant - Date.parse(a.diteLe) < AFFICHAGE_SECONDES * 1000
+        // Une annonce lue (la voix est finie, le lecteur l'a marquée) n'est plus rendue : l'écran ferme alors sa modale
+        (a) => a.diteLe !== null && a.lueLe === null && maintenant - Date.parse(a.diteLe) < AFFICHAGE_SECONDES * 1000
       )
       .sort((a, b) => Date.parse(a.diteLe!) - Date.parse(b.diteLe!))
       .map((a) => ({ id: a.id, texte: a.texte, priorite: a.priorite, diteLe: a.diteLe! }))
