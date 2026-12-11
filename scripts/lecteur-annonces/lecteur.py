@@ -142,6 +142,11 @@ def jouer_piper(config, texte):
         subprocess.run(["aplay", "-q", "-D", config.peripherique, wav], check=True, timeout=300)
 
 
+# Un vocal de téléphone sort 15 à 20 dB sous la voix de synthèse (Piper, environ -14 LUFS) : on le ramène au même niveau,
+# quel que soit l'appareil ou la distance au micro. Le plafond de crête (-1,5 dB) évite de saturer l'enceinte.
+FILTRE_VOLUME = "loudnorm=I=-15:TP=-1.5:LRA=11"
+
+
 def jouer_vocal(config, octets):
     """Décode le vocal (WebM/Opus, MP4, OGG…) avec ffmpeg, coupé à 30 s, puis le joue sur la carte USB.
     Tout reste en mémoire : ni fichier temporaire, ni écriture disque (cahier des charges speak, N7)."""
@@ -152,7 +157,7 @@ def jouer_vocal(config, octets):
         with open(fd, "wb", closefd=False) as f:
             f.write(octets)
         wav = subprocess.run(
-            ["ffmpeg", "-v", "error", "-i", f"/proc/self/fd/{fd}", "-t", str(DUREE_VOCAL_MAX_S), "-vn", "-f", "wav", "pipe:1"],
+            ["ffmpeg", "-nostdin", "-v", "error", "-i", f"/proc/self/fd/{fd}", "-t", str(DUREE_VOCAL_MAX_S), "-vn", "-af", FILTRE_VOLUME, "-ar", "48000", "-f", "wav", "pipe:1"],
             check=True, timeout=60, capture_output=True, pass_fds=(fd,),
         ).stdout
     finally:
