@@ -340,6 +340,27 @@ class TestAffichageAvantLaVoix(unittest.TestCase):
 
 
 
+class TestVolumeVocal(unittest.TestCase):
+    def test_le_vocal_est_normalise_au_niveau_de_la_voix_de_synthese(self):
+        appels = []
+
+        def faux_run(commande, **kw):
+            appels.append(commande)
+            return subprocess.CompletedProcess(commande, 0, stdout=b"RIFF")
+
+        vrai = subprocess.run
+        subprocess.run = faux_run
+        try:
+            lecteur.jouer_vocal(CONFIG, b"octets")
+        finally:
+            subprocess.run = vrai
+        ffmpeg = next(c for c in appels if c[0] == "ffmpeg")
+        self.assertEqual(ffmpeg[ffmpeg.index("-af") + 1], lecteur.FILTRE_VOLUME)
+        self.assertIn("loudnorm", lecteur.FILTRE_VOLUME)
+        self.assertEqual(ffmpeg[ffmpeg.index("-ar") + 1], "48000")  # loudnorm travaille en 192 kHz : on revient à un taux que la carte accepte
+        self.assertIn("-nostdin", ffmpeg)
+
+
 class TestVocal(unittest.TestCase):
     def test_vocal_signe_demande_puis_joue_apres_le_prefixe(self):
         m = Monde([annonce(cle="speak:abc")])
