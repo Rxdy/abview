@@ -2,6 +2,8 @@
 
 *État de `dev` au 01/12/2026. Ce fichier ne garde que ce qui reste à faire ; le détail, issue par issue, est dans le plan de suivi #132 et dans les issues citées. L'historique de ce qui est livré est dans `CHANGELOG.md`.*
 
+> **Suivi : les issues GitHub** (https://github.com/Rxdy/abview/issues). Ce fichier n'est plus tenu à jour au-delà de cette date.
+
 ## Livré (anciennement « en attente »)
 - **Récap annuel (v2.4)** : slides, store, endpoint `/recap` avec `listPastYearEvents()`, archivage automatique des tâches, de la météo et des événements au changement d'année.
 - **Images des fêtes (v2.5)** : les 12 images (jour et nuit) existent et sont branchées ; un test exige une image par fête.
