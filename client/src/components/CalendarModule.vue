@@ -34,7 +34,8 @@
             <div class="event-header">
               <div class="event-title">{{ event.title }}</div>
             </div>
-            <div v-if="event.type === 'birthday' && event.ageAnniversaire" class="event-age">{{ event.title }} fête ses {{ event.ageAnniversaire }} ans</div>
+            <!-- Âge sans répéter le prénom, déjà en titre de la carte -->
+            <div v-if="event.type === 'birthday' && event.ageAnniversaire" class="event-age">fête ses {{ event.ageAnniversaire }} ans</div>
             <div class="event-time num" v-if="event.startTime && event.type !== 'birthday'">{{ event.startTime }}<span v-if="event.endTime"> – {{ event.endTime }}</span></div>
             <div class="event-date-range" v-if="event.dateRange && event.type !== 'birthday'">{{ event.dateRange }}</div>
             <div v-if="event.location && event.type !== 'sport'" class="event-location">
