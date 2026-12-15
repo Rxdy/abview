@@ -88,6 +88,25 @@ describe('transformerPourLeJour', () => {
     expect(transformerPourLeJour({ summary: "Paul's birthday" }, '2026-06-10').title).toBe('Paul')
   })
 
+  it('âge atteint lu dans la description, calculé pour le jour affiché', () => {
+    const e = transformerPourLeJour({ summary: 'Anniversaire de Luis', description: 'Né en 1986' }, '2026-12-20')
+    expect(e.title).toBe('Luis')
+    expect(e.ageAnniversaire).toBe(40)
+    // Même événement récurrent l'année suivante : l'âge suit la date donnée
+    expect(transformerPourLeJour({ summary: 'Anniversaire de Luis', description: 'Né en 1986' }, '2027-12-20').ageAnniversaire).toBe(41)
+  })
+
+  it('âge atteint lu dans le titre, année entre parenthèses retirée du prénom', () => {
+    const e = transformerPourLeJour({ summary: 'Anniversaire de Fanny (1990)' }, '2026-12-22')
+    expect(e.title).toBe('Fanny')
+    expect(e.ageAnniversaire).toBe(36)
+  })
+
+  it('sans année de naissance, aucun âge affiché', () => {
+    expect(transformerPourLeJour({ summary: 'Anniversaire de Julie' }, '2026-06-10').ageAnniversaire).toBeNull()
+    expect(transformerPourLeJour({ summary: 'Anniversaire de Julie', description: 'Penser au cadeau' }, '2026-06-10').ageAnniversaire).toBeNull()
+  })
+
   it('titre par défaut et type par défaut', () => {
     const e = transformerPourLeJour({}, '2026-06-10')
     expect(e.title).toBe('Événement')
