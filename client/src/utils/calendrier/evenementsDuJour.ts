@@ -94,6 +94,25 @@ const estAnniversaire = (titre: string): boolean => {
   return t.includes('anniversaire') || t.includes('birthday');
 };
 
+/**
+ * Âge atteint le jour affiché, si l'année de naissance est écrite dans le titre ou la description
+ * de l'événement Google (« né en 1986 », « naissance : 1986 », « (1986) »). Sans année lisible,
+ * ou si l'âge serait invraisemblable, rend null : la carte reste comme avant, sans âge inventé.
+ * L'année de début d'un événement récurrent n'est pas utilisée : Google renvoie chaque occurrence
+ * séparément (singleEvents), donc `start` est la date de l'occurrence, pas celle de la naissance.
+ */
+export function ageAnniversaire(event: any, dateStr: string): number | null {
+  const texte = `${event.title || event.summary || ''} ${event.description || ''}`;
+  const trouve = texte.match(/n[ée]e?\s+en\s+(\d{4})/i)
+    || texte.match(/naissance\s*[:\-]?\s*(?:(?:le\s+)?\d{1,2}[\/\-.]\d{1,2}[\/\-.])?(\d{4})/i)
+    || texte.match(/\((\d{4})\)/);
+  if (!trouve) return null;
+  const anneeNaissance = Number(trouve[1]);
+  const anneeFete = Number(dateStr.slice(0, 4));
+  const age = anneeFete - anneeNaissance;
+  return age > 0 && age <= 130 ? age : null;
+}
+
 /** Titre, type et heures tels qu'affichés ce jour-là (un événement multi-jours n'affiche ses heures que le jour de son début). */
 export function transformerPourLeJour(event: any, dateStr: string): any {
   let title = event.title || event.summary || 'Événement';
@@ -111,13 +130,14 @@ export function transformerPourLeJour(event: any, dateStr: string): any {
   const brut = event.title || event.summary || '';
   if (estAnniversaire(brut)) {
     const prenom = brut.match(/(?:anniversaire de|birthday of)\s+(.+)/i) || brut.match(/anniversaire\s+(.+)/i) || brut.match(/(.+)'s birthday/i);
-    if (prenom) title = prenom[1].trim();
+    // Le prénom seul, sans l'année de naissance éventuelle (« Luis (1986) » → « Luis »)
+    if (prenom) title = prenom[1].replace(/\s*\(\d{4}\)\s*$/, '').trim();
   }
 
   // Type : anniversaire d'après le titre, sinon celui de l'événement
   const type = estAnniversaire(event.summary || event.title || '') ? 'birthday' : event.type || 'default';
 
-  return { ...event, title, startTime, endTime, dateRange: event.dateRange || plageDates(event), type, location: event.location };
+  return { ...event, title, startTime, endTime, dateRange: event.dateRange || plageDates(event), type, location: event.location, ageAnniversaire: type === 'birthday' ? ageAnniversaire(event, dateStr) : null };
 };
 
 /** Événements sans heure d'abord, puis par heure de début. */
