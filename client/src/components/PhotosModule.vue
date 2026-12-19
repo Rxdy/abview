@@ -21,9 +21,11 @@
       >
         <!-- Applique de tableau : une lampe en laiton au-dessus du cadre, qui éclaire le mur -->
         <span v-if="em.lampe" class="lampe" aria-hidden="true" />
-        <!-- Cadre autour de la photo ; la photo suivante arrive en fondu -->
+        <!-- Cadre autour de la photo ; la photo suivante arrive en fondu PAR-DESSUS l'ancienne, qui reste
+             affichée dessous jusqu'à la fin : le cadre n'est jamais vide (pas de passe-partout blanc entre
+             les deux vagues). Surtout pas mode="out-in", qui faisait disparaître l'ancienne d'abord. -->
         <figure class="cadre" :class="em.cadre">
-          <Transition name="photo-fondu" mode="out-in">
+          <Transition name="photo-fondu">
             <img v-if="photos[i]" :key="photos[i]!.id" :src="photos[i]!.url" alt="" draggable="false" />
           </Transition>
         </figure>
@@ -54,16 +56,26 @@ const photos = ref<PhotoAffichee[]>([])
 
 const identifiantsAffiches = () => photos.value.map((p) => p.id)
 
-/** Attend que l'image soit prête pour que le fondu ne montre pas un cadre vide (3 s au plus). */
+/**
+ * Attend que l'image soit prête pour que le fondu ne montre pas un cadre vide (3 s au plus).
+ * « Prête » veut dire téléchargée ET décodée : une grande photo seulement téléchargée peut encore
+ * s'afficher en blanc le temps du décodage, surtout sur le Pi.
+ */
 function precharger(url: string): Promise<void> {
   if (url.startsWith('data:') || typeof Image === 'undefined') return Promise.resolve()
   return new Promise((fin) => {
     const image = new Image()
     const delai = setTimeout(fin, 3000)
-    image.onload = image.onerror = () => {
+    const termine = () => {
       clearTimeout(delai)
       fin()
     }
+    image.onload = () => {
+      // decode() peut ne pas exister (vieux navigateur, tests) ou échouer : dans les deux cas, on bascule
+      if (typeof image.decode === 'function') image.decode().then(termine, termine)
+      else termine()
+    }
+    image.onerror = termine
     image.src = url
   })
 }
@@ -99,6 +111,10 @@ async function demarrer() {
   arreter()
   const cette = generation
   const jeu = await photosService.aleatoires(orientations())
+  if (cette !== generation) return
+  // comme au renouvellement : on attend les images avant de les poser, sinon les cadres restent
+  // sur le passe-partout clair le temps du premier chargement
+  await Promise.all(jeu.map((p) => precharger(p.url)))
   if (cette !== generation) return
   photos.value = jeu
   planifier()
@@ -249,6 +265,9 @@ onUnmounted(arreter) // le démontage invalide aussi tout renouvellement en cour
   width: calc(100% - 2 * var(--ep));
   height: calc(100% - 2 * var(--ep));
   object-fit: cover;
+  /* derrière la photo, le ton du mur et pas le passe-partout clair : si une image tarde ou échoue,
+     le cadre reste sombre au lieu de flasher en blanc */
+  background: var(--mur);
   /* ouverture du passe-partout : un petit biseau d'ombre autour de la photo */
   box-shadow: 0 0 0 calc(1 * var(--px)) rgba(0, 0, 0, 0.4), inset 0 0 calc(8 * var(--px)) rgba(0, 0, 0, 0.45);
 }
@@ -334,12 +353,20 @@ onUnmounted(arreter) // le démontage invalide aussi tout renouvellement en cour
   border-radius: 50% 50% calc(2 * var(--px)) calc(2 * var(--px)) / 24% 24% calc(2 * var(--px)) calc(2 * var(--px));
 }
 
-.photo-fondu-enter-active,
-.photo-fondu-leave-active {
+/*
+ * Fondu enchaîné croisé : la nouvelle photo (au-dessus) apparaît en 1,2 s pendant que l'ancienne
+ * (dessous) reste pleinement visible, puis Vue retire l'ancienne. Le cadre n'est jamais vide.
+ * Avant : mode="out-in" + les deux opacités à 0, donc 1,2 s de disparition vers le passe-partout
+ * clair (#d9d4c8 la nuit, #fbf9f4 le jour), puis 1,2 s d'apparition : le flash blanc à chaque vague.
+ */
+.photo-fondu-enter-active {
   transition: opacity 1.2s ease;
+  z-index: 1;
 }
-.photo-fondu-enter-from,
-.photo-fondu-leave-to {
+.photo-fondu-leave-active {
+  z-index: 0;
+}
+.photo-fondu-enter-from {
   opacity: 0;
 }
 </style>
