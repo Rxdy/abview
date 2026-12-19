@@ -173,6 +173,7 @@ describe('PhotosModule', () => {
       class FausseImage {
         onload?: () => void
         onerror?: () => void
+        decode?: () => Promise<void>
         private adresse = ''
         set src(valeur: string) {
           this.adresse = valeur
@@ -192,8 +193,17 @@ describe('PhotosModule', () => {
 
     const photoAffichee = (w: Awaited<ReturnType<typeof monter>>) => w.find('img').attributes('src')
 
-    it('attend que la nouvelle photo soit chargée avant de changer : jamais un cadre vide', async () => {
+    /** Monte le module et laisse arriver la première vague (elle aussi est préchargée avant d'être posée). */
+    const monterPret = async () => {
       const w = await monter({ variante: 'un' })
+      images.forEach((i) => i.onload!())
+      await flushPromises()
+      images.length = 0
+      return w
+    }
+
+    it('attend que la nouvelle photo soit chargée avant de changer : jamais un cadre vide', async () => {
+      const w = await monterPret()
       const avant = photoAffichee(w)
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
 
@@ -207,7 +217,7 @@ describe('PhotosModule', () => {
     })
 
     it('photo introuvable (erreur de chargement) : le module ne reste pas bloqué, il change quand même', async () => {
-      const w = await monter({ variante: 'un' })
+      const w = await monterPret()
       const avant = photoAffichee(w)
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
 
@@ -218,7 +228,7 @@ describe('PhotosModule', () => {
     })
 
     it('image qui ne répond pas : au bout de 3 s, on change quand même', async () => {
-      const w = await monter({ variante: 'un' })
+      const w = await monterPret()
       const avant = photoAffichee(w)
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
       expect(photoAffichee(w)).toBe(avant)
@@ -231,7 +241,7 @@ describe('PhotosModule', () => {
 
     it('sans objet Image (environnement sans navigateur) : pas d\'attente', async () => {
       vi.stubGlobal('Image', undefined)
-      const w = await monter({ variante: 'un' })
+      const w = await monterPret()
       const avant = photoAffichee(w)
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
       await flushPromises()
@@ -241,7 +251,7 @@ describe('PhotosModule', () => {
     })
 
     it('le module disparaît pendant le chargement : rien n\'est posé ni replanifié', async () => {
-      const w = await monter({ variante: 'un' })
+      const w = await monterPret()
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
       w.unmount()
       images[0]!.onload!()
@@ -250,6 +260,32 @@ describe('PhotosModule', () => {
       await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT * 2)
 
       expect(photosService.aleatoires).not.toHaveBeenCalled()
+    })
+
+    it('la première vague aussi est préchargée : aucun cadre posé avant l\'arrivée des images', async () => {
+      const w = await monter({ variante: 'un' })
+      expect(images).toHaveLength(1)
+      expect(w.find('img').exists()).toBe(false) // rien de posé sur le passe-partout en attendant
+
+      images[0]!.onload!()
+      await flushPromises()
+      expect(w.find('img').exists()).toBe(true)
+    })
+
+    it('attend aussi le décodage : téléchargée mais pas décodée, la photo n\'est pas encore posée', async () => {
+      const w = await monterPret()
+      const avant = photoAffichee(w)
+      await vi.advanceTimersByTimeAsync(DUREE_CHANGEMENT + 1)
+      let decoder!: () => void
+      images[0]!.decode = () => new Promise<void>((fin) => (decoder = fin))
+      images[0]!.onload!()
+      await flushPromises()
+      expect(photoAffichee(w)).toBe(avant) // décodage en cours : l'ancienne reste
+
+      decoder()
+      await flushPromises()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(photoAffichee(w)).not.toBe(avant)
     })
   })
 })
