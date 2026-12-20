@@ -243,7 +243,10 @@ export default class AnnoncesService {
     return this.vivantes(maintenant)
       .filter(
         // Une annonce lue (la voix est finie, le lecteur l'a marquée) n'est plus rendue : l'écran ferme alors sa modale
-        (a) => a.diteLe !== null && a.lueLe === null && maintenant - Date.parse(a.diteLe) < AFFICHAGE_SECONDES * 1000
+        (a) =>
+          a.diteLe !== null &&
+          a.lueLe === null &&
+          maintenant - Date.parse(a.diteLe) < AFFICHAGE_SECONDES * 1000
       )
       .sort((a, b) => Date.parse(a.diteLe!) - Date.parse(b.diteLe!))
       .map((a) => ({ id: a.id, texte: a.texte, priorite: a.priorite, diteLe: a.diteLe! }))
