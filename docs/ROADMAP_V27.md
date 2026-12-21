@@ -21,6 +21,8 @@
 
 ## À faire
 
+Le suivi vit dans les issues GitHub (https://github.com/Rxdy/abview/issues). Annonces vocales de speak : livrées (lecteur, rappels d'agenda, vocaux) ; les points restants sont dans #209 et les essais sur appareils réels dans https://github.com/Rxdy/speak/issues.
+
 Le plan de suivi #132 regroupe les issues en lots. Les processus (schémas dans `docs/bpmn`, jalon « Tous les processus terminés ») :
 
 | Sujet | Issue | Échéance ou remarque |

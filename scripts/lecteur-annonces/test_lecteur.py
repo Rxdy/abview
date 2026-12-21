@@ -48,7 +48,9 @@ class Monde:
             raise OSError("injoignable")
         return self.audio_statut, (b"OCTETS" if self.audio_statut == 200 else b"")
 
-    def jouer(self, config, texte):
+    def jouer(self, config, texte, attente=None):
+        if attente is not None:
+            attente()  # le vrai lecteur synthétise pendant ce délai
         self.lu_a_voix_haute.append(texte)
         self.evenements.append("jouer")
         self.chrono.append("jouer")
@@ -180,7 +182,7 @@ class TestRobustesse(unittest.TestCase):
         m = Monde([annonce("a1", cle=None), annonce("b1", cle=None)])
         lecteur = m.lecteur()
         lecteur.joues["a1"] = m.t + 3600
-        def jouer_en_panne(config, texte):
+        def jouer_en_panne(config, texte, attente=None):
             raise subprocess.CalledProcessError(1, "aplay")
         lecteur.jouer = jouer_en_panne
         for _ in range(5):
@@ -206,7 +208,7 @@ class TestRobustesse(unittest.TestCase):
     def test_annonce_en_echec_ne_bloque_pas_les_suivantes(self):
         m = Monde([annonce("a1", cle=None, texte="PIEGE"), annonce("a2", cle=None, texte="suite")])
 
-        def casse_sur_piege(config, texte):
+        def casse_sur_piege(config, texte, attente=None):
             if texte == "PIEGE":
                 raise UnicodeEncodeError("utf-8", "a", 0, 1, "demi-paire")
             m.lu_a_voix_haute.append(texte)
@@ -221,7 +223,7 @@ class TestRobustesse(unittest.TestCase):
         m = Monde([annonce("a1", cle=None, texte="PIEGE")])
         lect = m.lecteur()
 
-        def casse(config, texte):
+        def casse(config, texte, attente=None):
             if texte == "PIEGE":
                 raise subprocess.CalledProcessError(1, "piper")
 
@@ -235,7 +237,7 @@ class TestRobustesse(unittest.TestCase):
         m = Monde([annonce("a1", cle=None), annonce("a2", cle=None)])
         lect = m.lecteur()
 
-        def carte_absente(config, texte):
+        def carte_absente(config, texte, attente=None):
             raise OSError("carte son absente")
 
         lect.jouer = carte_absente
@@ -338,6 +340,50 @@ class TestAffichageAvantLaVoix(unittest.TestCase):
         self.assertEqual(CONFIG.delai_affichage, 4.0)
 
 
+
+
+class TestSynthesePendantLAttente(unittest.TestCase):
+    def test_la_synthese_demarre_avant_le_delai_et_la_voix_apres_les_deux(self):
+        ordre = []
+
+        class FauxPiper:
+            returncode = 0
+
+            def communicate(self, entree, timeout=None):
+                ordre.append("synthese-finie")
+                return b"", b""
+
+        vrai_popen, vrai_run = subprocess.Popen, subprocess.run
+        subprocess.Popen = lambda cmd, **kw: (ordre.append("synthese-lancee"), FauxPiper())[1]
+        subprocess.run = lambda cmd, **kw: ordre.append("aplay")
+        try:
+            lecteur.jouer_piper(CONFIG, "Message de Marie.", attente=lambda: ordre.append("delai"))
+        finally:
+            subprocess.Popen, subprocess.run = vrai_popen, vrai_run
+        self.assertEqual(ordre[:3], ["synthese-lancee", "delai", "synthese-finie"])
+        self.assertEqual(ordre[-1], "aplay")  # la voix ne part qu'après le délai et la synthèse
+
+
+class TestVolumeVocal(unittest.TestCase):
+    def test_le_vocal_est_normalise_au_niveau_de_la_voix_de_synthese(self):
+        appels = []
+
+        def faux_run(commande, **kw):
+            appels.append(commande)
+            return subprocess.CompletedProcess(commande, 0, stdout=b"RIFF")
+
+        vrai = subprocess.run
+        subprocess.run = faux_run
+        try:
+            lecteur.jouer_vocal(CONFIG, b"octets")
+        finally:
+            subprocess.run = vrai
+        ffmpeg = next(c for c in appels if c[0] == "ffmpeg")
+        self.assertEqual(ffmpeg[ffmpeg.index("-af") + 1], lecteur.FILTRE_VOLUME)
+        for filtre in ("acompressor", "loudnorm", "alimiter"):  # le limiteur est ce qui évite la saturation
+            self.assertIn(filtre, lecteur.FILTRE_VOLUME)
+        self.assertEqual(ffmpeg[ffmpeg.index("-ar") + 1], "48000")  # loudnorm travaille en 192 kHz : on revient à un taux que la carte accepte
+        self.assertIn("-nostdin", ffmpeg)
 
 
 class TestVocal(unittest.TestCase):

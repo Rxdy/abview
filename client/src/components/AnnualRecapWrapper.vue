@@ -55,8 +55,10 @@ const emit = defineEmits<{
 
 const store = useAnnualRecapStore()
 const currentSlide = ref(0)
-const currentYear = new Date().getFullYear()
-const pastYear = currentYear - 1 // le récap du 1er janvier raconte l'année qui vient de se terminer
+// L'année est relue à chaque ouverture : le composant reste monté des semaines sur le kiosque, une année calculée au montage
+// (en décembre) afficherait « Rétrospective 2025 » le 1er janvier 2027.
+const currentYear = ref(new Date().getFullYear())
+const pastYear = computed(() => currentYear.value - 1) // le récap du 1er janvier raconte l'année qui vient de se terminer
 const autoPlayInterval = ref<ReturnType<typeof setTimeout> | null>(null)
 
 const isVisible = ref(false)
@@ -86,7 +88,7 @@ const modulesDuRecap = ref<string[]>(modulesPresents())
 
 // Chaque module présent donne ses diapositives (voir modules/recaps.ts) ; une diapositive sans données est sautée.
 const diapos = computed(() =>
-  diaposDesModules(modulesDuRecap.value, { store, anneePassee: pastYear, pleinEcran: isFullscreen.value })
+  diaposDesModules(modulesDuRecap.value, { store, anneePassee: pastYear.value, pleinEcran: isFullscreen.value })
 )
 const slides = computed(() => ['celebration', ...diapos.value.map((d) => d.id)])
 const diapoActive = computed(() => diapos.value.find((d) => d.id === slideActive.value))
@@ -221,7 +223,7 @@ function hideRecap() {
   progressPercent.value = 0
   isVisible.value = false
   // Mark as seen for this year
-  localStorage.setItem(`annualRecapSeen_${currentYear}`, 'true')
+  localStorage.setItem(`annualRecapSeen_${currentYear.value}`, 'true')
 }
 
 function retry() {
@@ -229,6 +231,7 @@ function retry() {
 }
 
 function afficher() {
+  currentYear.value = new Date().getFullYear()
   modulesDuRecap.value = modulesPresents()
   currentSlide.value = 0
   isVisible.value = true
