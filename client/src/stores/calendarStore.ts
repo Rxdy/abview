@@ -2,6 +2,9 @@ import { defineStore } from 'pinia';
 import { calendarService } from '../services/calendarService';
 import { fusionnerEvenements, transformCalendarEvents } from '../utils/calendrier/agenda';
 
+/** Dernier agenda calculé : tant que son contenu ne change pas, la même référence est rendue (les observateurs ne se redéclenchent pas pour rien). */
+let dernierAgenda: { signature: string; valeur: any[] } | null = null;
+
 export const useCalendarStore = defineStore('calendar', {
   state: () => ({
     calendarEvents: [] as any[],
@@ -11,12 +14,21 @@ export const useCalendarStore = defineStore('calendar', {
     lastRefresh: null as Date | null,
     /** Heure du dernier chargement réussi des événements Google : l'âge des données affichées en cas de panne. */
     derniereReussite: null as Date | null,
+    /** Compteur de relève : il force le recalcul de l'agenda à chaque tour, pour que les événements terminés en sortent même si les données n'ont pas changé. */
+    releve: 0,
   }),
   getters: {
     /** Google (ou le serveur) ne répond plus mais des événements sont encore à l'écran : on les garde et on le signale. */
     horsLigne: (state) => Boolean(state.error) && (state.calendarEvents.length > 0),
     // Agenda sans les événements terminés, par ordre de début (le planning y est publié par planning-relay)
-    allEvents: (state) => fusionnerEvenements(transformCalendarEvents(state.calendarEvents)),
+    allEvents: (state) => {
+      void state.releve; // dépendance voulue : le recalcul relit l'heure courante
+      const agenda = fusionnerEvenements(transformCalendarEvents(state.calendarEvents), new Date());
+      const signature = JSON.stringify(agenda);
+      if (dernierAgenda?.signature === signature) return dernierAgenda.valeur;
+      dernierAgenda = { signature, valeur: agenda };
+      return agenda;
+    },
     pastYearEvents: (state) => {
       // Return events from the past year (placeholder - would need actual implementation)
       return [] as any[];
@@ -30,7 +42,10 @@ export const useCalendarStore = defineStore('calendar', {
     async fetchCalendarEvents() {
       try {
         const data = await calendarService.getCalendarEvents();
-        this.calendarEvents = data.events;
+        // Mêmes événements qu'au tour précédent : on ne remplace pas le tableau (rien ne doit se redéclencher)
+        if (JSON.stringify(data.events) !== JSON.stringify(this.calendarEvents)) {
+          this.calendarEvents = data.events;
+        }
         // Mettre à jour lastRefresh seulement avec le datetime du serveur (APIs Google)
         if (data.lastRefresh) {
           this.lastRefresh = new Date(data.lastRefresh);
@@ -43,6 +58,7 @@ export const useCalendarStore = defineStore('calendar', {
       }
     },
     async fetchAll(isRefresh = false) {
+      this.releve += 1;
       if (!isRefresh) this.loading = true;
       try {
         // L'erreur n'est effacée qu'au retour de la source : pas de clignotement entre deux tentatives

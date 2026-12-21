@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireArchive } from '#services/stats/archive_file'
 import type { ListStats, TaskStats, UserTaskStats, YearStats } from '#services/stats/types'
 
 /**
@@ -63,19 +64,16 @@ export default class TaskStatsStore {
       const oldYear = stats.year
       const archiveFile = path.join(this.statsDir, `yearly-stats-${oldYear}.json`)
 
-      // Archive if not already archived
-      if (!fs.existsSync(archiveFile)) {
-        const serializableStats = {
-          ...stats,
-          tasks: stats.tasks.map((task) => ({
-            ...task,
-            createdIds: Array.from(task.createdIds),
-            completedIds: Array.from(task.completedIds),
-          })),
-        }
-        fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
-        console.log(`📦 Données de l'année ${oldYear} archivées automatiquement au démarrage`)
-      }
+      // Archive (atomique, sans écraser une archive lisible) avant de repartir de zéro
+      ecrireArchive(archiveFile, {
+        ...stats,
+        tasks: stats.tasks.map((task) => ({
+          ...task,
+          createdIds: Array.from(task.createdIds),
+          completedIds: Array.from(task.completedIds),
+        })),
+      })
+      console.log(`📦 Données de l'année ${oldYear} archivées automatiquement`)
 
       const newStats = {
         year: currentYear,
@@ -143,7 +141,6 @@ export default class TaskStatsStore {
   }
 
   public updateTaskStatsFromCurrentState(taskLists: any[]): void {
-    console.log('🔄 Updating task stats from current state, received lists:', taskLists.length)
     const stats = this.getCurrentYearStats()
 
     // Reset all counters
@@ -156,7 +153,6 @@ export default class TaskStatsStore {
 
     // Count current state from all task lists
     taskLists.forEach((list) => {
-      console.log(`📋 Processing list: ${list.title} (${list.id}) with ${list.tasks.length} tasks`)
       let taskStat = stats.tasks.find((t) => t.listId === list.id)
 
       if (!taskStat) {
@@ -169,51 +165,32 @@ export default class TaskStatsStore {
           completed: 0,
         }
         stats.tasks.push(taskStat)
-        console.log(`➕ Created new stat entry for list: ${list.title}`)
       }
 
       // Count all tasks in this list
-      let createdCount = 0
-      let completedCount = 0
-
       list.tasks.forEach((task: any) => {
         // Every task is "created"
         if (!taskStat.createdIds.has(task.id)) {
           taskStat.createdIds.add(task.id)
-          createdCount++
         }
 
         // Count completed tasks
         if (task.status === 'completed' && !taskStat.completedIds.has(task.id)) {
           taskStat.completedIds.add(task.id)
-          completedCount++
-          console.log(`✅ Found completed task: ${task.title} in list ${list.title}`)
         }
       })
 
       // Update counters
       taskStat.created = taskStat.createdIds.size
       taskStat.completed = taskStat.completedIds.size
-
-      console.log(
-        `📊 List ${list.title}: ${createdCount} created, ${completedCount} completed (total: ${taskStat.created}/${taskStat.completed})`
-      )
     })
 
     this.saveStats(stats)
-    console.log(
-      '💾 Stats saved:',
-      stats.tasks.map((t) => ({
-        list: t.listTitle,
-        created: t.created,
-        completed: t.completed,
-        createdIdsSize: t.createdIds.size,
-        completedIdsSize: t.completedIds.size,
-      }))
-    )
   }
 
   public getPastYearStats(): YearStats | null {
+    // Le 1er janvier à minuit, l'archive de l'année écoulée n'existe pas encore : on la crée avant de la lire
+    this.archiveTaskStats()
     const currentYear = new Date().getFullYear()
     const pastYear = currentYear - 1
     const statsFile = path.join(this.statsDir, `yearly-stats-${pastYear}.json`)
@@ -257,34 +234,30 @@ export default class TaskStatsStore {
     return null
   }
 
-  /** Archive les statistiques de tâches de leur propre année (le 31 décembre, ou en rattrapage) puis repart de zéro. */
+  /**
+   * Archive les statistiques d'une année révolue (rattrapage) puis repart de zéro pour l'année en cours.
+   * Jamais avant le 1er janvier : le 31 décembre les statistiques restent celles de l'année qui se termine,
+   * et une archive déjà écrite n'est jamais écrasée.
+   */
   public archiveTaskStats(): void {
     const currentYear = new Date().getFullYear()
     const stats = this.loadStats()
 
-    // On archive l'année des statistiques elles-mêmes : le 31 décembre, ou en rattrapage si le serveur n'a pas tourné ce jour-là
-    if (stats.year <= currentYear) {
+    if (stats.year < currentYear) {
       const archiveFile = path.join(this.statsDir, `yearly-stats-${stats.year}.json`)
 
       // Convert Sets to arrays for JSON serialization
-      const serializableStats = {
+      ecrireArchive(archiveFile, {
         ...stats,
         tasks: stats.tasks.map((task) => ({
           ...task,
           createdIds: Array.from(task.createdIds),
           completedIds: Array.from(task.completedIds),
         })),
-      }
-
-      fs.writeFileSync(archiveFile, JSON.stringify(serializableStats, null, 2))
-
-      // Reset for new year
-      this.saveStats({
-        year: Math.max(stats.year + 1, currentYear),
-        tasks: [],
-        userStats: [],
-        listStats: [],
       })
+
+      // Reset for the current year
+      this.saveStats({ year: currentYear, tasks: [], userStats: [], listStats: [] })
     }
   }
 

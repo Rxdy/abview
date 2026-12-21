@@ -47,6 +47,17 @@ export interface YearStats {
   listStats: ListStats[]
 }
 
+/** Un nombre fini, sinon 0 : jamais de « NaN » à l'écran (une température peut être négative). */
+function nombreFini(valeur: unknown): number {
+  return typeof valeur === 'number' && Number.isFinite(valeur) ? valeur : 0
+}
+
+/** Un compteur de jours ou de tâches : fini et positif, sinon 0. Volontairement sans autre règle : une archive valide ne doit jamais être écartée. */
+function compteurValide(valeur: unknown): number {
+  const n = nombreFini(valeur)
+  return n >= 0 ? n : 0
+}
+
 export const useAnnualRecapStore = defineStore('annualRecap', () => {
   const pastYearEvents = ref<Event[]>([])
   const pastYearStats = ref<YearStats | null>(null)
@@ -69,11 +80,11 @@ export const useAnnualRecapStore = defineStore('annualRecap', () => {
   const totalEvents = computed(() => pastYearEvents.value.length)
   const totalTasksCreated = computed(() => {
     if (!pastYearStats.value) return 0
-    return pastYearStats.value.tasks.reduce((sum, stat) => sum + stat.created, 0)
+    return pastYearStats.value.tasks.reduce((sum, stat) => sum + compteurValide(stat.created), 0)
   })
   const totalTasksCompleted = computed(() => {
     if (!pastYearStats.value) return 0
-    return pastYearStats.value.tasks.reduce((sum, stat) => sum + stat.completed, 0)
+    return pastYearStats.value.tasks.reduce((sum, stat) => sum + compteurValide(stat.completed), 0)
   })
 
   const eventsByMonth = computed(() => {
@@ -154,25 +165,22 @@ export const useAnnualRecapStore = defineStore('annualRecap', () => {
     try {
       const recapData = await calendarService.getRecapData()
       
-      console.log('📊 Recap data loaded:', recapData)
-
       // Traiter les événements
-      pastYearEvents.value = recapData.events || []
+      pastYearEvents.value = Array.isArray(recapData.events) ? recapData.events : []
 
       // Traiter les tâches : sans archive, aucune donnée (la diapositive est sautée)
-      pastYearStats.value = recapData.tasks ?? null
+      pastYearStats.value = Array.isArray(recapData.tasks?.tasks) ? recapData.tasks : null
 
       // Traiter la météo
       weatherDays.value = []
       if (recapData.weather) {
-        weatherDays.value = recapData.weather.days || []
-        averageTemp.value = Math.round(recapData.weather.averageTemp || 0)
-        rainyDays.value = recapData.weather.rainyDays || 0
-        sunnyDays.value = recapData.weather.sunnyDays || 0
+        weatherDays.value = Array.isArray(recapData.weather.days) ? recapData.weather.days : []
+        averageTemp.value = Math.round(nombreFini(recapData.weather.averageTemp))
+        rainyDays.value = compteurValide(recapData.weather.rainyDays)
+        sunnyDays.value = compteurValide(recapData.weather.sunnyDays)
         weatherDescription.value = recapData.weather.description || ''
       }
 
-      console.log('✅ All recap data processed successfully')
     } catch (err) {
       error.value = 'Erreur lors du chargement des données du récapitulatif'
       console.error('Error fetching recap data:', err)
