@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 export type Priorite = 'normale' | 'haute'
 
@@ -111,9 +112,7 @@ export default class AnnoncesService {
 
   private ecrire(liste: Annonce[]) {
     fs.mkdirSync(path.dirname(this.fichier), { recursive: true })
-    const temporaire = `${this.fichier}.tmp`
-    fs.writeFileSync(temporaire, JSON.stringify(liste))
-    fs.renameSync(temporaire, this.fichier) // jamais de fichier à moitié écrit
+    ecrireAtomique(this.fichier, JSON.stringify(liste))
   }
 
   private vivantes(maintenant: number): Annonce[] {

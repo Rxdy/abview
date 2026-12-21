@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { ecrireArchive } from '#services/stats/archive_file'
 import type { ListStats, TaskStats, UserTaskStats, YearStats } from '#services/stats/types'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 /**
  * Statistiques annuelles des tâches : enregistrement au fil de l'eau, lecture de l'année passée, archivage de fin d'année.
@@ -49,7 +50,7 @@ export default class TaskStatsStore {
         })),
       }
 
-      fs.writeFileSync(this.statsFile, JSON.stringify(serializableStats, null, 2))
+      ecrireAtomique(this.statsFile, JSON.stringify(serializableStats, null, 2))
     } catch (error) {
       console.error('Error saving stats:', error)
     }
