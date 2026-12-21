@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 /**
  * Configurations de l'écran (la disposition des modules) : plusieurs, nommées (les « favorites »),
@@ -91,9 +92,7 @@ export default class ConfigurationsService {
       // Une seule version précédente est gardée, pour revenir en arrière après une fausse manœuvre
       fs.copyFileSync(this.fichier, path.join(this.dossier, 'configurations.precedent.json'))
     }
-    const temporaire = `${this.fichier}.tmp`
-    fs.writeFileSync(temporaire, JSON.stringify(donnees, null, 2))
-    fs.renameSync(temporaire, this.fichier) // jamais de fichier à moitié écrit
+    ecrireAtomique(this.fichier, JSON.stringify(donnees, null, 2))
   }
 
   liste() {

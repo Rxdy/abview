@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 /**
  * Écrit une archive d'année sans jamais en écraser une valide, et sans jamais en laisser une tronquée :
@@ -14,8 +15,6 @@ export function ecrireArchive(fichier: string, contenu: unknown): boolean {
       console.error(`Archive illisible, remplacée : ${fichier}`)
     }
   }
-  const temporaire = `${fichier}.tmp`
-  fs.writeFileSync(temporaire, JSON.stringify(contenu, null, 2))
-  fs.renameSync(temporaire, fichier)
+  ecrireAtomique(fichier, JSON.stringify(contenu, null, 2))
   return true
 }

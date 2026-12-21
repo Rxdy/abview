@@ -3,6 +3,7 @@ import path from 'node:path'
 import { google } from 'googleapis'
 import { updateGlobalLastRefresh } from '#start/routes'
 import { dossierRecap } from '#services/recap_dir'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 export interface Event {
   id: string
@@ -111,7 +112,7 @@ export default class GoogleCalendarService {
   async archiveYearEvents(annee: number, calendarId = 'primary'): Promise<Event[]> {
     const evenements = await this.fetchYearEvents(annee, calendarId)
     fs.mkdirSync(this.dossierArchives, { recursive: true })
-    fs.writeFileSync(this.fichierArchive(annee), JSON.stringify(evenements))
+    ecrireAtomique(this.fichierArchive(annee), JSON.stringify(evenements))
     return evenements
   }
 

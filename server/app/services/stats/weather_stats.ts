@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { ecrireArchive } from '#services/stats/archive_file'
 import type { WeatherDayStats, WeatherYearStats } from '#services/stats/types'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 /**
  * Statistiques annuelles de la météo : une entrée par jour, agrégats de l'année, archivage de fin d'année.
@@ -64,7 +65,7 @@ export default class WeatherStatsStore {
 
   private saveWeatherStats(stats: WeatherYearStats): void {
     try {
-      fs.writeFileSync(this.weatherStatsFile, JSON.stringify(stats, null, 2))
+      ecrireAtomique(this.weatherStatsFile, JSON.stringify(stats, null, 2))
     } catch (error) {
       console.error('Error saving weather stats:', error)
     }
