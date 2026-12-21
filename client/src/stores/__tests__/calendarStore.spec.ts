@@ -323,4 +323,42 @@ describe('useCalendarStore', () => {
       expect(store.allEvents.find((e) => e.id === 'p2')?.type).toBe('default')
     })
   })
+
+  describe('Stabilité de l\'agenda affiché', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('rend la même référence tant que le contenu ne change pas', async () => {
+      const store = useCalendarStore()
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-05-05T10:00:00'))
+      const evenement = { id: 'a', summary: 'Rdv', start: '2026-05-05T14:00:00', end: '2026-05-05T15:00:00' }
+      vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({ events: [evenement] } as any)
+
+      await store.fetchAll()
+      const avant = store.allEvents
+      const tableauAvant = store.calendarEvents
+      await store.fetchAll(true)
+
+      expect(store.calendarEvents).toBe(tableauAvant)
+      expect(store.allEvents).toBe(avant)
+    })
+
+    it('retire un événement terminé au tour de relève suivant, sans nouvelle donnée', async () => {
+      const store = useCalendarStore()
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-05-05T16:30:00'))
+      const evenement = { id: 'a', summary: 'Rdv', start: '2026-05-05T16:00:00', end: '2026-05-05T17:00:00' }
+      vi.mocked(calendarService.getCalendarEvents).mockResolvedValue({ events: [evenement] } as any)
+
+      await store.fetchAll()
+      expect(store.allEvents.some((e) => e.id === 'a')).toBe(true)
+
+      vi.setSystemTime(new Date('2026-05-05T17:01:00'))
+      await store.fetchAll(true)
+
+      expect(store.allEvents.some((e) => e.id === 'a')).toBe(false)
+    })
+  })
 })

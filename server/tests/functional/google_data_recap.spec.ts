@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
 import GoogleCalendarService from '#services/calendar'
+import StatsService from '#services/stats'
 
 // GoogleDataController.getRecapData réutilise le singleton calendarService
 // partagé avec /calendar (déjà mocké ou non selon l'ordre d'exécution des
@@ -39,6 +40,45 @@ test.group('Route /recap', () => {
       assert.isFalse(response.body().disponible.events)
     } finally {
       GoogleCalendarService.prototype.listPastYearEvents = origine
+    }
+  })
+
+  test('GET /recap annonce toutes les sources disponibles quand les trois ont des données', async ({
+    client,
+    assert,
+  }) => {
+    const tachesOrigine = StatsService.prototype.getPastYearStats
+    const meteoOrigine = StatsService.prototype.getPastYearWeatherStats
+    const evenementsOrigine = GoogleCalendarService.prototype.listPastYearEvents
+    StatsService.prototype.getPastYearStats = () => ({ tasks: [{ listId: 'l1' }] }) as any
+    StatsService.prototype.getPastYearWeatherStats = () =>
+      ({ days: [{ datetime: '2025-06-01' }] }) as any
+    GoogleCalendarService.prototype.listPastYearEvents = async () => [{ id: 'e1' }] as any
+    try {
+      const response = await client.get('/recap')
+      response.assertStatus(200)
+      assert.deepEqual(response.body().disponible, { tasks: true, weather: true, events: true })
+    } finally {
+      StatsService.prototype.getPastYearStats = tachesOrigine
+      StatsService.prototype.getPastYearWeatherStats = meteoOrigine
+      GoogleCalendarService.prototype.listPastYearEvents = evenementsOrigine
+    }
+  })
+
+  test('GET /recap répond 500 quand les archives ne peuvent pas être lues', async ({
+    client,
+    assert,
+  }) => {
+    const origine = StatsService.prototype.getPastYearStats
+    StatsService.prototype.getPastYearStats = () => {
+      throw new Error('archive illisible')
+    }
+    try {
+      const response = await client.get('/recap')
+      response.assertStatus(500)
+      assert.deepEqual(response.body(), { error: 'Failed to load recap data' })
+    } finally {
+      StatsService.prototype.getPastYearStats = origine
     }
   })
 

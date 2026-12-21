@@ -34,9 +34,6 @@ export const useWeatherStore = defineStore('weather', {
             this.sunset = `${today}T${result.weather.current.sunset}`;
           }
           this.lastHash = newHash;
-          console.log('Weather updated');
-        } else {
-          console.log('Weather unchanged');
         }
         // Toujours mettre à jour lastRefresh avec le datetime du serveur (APIs externes)
         if (result.lastRefresh) {

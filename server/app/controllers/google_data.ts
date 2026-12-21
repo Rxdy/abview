@@ -140,6 +140,21 @@ export default class GoogleDataController {
         console.error('Recap : événements indisponibles', error)
       }
 
+      // Pour diagnostiquer un récap incomplet le 1er janvier : dire quelle source est vide, sans rien changer à la réponse
+      const anneePassee = new Date().getFullYear() - 1
+      if (!pastYearStats?.tasks?.length)
+        console.warn(
+          `Recap : pas de statistiques de tâches pour ${anneePassee} (yearly-stats-${anneePassee}.json absent ou vide)`
+        )
+      if (!weatherStats?.days?.length)
+        console.warn(
+          `Recap : pas de météo pour ${anneePassee} (weather-yearly-stats-${anneePassee}.json absent ou vide)`
+        )
+      if (events.length === 0)
+        console.warn(
+          `Recap : aucun événement pour ${anneePassee} (events-${anneePassee}.json absent, vide ou Google indisponible)`
+        )
+
       return response.json({
         year: new Date().getFullYear() - 1, // Année passée
         tasks: pastYearStats, // Données archivées de l'année passée, null sans archive

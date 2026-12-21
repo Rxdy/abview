@@ -148,9 +148,9 @@ function formatDate(dateString: string): string {
 <style scoped>
 .slide {
   padding: 16px;
-  color: white;
+  color: var(--c-text);
   height: 100%;
-  background: #1a1a1a;
+  background: var(--c-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -163,7 +163,7 @@ function formatDate(dateString: string): string {
 
 .slide h3 {
   margin: 0 0 16px 0;
-  color: #fff;
+  color: var(--c-text);
   font-size: 1.8rem;
 }
 
@@ -204,7 +204,7 @@ function formatDate(dateString: string): string {
 }
 
 .months-section h4 {
-  color: #fff;
+  color: var(--c-text);
   margin-bottom: 20px;
   font-size: 1.4rem;
 }
@@ -218,7 +218,7 @@ function formatDate(dateString: string): string {
 }
 
 .month-card {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
   border: 2px solid transparent;
   border-radius: 8px;
   padding: 16px;
@@ -229,46 +229,46 @@ function formatDate(dateString: string): string {
 }
 
 .month-card:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--c-text) 15%, transparent);
   transform: translateY(-2px);
 }
 
 .month-card.selected {
-  border-color: #667eea;
-  background: rgba(102, 126, 234, 0.2);
-  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+  border-color: var(--rc-violet);
+  background: color-mix(in srgb, var(--rc-violet) 20%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--rc-violet) 30%, transparent);
 }
 
 .month-name {
   font-size: 0.9rem;
   font-weight: bold;
   margin-bottom: 8px;
-  color: #fff;
+  color: var(--c-text);
 }
 
 .month-count {
   font-size: 1.8rem;
   font-weight: bold;
-  color: #667eea;
+  color: var(--rc-violet);
   margin-bottom: 4px;
 }
 
 .month-label {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--c-text) 70%, transparent);
 }
 
 .details-section {
   flex: 1;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
   border-radius: 12px;
   padding: 24px;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
 }
 
 .details-section h4 {
-  color: #fff;
+  color: var(--c-text);
   margin: 0 0 20px 0;
   font-size: 1.4rem;
   text-align: center;
@@ -281,7 +281,7 @@ function formatDate(dateString: string): string {
 
 .events-count {
   font-size: 1.2rem;
-  color: #667eea;
+  color: var(--rc-violet);
   margin-bottom: 20px;
   text-align: center;
   font-weight: bold;
@@ -294,29 +294,29 @@ function formatDate(dateString: string): string {
 }
 
 .event-item {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
   border-radius: 8px;
   padding: 16px;
-  border-left: 4px solid #667eea;
+  border-left: 4px solid var(--rc-violet);
   animation: slideInRight 0.5s ease-out both;
 }
 
 .event-title {
   font-size: 1rem;
   font-weight: bold;
-  color: #fff;
+  color: var(--c-text);
   margin-bottom: 8px;
 }
 
 .event-date {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--c-text) 80%, transparent);
   margin-bottom: 4px;
 }
 
 .event-location {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--c-text) 70%, transparent);
 }
 
 @keyframes fadeInUp {
