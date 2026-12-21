@@ -10,6 +10,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Sécurité
+- **Retour arrière** : le workflow « Retour arrière » remet en production une version publiée (`vX.Y.Z`) sans rien reconstruire, avec un mode essai ; procédure et limites dans `docs/retour-arriere.md`
 - **Preuves rejouables** : `make preuves` rejoue toutes les preuves du registre des risques (un test sauté est rapporté comme non rejoué), `make preuve ID=R-07` en rejoue une seule
 - **Jeton d'écriture strict** : seul `Authorization: Bearer <jeton>` est accepté, un jeton nu est refusé ; un test parcourt toutes les routes d'écriture et vérifie qu'aucune ne répond sans jeton
 - **Build du serveur sans `--ignore-ts-errors`** : une erreur de type fait échouer la construction de l'image
