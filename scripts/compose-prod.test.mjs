@@ -28,6 +28,7 @@ export function controler(config) {
     if (!(service.security_opt ?? []).some((o) => o === 'no-new-privileges:true' || o === 'no-new-privileges=true')) erreurs.push(`${nom} : no-new-privileges absent`)
     if (!(service.cap_drop ?? []).includes('ALL')) erreurs.push(`${nom} : cap_drop ALL absent`)
     if (service.privileged) erreurs.push(`${nom} : conteneur privilégié`)
+    if (service.network_mode === 'host') erreurs.push(`${nom} : réseau de l'hôte (ses ports seraient joignables sur toutes les interfaces)`)
     for (const option of service.security_opt ?? []) {
       if (/unconfined/.test(option)) erreurs.push(`${nom} : confinement désactivé (${option})`)
     }
@@ -106,6 +107,7 @@ test('controler : détecte chaque régression', () => {
     'sans no-new-privileges': (c) => delete c.services.backend.security_opt,
     'sans cap_drop': (c) => delete c.services.backend.cap_drop,
     'cap_drop sans ALL': (c) => (c.services.backend.cap_drop = ['NET_RAW']),
+    'réseau de l\'hôte': (c) => (c.services.backend.network_mode = 'host'),
     'privilégié': (c) => (c.services.backend.privileged = true),
     'écriture permise': (c) => delete c.services.backend.read_only,
     'frontend en écriture': (c) => delete c.services.frontend.read_only,

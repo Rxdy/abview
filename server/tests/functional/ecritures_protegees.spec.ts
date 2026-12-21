@@ -5,6 +5,8 @@ import router from '@adonisjs/core/services/router'
 // qui ne sont pas des lectures : une route ajoutée plus tard sans contrôle de jeton fait échouer ce test, sans qu'il soit à modifier.
 
 const LECTURES = new Set(['GET', 'HEAD'])
+// Lectures qui exigent le jeton d'administration (les autres lectures sont libres : choix assumé, R-06)
+const LECTURES_PROTEGEES = ['/annonces', '/logs', '/logs/api', '/logs-files']
 const JETON = 'jeton-admin-de-test'
 const JETON_ANNONCES = 'jeton-annonces-de-test'
 
@@ -84,6 +86,20 @@ test.group('Écritures : aucune route sans jeton', (group) => {
         .request(chemin, methode as 'POST')
         .header('Authorization', `Bearer ${JETON_ANNONCES}`)
       assert.equal(r.status(), 401, `${methode} ${chemin} accepte le jeton des annonces`)
+    }
+  })
+
+  test('lectures protégées : le jeton des annonces ne les ouvre pas', async ({
+    client,
+    assert,
+  }) => {
+    process.env.ABVIEW_ADMIN_TOKEN = JETON
+    process.env.ABVIEW_ANNONCES_TOKEN = JETON_ANNONCES
+    for (const chemin of LECTURES_PROTEGEES) {
+      const sans = await client.get(chemin)
+      assert.equal(sans.status(), 401, `GET ${chemin} répond ${sans.status()} sans jeton`)
+      const annonces = await client.get(chemin).header('Authorization', `Bearer ${JETON_ANNONCES}`)
+      assert.equal(annonces.status(), 401, `GET ${chemin} accepte le jeton des annonces`)
     }
   })
 

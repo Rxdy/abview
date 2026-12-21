@@ -14,10 +14,13 @@ export const lireProuves = () => JSON.parse(readFileSync(path.join(RACINE, 'scri
 
 // Nombre de tests sautés d'après la sortie (node --test : « # skipped N » ; japa : « N skipped »)
 export function sautes(sortie) {
-  const node = sortie.match(/^# skipped (\d+)/m)
+  const node = sortie.match(/^(?:# |ℹ )skipped (\d+)/m) // TAP (« # skipped N ») ou reporter spec de Node récent (« ℹ skipped N »)
   const japa = sortie.match(/(\d+) skipped/)
   return Number((node ?? japa)?.[1] ?? 0)
 }
+
+// Une commande qui n'exécute aucun test ne prouve rien (japa sort avec 0 sur un fichier introuvable)
+export const aucunTest = (sortie) => /NO TESTS EXECUTED|^(?:# |ℹ )tests 0\b/m.test(sortie)
 
 // Lit les lignes de docs/risques.md : { id → premier mot(s) de la colonne État }
 export function lireTable(texte) {
@@ -37,10 +40,10 @@ export function rejouer(id, preuves = lireProuves()) {
   const resultats = []
   for (const c of risque.commandes) {
     const debut = Date.now()
-    const r = spawnSync(c.cmd[0], c.cmd.slice(1), { cwd: path.join(RACINE, c.cwd), encoding: 'utf8', env: { ...process.env, CI: process.env.CI ?? '1' } })
+    const r = spawnSync(c.cmd[0], c.cmd.slice(1), { cwd: path.join(RACINE, c.cwd), encoding: 'utf8', env: process.env })
     const sortie = `${r.stdout ?? ''}\n${r.stderr ?? ''}`
     const nb = sautes(sortie)
-    resultats.push({ id, cmd: c.cmd.join(' '), cwd: c.cwd, ok: r.status === 0, sautes: nb, sortie, ms: Date.now() - debut })
+    resultats.push({ id, cmd: c.cmd.join(' '), cwd: c.cwd, ok: r.status === 0 && !aucunTest(sortie), sautes: nb, sortie, ms: Date.now() - debut })
   }
   return resultats
 }
