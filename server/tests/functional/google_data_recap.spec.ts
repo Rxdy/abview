@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
 import GoogleCalendarService from '#services/calendar'
+import StatsService from '#services/stats'
 
 // GoogleDataController.getRecapData réutilise le singleton calendarService
 // partagé avec /calendar (déjà mocké ou non selon l'ordre d'exécution des
@@ -39,6 +40,23 @@ test.group('Route /recap', () => {
       assert.isFalse(response.body().disponible.events)
     } finally {
       GoogleCalendarService.prototype.listPastYearEvents = origine
+    }
+  })
+
+  test('GET /recap répond 500 quand les archives ne peuvent pas être lues', async ({
+    client,
+    assert,
+  }) => {
+    const origine = StatsService.prototype.getPastYearStats
+    StatsService.prototype.getPastYearStats = () => {
+      throw new Error('archive illisible')
+    }
+    try {
+      const response = await client.get('/recap')
+      response.assertStatus(500)
+      assert.deepEqual(response.body(), { error: 'Failed to load recap data' })
+    } finally {
+      StatsService.prototype.getPastYearStats = origine
     }
   })
 
