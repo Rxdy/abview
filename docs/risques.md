@@ -20,4 +20,4 @@ Une coupure de courant sur la carte SD du Pi n'est pas garantie couverte par le 
 | R-09 | Conteneurs non durcis : ni `no-new-privileges`, ni `cap_drop`, ni système de fichiers en lecture seule ; nginx tourne en root | moyenne | partiel : seul le serveur tourne sous `node`, après un `chown` des volumes | à faire |
 | R-10 | Erreurs de types dans l'image de production (`--ignore-ts-errors` du build) | moyenne | à vérifier | `cd server && npx tsc --noEmit` est déjà en CI |
 
-Le contrôle du compose vérifie aussi que le port du backend reste lié à 127.0.0.1 et qu'aucun secret n'est écrit en clair dans `docker-compose.prod.yml` (R-06, R-08 en partie).
+Le contrôle du compose vérifie aussi que le port du backend reste lié à 127.0.0.1 et qu'aucun secret n'est écrit en clair dans `docker-compose.prod.yml`, `APP_KEY` comprise (R-06, R-08 en partie). En CI, l'absence de Docker fait échouer le contrôle au lieu de l'ignorer.

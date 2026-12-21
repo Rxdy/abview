@@ -4,9 +4,11 @@ import { execFileSync, spawnSync } from 'node:child_process'
 
 // Risques R-02, R-05 et R-06 (docs/risques.md) : le compose de production garde ses garanties.
 // Le compose est résolu par Docker lui-même, sans aucune variable d'environnement (sauf APP_KEY, obligatoire) ni fichier .env :
-// une valeur secrète écrite en clair dans le fichier apparaîtrait donc dans la configuration résolue.
+// une valeur secrète écrite en clair dans le fichier apparaîtrait donc dans la configuration résolue. APP_KEY reçoit une valeur factice
+// connue : toute autre valeur (clé écrite en dur, ou valeur par défaut `:-`) fait échouer le contrôle.
 
-const SECRET = /(TOKEN|SECRET|PASSWORD|API_KEY|REFRESH|APP_KEY)/
+const SECRET = /(TOKEN|SECRET|PASS|KEY|CREDENTIAL|PRIVATE|REFRESH)/
+export const CLE_FACTICE = 'cle-factice'
 
 export function controler(config) {
   const erreurs = []
@@ -15,7 +17,7 @@ export function controler(config) {
     if (!service.healthcheck) erreurs.push(`${nom} : pas de healthcheck`)
     if (service.restart !== 'unless-stopped') erreurs.push(`${nom} : restart n'est pas unless-stopped`)
     for (const [cle, valeur] of Object.entries(service.environment ?? {})) {
-      if (SECRET.test(cle) && cle !== 'APP_KEY' && valeur) erreurs.push(`${nom} : ${cle} a une valeur en clair dans le compose`)
+      if (SECRET.test(cle) && valeur && !(cle === 'APP_KEY' && valeur === CLE_FACTICE)) erreurs.push(`${nom} : ${cle} a une valeur en clair dans le compose`)
     }
   }
   const backend = services.backend
@@ -37,7 +39,7 @@ const sain = () => ({
     backend: {
       restart: 'unless-stopped',
       healthcheck: {},
-      environment: { RECAP_DIR: '/app/donnees/recap', ABVIEW_ADMIN_TOKEN: '' },
+      environment: { RECAP_DIR: '/app/donnees/recap', ABVIEW_ADMIN_TOKEN: '', APP_KEY: CLE_FACTICE },
       volumes: [{ type: 'bind', target: '/app/donnees' }],
       ports: [{ host_ip: '127.0.0.1', published: '3333' }],
     },
@@ -54,6 +56,8 @@ test('controler : détecte chaque régression', () => {
     'RECAP_DIR hors volume': (c) => (c.services.backend.environment.RECAP_DIR = '/app/database/recap'),
     'préfixe de volume trompeur': (c) => (c.services.backend.environment.RECAP_DIR = '/app/donnees-autre/recap'),
     'secret en clair': (c) => (c.services.backend.environment.ABVIEW_ADMIN_TOKEN = 'abc'),
+    'APP_KEY écrite en dur': (c) => (c.services.backend.environment.APP_KEY = 'base64:vraie-cle'),
+    'nom de secret élargi': (c) => (c.services.backend.environment.ABFLOW_KEY = 'abc123'),
     'backend exposé': (c) => (c.services.backend.ports = [{ host_ip: undefined, published: '3333' }]),
     'sans healthcheck': (c) => delete c.services.backend.healthcheck,
     'sans restart': (c) => delete c.services.backend.restart,
@@ -68,11 +72,11 @@ test('controler : détecte chaque régression', () => {
 
 const docker = spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' }).status === 0
 
-test('docker-compose.prod.yml résolu par Docker respecte les garanties', { skip: !docker && 'docker compose indisponible' }, () => {
+test('docker-compose.prod.yml résolu par Docker respecte les garanties', { skip: !docker && !process.env.CI && 'docker compose indisponible' }, () => {
   const sortie = execFileSync(
     'docker',
     ['compose', '--env-file', '/dev/null', '-f', 'docker-compose.prod.yml', 'config', '--format', 'json'],
-    { env: { PATH: process.env.PATH, HOME: process.env.HOME, APP_KEY: 'cle-factice' }, stdio: ['ignore', 'pipe', 'ignore'] },
+    { env: { PATH: process.env.PATH, HOME: process.env.HOME, APP_KEY: CLE_FACTICE }, stdio: ['ignore', 'pipe', 'ignore'] },
   )
   assert.deepEqual(controler(JSON.parse(sortie)), [])
 })
