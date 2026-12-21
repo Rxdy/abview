@@ -43,6 +43,28 @@ test.group('Route /recap', () => {
     }
   })
 
+  test('GET /recap annonce toutes les sources disponibles quand les trois ont des données', async ({
+    client,
+    assert,
+  }) => {
+    const tachesOrigine = StatsService.prototype.getPastYearStats
+    const meteoOrigine = StatsService.prototype.getPastYearWeatherStats
+    const evenementsOrigine = GoogleCalendarService.prototype.listPastYearEvents
+    StatsService.prototype.getPastYearStats = () => ({ tasks: [{ listId: 'l1' }] }) as any
+    StatsService.prototype.getPastYearWeatherStats = () =>
+      ({ days: [{ datetime: '2025-06-01' }] }) as any
+    GoogleCalendarService.prototype.listPastYearEvents = async () => [{ id: 'e1' }] as any
+    try {
+      const response = await client.get('/recap')
+      response.assertStatus(200)
+      assert.deepEqual(response.body().disponible, { tasks: true, weather: true, events: true })
+    } finally {
+      StatsService.prototype.getPastYearStats = tachesOrigine
+      StatsService.prototype.getPastYearWeatherStats = meteoOrigine
+      GoogleCalendarService.prototype.listPastYearEvents = evenementsOrigine
+    }
+  })
+
   test('GET /recap répond 500 quand les archives ne peuvent pas être lues', async ({
     client,
     assert,

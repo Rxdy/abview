@@ -397,6 +397,40 @@ test.group('StatsService', (group) => {
     assert.isNull(service.getPastYearStats())
   })
 
+  test('getPastYearWeatherStats lit une archive météo sans liste de jours', ({ assert }) => {
+    const service = new StatsService()
+    const pastYear = new Date().getFullYear() - 1
+    fs.writeFileSync(
+      path.join(tmpDir, 'app', 'database', 'recap', `weather-yearly-stats-${pastYear}.json`),
+      JSON.stringify({ year: pastYear })
+    )
+
+    const stats = service.getPastYearWeatherStats()
+    assert.equal(stats?.year, pastYear)
+  })
+
+  test('une écriture impossible des stats de tâches est journalisée sans faire échouer le service', ({
+    assert,
+  }) => {
+    const recapDir = path.join(tmpDir, 'app', 'database', 'recap')
+    fs.mkdirSync(recapDir, { recursive: true })
+    // Un dossier à la place du fichier : la lecture comme l'écriture échouent
+    fs.mkdirSync(path.join(recapDir, 'yearly-stats.json'))
+    const erreurs: unknown[][] = []
+    const origine = console.error
+    console.error = (...args: unknown[]) => {
+      erreurs.push(args)
+    }
+    try {
+      const service = new StatsService()
+      service.updateTaskStatsFromCurrentState([])
+    } finally {
+      console.error = origine
+    }
+
+    assert.isTrue(erreurs.some((a) => String(a[0]).includes('Error saving stats')))
+  })
+
   test("getPastYearWeatherStats retourne null si l'archive météo est corrompue", ({ assert }) => {
     const service = new StatsService()
     const pastYear = new Date().getFullYear() - 1
