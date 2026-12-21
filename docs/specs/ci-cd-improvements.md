@@ -2,7 +2,7 @@
 
 > **État au 01/12/2026.** Cette spec décrit la première étape du pipeline (jobs conditionnels, tests serveur, nommage des branches). Le pipeline a évolué depuis :
 > - `ci.yml` ne fait plus que les contrôles et les tests ; il n'y a plus de job `build-push`.
-> - Les images sont construites **une seule fois, à la fusion dans `dev`** (`images.yml`, seuls les services dont les sources ont changé), puis **promues par étiquettes sans reconstruction** (`promotion.yml` : `staging`, `prod` et `latest`, tag `vX.Y.Z`). Voir `.github/images/images.sh`.
+> - Les images sont construites **une seule fois, à la fusion dans `dev`** (`images.yml`, seuls les services dont les sources ont changé), puis **promues par étiquettes sans reconstruction** (`promotion.yml` : `prod` et `latest`, tag `vX.Y.Z`). Voir `.github/images/images.sh`.
 > - Le serveur a **130 tests** (`node ace test`).
 > - Les sections ci-dessous gardent l'intention d'origine ; les passages périmés sont signalés.
 
