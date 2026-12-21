@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 // R-05 (docs/risques.md) : le workflow de retour arrière ne reconstruit rien, ne s'exécute pas en même temps qu'une promotion, ne laisse pas
 // la version entrer dans un script sans validation, et ne change les tags qu'hors essai. Le comportement réel ne se prouve qu'en l'exécutant
@@ -58,4 +58,32 @@ test('le contrôle détecte chaque régression', () => {
     assert.notEqual(texte, wf, `${nom} : cas sans effet`)
     assert.notDeepEqual(erreurs(texte, promo), [], nom)
   }
+})
+
+// GitHub refuse tout le fichier (« workflow file issue », le workflow n'apparaît même pas) pour une erreur de syntaxe YAML. Cas déjà arrivé :
+// `run: echo "Essai : rien"` (« : » dans une valeur sans guillemets ni bloc). On l'interdit dans tous les workflows.
+export function erreursYaml(texte, nom) {
+  const e = []
+  texte.split('\n').forEach((ligne, i) => {
+    const m = ligne.match(/^\s*(?:- )?(run|if|name|description|group):\s+(?![|>"'\[{&*!%@`])(.+)$/)
+    if (!m) return
+    if (/:(\s|$)/.test(m[2]) || /\s#/.test(m[2].replace(/\$\{\{.*?\}\}/g, ''))) {
+      e.push(`${nom}:${i + 1} : valeur ${m[1]} sur une ligne avec « : » ou « # » sans guillemets (YAML invalide)`)
+    }
+  })
+  return e
+}
+
+test('aucun workflow n\'a de valeur YAML invalide sur une ligne', () => {
+  const dossier = new URL('../.github/workflows/', import.meta.url)
+  const toutes = readdirSync(dossier).filter((f) => f.endsWith('.yml')).flatMap((f) => erreursYaml(readFileSync(new URL(f, dossier), 'utf8'), f))
+  assert.deepEqual(toutes, [])
+})
+
+test('le contrôle YAML refuse « : » dans une valeur sans guillemets', () => {
+  assert.notDeepEqual(erreursYaml('        run: echo "Essai : rien"', 'x.yml'), [])
+  assert.notDeepEqual(erreursYaml('  - name: Étape : suite', 'x.yml'), [])
+  assert.deepEqual(erreursYaml('        run: |\n          echo "Essai : rien"', 'x.yml'), [])
+  assert.deepEqual(erreursYaml('        run: echo "ok"', 'x.yml'), [])
+  assert.deepEqual(erreursYaml("        name: 'Étape : suite'", 'x.yml'), [])
 })
