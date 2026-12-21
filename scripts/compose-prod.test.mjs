@@ -8,6 +8,14 @@ import { execFileSync, spawnSync } from 'node:child_process'
 // connue : toute autre valeur (clé écrite en dur, ou valeur par défaut `:-`) fait échouer le contrôle.
 
 const SECRET = /(TOKEN|SECRET|PASS|KEY|CREDENTIAL|PRIVATE|REFRESH)/
+// R-09 : capacités rendues après `cap_drop: ALL`, service par service (le démarrage de nginx et le script d'entrée du backend en ont besoin).
+// Le lecteur n'écrit pas en lecture seule : Piper et ALSA écrivent dans leur dossier personnel.
+export const CAPACITES_PERMISES = {
+  frontend: ['CHOWN', 'SETUID', 'SETGID', 'NET_BIND_SERVICE'],
+  backend: ['CHOWN', 'SETUID', 'SETGID', 'DAC_READ_SEARCH'],
+  lecteur: [],
+}
+const LECTURE_SEULE = ['frontend', 'backend']
 export const CLE_FACTICE = 'cle-factice'
 
 export function controler(config) {
@@ -20,15 +28,21 @@ export function controler(config) {
     if (!(service.security_opt ?? []).some((o) => o === 'no-new-privileges:true' || o === 'no-new-privileges=true')) erreurs.push(`${nom} : no-new-privileges absent`)
     if (!(service.cap_drop ?? []).includes('ALL')) erreurs.push(`${nom} : cap_drop ALL absent`)
     if (service.privileged) erreurs.push(`${nom} : conteneur privilégié`)
-    if (nom === 'backend' || nom === 'frontend') {
-      if (!service.read_only) erreurs.push(`${nom} : système de fichiers en écriture`)
+    for (const option of service.security_opt ?? []) {
+      if (/unconfined/.test(option)) erreurs.push(`${nom} : confinement désactivé (${option})`)
     }
+    const permises = CAPACITES_PERMISES[nom] ?? []
+    for (const cap of service.cap_add ?? []) {
+      if (!permises.includes(cap)) erreurs.push(`${nom} : capacité ${cap} non prévue`)
+    }
+    if (LECTURE_SEULE.includes(nom) && !service.read_only) erreurs.push(`${nom} : système de fichiers en écriture`)
     for (const [cle, valeur] of Object.entries(service.environment ?? {})) {
       if (SECRET.test(cle) && valeur && !(cle === 'APP_KEY' && valeur === CLE_FACTICE)) erreurs.push(`${nom} : ${cle} a une valeur en clair dans le compose`)
     }
   }
+  for (const requis of LECTURE_SEULE) if (!services[requis]) erreurs.push(`service ${requis} absent`)
   const backend = services.backend
-  if (!backend) return [...erreurs, 'service backend absent']
+  if (!backend) return erreurs
   const recap = backend.environment?.RECAP_DIR
   if (!recap) erreurs.push('backend : RECAP_DIR absent, les archives du récap seraient perdues à chaque mise à jour')
   else {
@@ -43,11 +57,20 @@ export function controler(config) {
 
 const sain = () => ({
   services: {
+    frontend: {
+      restart: 'unless-stopped',
+      healthcheck: {},
+      security_opt: ['no-new-privileges:true'],
+      cap_drop: ['ALL'],
+      cap_add: ['CHOWN', 'SETUID', 'SETGID', 'NET_BIND_SERVICE'],
+      read_only: true,
+    },
     backend: {
       restart: 'unless-stopped',
       healthcheck: {},
       security_opt: ['no-new-privileges:true'],
       cap_drop: ['ALL'],
+      cap_add: ['CHOWN', 'SETUID', 'SETGID', 'DAC_READ_SEARCH'],
       read_only: true,
       environment: { RECAP_DIR: '/app/donnees/recap', ABVIEW_ADMIN_TOKEN: '', APP_KEY: CLE_FACTICE },
       volumes: [{ type: 'bind', target: '/app/donnees' }],
@@ -76,13 +99,18 @@ test('controler : détecte chaque régression', () => {
     'cap_drop sans ALL': (c) => (c.services.backend.cap_drop = ['NET_RAW']),
     'privilégié': (c) => (c.services.backend.privileged = true),
     'écriture permise': (c) => delete c.services.backend.read_only,
+    'frontend en écriture': (c) => delete c.services.frontend.read_only,
+    'frontend absent (renommé)': (c) => { c.services.web = c.services.frontend; delete c.services.frontend },
+    'toutes les capacités rendues': (c) => (c.services.backend.cap_add = ['ALL']),
+    'capacité en plus': (c) => c.services.frontend.cap_add.push('SYS_ADMIN'),
+    'seccomp désactivé': (c) => c.services.backend.security_opt.push('seccomp=unconfined'),
   }
   for (const [nom, casse] of Object.entries(cas)) {
     const config = sain()
     casse(config)
     assert.notDeepEqual(controler(config), [], nom)
   }
-  assert.deepEqual(controler({ services: {} }), ['service backend absent'])
+  assert.ok(controler({ services: {} }).includes('service backend absent'))
 })
 
 const docker = spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' }).status === 0
