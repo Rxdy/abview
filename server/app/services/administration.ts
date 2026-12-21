@@ -16,7 +16,9 @@ export function autoriser(
     response.status(503).json({ error: `Écriture désactivée : ${variable} non défini` })
     return false
   }
-  const recu = (request.header('authorization') || '').replace(/^Bearer /, '')
+  // Seule la forme « Bearer <jeton> » est acceptée : un jeton nu, sans le préfixe, est refusé
+  const entete = request.header('authorization') || ''
+  const recu = entete.startsWith('Bearer ') ? entete.slice(7) : ''
   const a = Buffer.from(recu)
   const b = Buffer.from(attendu)
   if (a.length !== b.length || !timingSafeEqual(a, b)) {

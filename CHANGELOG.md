@@ -10,6 +10,9 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Sécurité
+- **Preuves rejouables** : `make preuves` rejoue toutes les preuves du registre des risques (un test sauté est rapporté comme non rejoué), `make preuve ID=R-07` en rejoue une seule
+- **Jeton d'écriture strict** : seul `Authorization: Bearer <jeton>` est accepté, un jeton nu est refusé ; un test parcourt toutes les routes d'écriture et vérifie qu'aucune ne répond sans jeton
+- **Build du serveur sans `--ignore-ts-errors`** : une erreur de type fait échouer la construction de l'image
 - **Limitation de débit** : nginx limite l'API (10 requêtes/s par adresse, rafale de 40) et les photos (30/s, rafale de 100) et répond 429 au-delà ; l'écran lui-même n'est pas limité
 - **Conteneurs durcis** : aucun service ne peut s'élever en privilèges ni garder de capacité par défaut ; le serveur et nginx ont un système de fichiers en lecture seule (écriture dans les volumes et `/tmp` seulement). Le contrôle du compose le vérifie
 
