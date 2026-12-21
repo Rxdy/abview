@@ -36,6 +36,6 @@ En ligne de commande : `gh workflow run "Retour arrière" -f version=v3.8.1 -f e
   serait posée sur le contenu de `main`, pas sur ce qui est en production.
 - **Le workflow n'existe sur GitHub qu'une fois dans `main`** (GitHub n'exécute que ceux de la branche par défaut) : il n'est donc utilisable
   qu'après la prochaine promotion.
-- **Jamais exécuté en vrai pour l'instant** : le contrôle automatique (`scripts/retour-arriere.test.mjs`) vérifie sa forme, pas son effet. Premier
-  essai à faire dès qu'il est dans `main` : essai coché sur `v3.8.1`, puis un vrai retour sur la version déjà en production (aucun changement
-  d'images, mais tout le chemin est exercé).
+- **Exécuté le 21/12/2026** : essai sur `v3.8.1`, puis retour réel sur `v3.9.0` (la version alors en production : aucun changement d'image, tout le chemin
+  exercé). Pas encore fait : un retour vers une version plus ancienne que la production, qui changerait ce qui tourne sur le Pi. À faire à la première
+  occasion réelle, ou en essai seulement avant.
