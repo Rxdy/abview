@@ -1,0 +1,61 @@
+name: Sécurité
+
+# Contrôles de sécurité séparés de ci.yml, volontairement : ci.yml est rappelé par images.yml avant chaque construction d'image,
+# et une alerte publiée la nuit (sans aucun changement de code) ne doit pas bloquer une livraison. Ici : sur chaque PR, et chaque jour.
+on:
+    pull_request:
+    schedule:
+        - cron: "17 4 * * *"
+    workflow_dispatch:
+
+concurrency:
+    group: securite-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    dependances:
+        name: Dépendances de production (npm audit)
+        runs-on: ubuntu-latest
+        strategy:
+            matrix:
+                dossier: [client, server]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+            # Échoue dès qu'une dépendance de production a une alerte de gravité haute ou critique.
+            - run: npm audit --omit=dev --audit-level=high
+              working-directory: ${{ matrix.dossier }}
+
+    secrets:
+        name: Secrets dans le code et l'historique (gitleaks)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0 # tout l'historique : un secret déjà publié doit être changé, pas ignoré
+            - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    codeql:
+        name: Analyse statique (CodeQL)
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            security-events: write
+        strategy:
+            matrix:
+                langage: [javascript-typescript, python]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+              with:
+                  languages: ${{ matrix.langage }}
+            - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+              with:
+                  category: /language:${{ matrix.langage }}
