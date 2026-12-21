@@ -225,7 +225,7 @@ export const PROCESSUS = [
       ['d', 'debut', 'dev', 0, 0, 'Fusion dans dev'],
       ['t1', 'auto', 'ci', 1, 0, 'Lancer les tests', 'ok', 'images.yml, ci.yml'],
       ['t2', 'auto', 'ci', 2, 0, 'Construire les images dont les sources ont changé', 'ok', 'Une image par service, étiquette dev'],
-      ['t3', 'auto', 'ci', 3, 0, 'Promouvoir sans reconstruire vers staging puis main', 'ok', 'promotion.yml'],
+      ['t3', 'auto', 'ci', 3, 0, 'Promouvoir sans reconstruire vers main', 'ok', 'promotion.yml'],
       ['t4', 'auto', 'pi', 4, 0, 'Détecter la nouvelle image (Watchtower)', 'ok', 'docker-compose.prod.yml : étiquette latest, passage toutes les 5 min'],
       ['t5', 'auto', 'pi', 5, 0, 'Mettre à jour les conteneurs', 'ok'],
       ['t6', 'manuel', 'pi', 6, 0, 'Redémarrer Chromium du kiosque en secours', 'ok', 'make restart-kiosk ; la page se recharge seule d’ordinaire (voir « Se recharger sur une nouvelle version »)'],

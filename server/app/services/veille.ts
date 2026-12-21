@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { ecrireAtomique } from '#services/fichier_atomique'
 
 /** L'état du mode veille, tel que l'écran le lit. */
 export interface EtatVeille {
@@ -43,9 +44,7 @@ export default class VeilleService {
 
   private ecrire(etat: EtatVeille) {
     fs.mkdirSync(path.dirname(this.fichier), { recursive: true })
-    const temporaire = `${this.fichier}.tmp`
-    fs.writeFileSync(temporaire, JSON.stringify(etat))
-    fs.renameSync(temporaire, this.fichier) // jamais de fichier à moitié écrit
+    ecrireAtomique(this.fichier, JSON.stringify(etat))
   }
 
   etat(maintenant = Date.now()): EtatVeille {

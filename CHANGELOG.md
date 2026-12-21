@@ -9,6 +9,18 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+---
+
+## [v3.9.0] — 2026-12-21
+
+### Sécurité
+- **Retour arrière** : le workflow « Retour arrière » remet en production une version publiée (`vX.Y.Z`) sans rien reconstruire, avec un mode essai ; procédure et limites dans `docs/retour-arriere.md`
+- **Preuves rejouables** : `make preuves` rejoue toutes les preuves du registre des risques (un test sauté est rapporté comme non rejoué), `make preuve ID=R-07` en rejoue une seule
+- **Jeton d'écriture strict** : seul `Authorization: Bearer <jeton>` est accepté, un jeton nu est refusé ; un test parcourt toutes les routes d'écriture et vérifie qu'aucune ne répond sans jeton
+- **Build du serveur sans `--ignore-ts-errors`** : une erreur de type fait échouer la construction de l'image
+- **Limitation de débit** : nginx limite l'API (10 requêtes/s par adresse, rafale de 40) et les photos (30/s, rafale de 100) et répond 429 au-delà ; l'écran lui-même n'est pas limité
+- **Conteneurs durcis** : aucun service ne peut s'élever en privilèges ni garder de capacité par défaut ; le serveur et nginx ont un système de fichiers en lecture seule (écriture dans les volumes et `/tmp` seulement). Le contrôle du compose le vérifie
+
 ### Ajouté
 - **Rappel et veille** : un rappel qui sonne coupe la veille de l'écran, comme si le capteur détectait quelqu'un (30 s, le délai du capteur), au lieu de rester caché derrière le mur de photos
 - **Annonces à l'écran et rappels d'agenda vocaux** : quand le lecteur va parler, il prévient AbView (`POST /annonces/:id/dite`) ; l'écran coupe la veille et affiche la modale (30 s) avant la voix, devant un rappel d'agenda éventuel. `GET /annonces/affichage` (lecture libre) ne rend que les annonces dites depuis moins d'une minute. Le serveur dépose lui-même les rappels d'agenda (à 60 et 30 minutes pile, le serveur évaluant les seuils chaque seconde et disant le délai réel en cas de retard, hors postes de travail et périscolaire ; la poubelle suit la même règle, son événement étant placé à 20 h ; silence de 22 h à 8 h)

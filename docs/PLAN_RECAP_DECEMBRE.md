@@ -11,7 +11,7 @@ Chaque lot = une branche depuis `dev`, une PR vers `dev`, tests via `test-court`
 
 ## Lot 0 : PR #189 (consolidation du récap)
 - Vérifier la CI, fusionner dans `dev` (rebase), puis repartir de `dev` à jour.
-- Promotion dev → staging → main : préparée, **confirmée par Rudy** avant.
+- Promotion dev → main : préparée, **confirmée par Rudy** avant.
 
 ## Lot 1 : fiabilité du 31 décembre (#190, #191, #192, #193) — corrigé après avis d'Opus
 Ordre : #190, #192, #191, puis #193 (le prochain changement d'heure est le 28/03/2027, donc après le Lot 2).

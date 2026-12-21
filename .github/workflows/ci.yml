@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
     # Tests : sur chaque push de branche de travail et chaque PR, et appelés par images.yml avant le build
-    # qui suit une fusion dans dev (dev, staging et main ne construisent plus rien ici : voir images.yml et promotion.yml)
+    # qui suit une fusion dans dev (dev et main ne construisent plus rien ici : voir images.yml et promotion.yml)
     push:
-        branches-ignore: [dev, staging, main]
+        branches-ignore: [dev, main]
     pull_request:
     workflow_call:
 
@@ -45,8 +45,8 @@ jobs:
         name: Convention de nommage de branche
         # main/dev n'ont pas à suivre la convention (ce sont les branches d'intégration/prod
         # elles-mêmes) ; toutes les autres branches poussées, ou les PR, sont vérifiées.
-        # Les PR de promotion (dev → staging, staging → main) ne sont pas vérifiées non plus.
-        if: (github.event_name == 'pull_request' && github.head_ref != 'dev' && github.head_ref != 'staging') || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev')
+        # Les PR de promotion (dev → main) ne sont pas vérifiées non plus.
+        if: (github.event_name == 'pull_request' && github.head_ref != 'dev') || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev')
         runs-on: ubuntu-latest
         steps:
             - name: Vérifie le nom de la branche

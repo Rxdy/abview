@@ -44,8 +44,8 @@ RUN npm ci
 # Copy source code
 COPY server/ .
 
-# Compile TypeScript to JavaScript (output goes to /app/build)
-RUN node ace build --ignore-ts-errors && ls -la /app/build/bin/ && echo "✓ Backend build successful"
+# Compile TypeScript to JavaScript (output goes to /app/build). Pas de --ignore-ts-errors : une erreur de type fait échouer le build (R-10)
+RUN node ace build && ls -la /app/build/bin/ && echo "✓ Backend build successful"
 
 # Backend production stage
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS backend

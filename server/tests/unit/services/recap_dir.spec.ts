@@ -21,6 +21,16 @@ test.group('Dossier du récap annuel', (group) => {
     assert.equal(dossierRecap(), path.join(process.cwd(), 'app', 'database', 'recap'))
   })
 
+  test("sans RECAP_DIR (vide ou absent), le volume monté n'est pas utilisé", ({ assert }) => {
+    const volume = fs.mkdtempSync(path.join(os.tmpdir(), 'abview-volume-'))
+    for (const valeur of ['', undefined]) {
+      if (valeur === undefined) delete process.env.RECAP_DIR
+      else process.env.RECAP_DIR = valeur
+      assert.notEqual(dossierRecap(), path.join(volume, 'recap'))
+      assert.equal(dossierRecap(), path.join(process.cwd(), 'app', 'database', 'recap'))
+    }
+  })
+
   test('RECAP_DIR place les archives dans un volume conservé entre deux mises à jour', ({
     assert,
   }) => {
