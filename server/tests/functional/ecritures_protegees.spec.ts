@@ -22,21 +22,30 @@ function routesDEcriture() {
 }
 
 test.group('Écritures : aucune route sans jeton', (group) => {
-  const origine = { admin: process.env.ABVIEW_ADMIN_TOKEN, annonces: process.env.ABVIEW_ANNONCES_TOKEN }
+  const origine = {
+    admin: process.env.ABVIEW_ADMIN_TOKEN,
+    annonces: process.env.ABVIEW_ANNONCES_TOKEN,
+  }
   group.each.teardown(() => {
-    for (const [nom, valeur] of [['ABVIEW_ADMIN_TOKEN', origine.admin], ['ABVIEW_ANNONCES_TOKEN', origine.annonces]] as const) {
+    for (const [nom, valeur] of [
+      ['ABVIEW_ADMIN_TOKEN', origine.admin],
+      ['ABVIEW_ANNONCES_TOKEN', origine.annonces],
+    ] as const) {
       if (valeur === undefined) delete process.env[nom]
       else process.env[nom] = valeur
     }
   })
 
-  test('le parcours trouve bien les routes d\'écriture connues', ({ assert }) => {
+  test("le parcours trouve bien les routes d'écriture connues", ({ assert }) => {
     const attendues = ['PUT /veille', 'POST /annonces', 'POST /logs', 'PUT /configuration/active']
     const trouvees = routesDEcriture().map((r) => `${r.methode} ${r.chemin}`)
     for (const route of attendues) assert.include(trouvees, route)
   })
 
-  test('sans jeton : 401 sur chaque route d\'écriture (jetons réglés)', async ({ client, assert }) => {
+  test("sans jeton : 401 sur chaque route d'écriture (jetons réglés)", async ({
+    client,
+    assert,
+  }) => {
     process.env.ABVIEW_ADMIN_TOKEN = JETON
     process.env.ABVIEW_ANNONCES_TOKEN = JETON_ANNONCES
     for (const { methode, chemin } of routesDEcriture()) {
@@ -48,10 +57,20 @@ test.group('Écritures : aucune route sans jeton', (group) => {
   test('mauvais jeton, jeton trop court ou trop long : 401', async ({ client, assert }) => {
     process.env.ABVIEW_ADMIN_TOKEN = JETON
     process.env.ABVIEW_ANNONCES_TOKEN = JETON_ANNONCES
-    for (const mauvais of ['Bearer autre-jeton', `Bearer ${JETON.slice(0, -1)}`, `Bearer ${JETON}x`, 'Bearer ', JETON]) {
+    for (const mauvais of [
+      'Bearer autre-jeton',
+      `Bearer ${JETON.slice(0, -1)}`,
+      `Bearer ${JETON}x`,
+      'Bearer ',
+      JETON,
+    ]) {
       for (const { methode, chemin } of routesDEcriture()) {
         const r = await client.request(chemin, methode as 'POST').header('Authorization', mauvais)
-        assert.equal(r.status(), 401, `${methode} ${chemin} avec « ${mauvais} » répond ${r.status()}`)
+        assert.equal(
+          r.status(),
+          401,
+          `${methode} ${chemin} avec « ${mauvais} » répond ${r.status()}`
+        )
       }
     }
   })
@@ -61,12 +80,17 @@ test.group('Écritures : aucune route sans jeton', (group) => {
     process.env.ABVIEW_ANNONCES_TOKEN = JETON_ANNONCES
     for (const { methode, chemin } of routesDEcriture()) {
       if (methode === 'POST' && chemin === '/annonces') continue
-      const r = await client.request(chemin, methode as 'POST').header('Authorization', `Bearer ${JETON_ANNONCES}`)
+      const r = await client
+        .request(chemin, methode as 'POST')
+        .header('Authorization', `Bearer ${JETON_ANNONCES}`)
       assert.equal(r.status(), 401, `${methode} ${chemin} accepte le jeton des annonces`)
     }
   })
 
-  test('jetons non réglés : l\'écriture est coupée (503), jamais ouverte', async ({ client, assert }) => {
+  test("jetons non réglés : l'écriture est coupée (503), jamais ouverte", async ({
+    client,
+    assert,
+  }) => {
     delete process.env.ABVIEW_ADMIN_TOKEN
     delete process.env.ABVIEW_ANNONCES_TOKEN
     for (const { methode, chemin } of routesDEcriture()) {

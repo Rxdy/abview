@@ -21,7 +21,9 @@ test.group('Dossier du récap annuel', (group) => {
     assert.equal(dossierRecap(), path.join(process.cwd(), 'app', 'database', 'recap'))
   })
 
-  test("RECAP_DIR vide : jamais la racine, le dossier par défaut est repris (le volume n'est pas utilisé)", ({ assert }) => {
+  test("RECAP_DIR vide : jamais la racine, le dossier par défaut est repris (le volume n'est pas utilisé)", ({
+    assert,
+  }) => {
     process.env.RECAP_DIR = ''
     assert.equal(dossierRecap(), path.join(process.cwd(), 'app', 'database', 'recap'))
     assert.notEqual(dossierRecap(), '')
