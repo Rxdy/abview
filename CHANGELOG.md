@@ -10,6 +10,7 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Sécurité
+- **Limitation de débit** : nginx limite l'API (10 requêtes/s par adresse, rafale de 40) et les photos (30/s, rafale de 100) et répond 429 au-delà ; l'écran lui-même n'est pas limité
 - **Conteneurs durcis** : aucun service ne peut s'élever en privilèges ni garder de capacité par défaut ; le serveur et nginx ont un système de fichiers en lecture seule (écriture dans les volumes et `/tmp` seulement). Le contrôle du compose le vérifie
 
 ### Ajouté
