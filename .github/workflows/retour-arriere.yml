@@ -77,4 +77,5 @@ jobs:
 
       - name: Essai
         if: ${{ inputs.essai == true }}
-        run: echo "Essai : rien n'a été changé. Relancer sans « essai » pour remettre $VERSION en production."
+        run: |
+          echo "Essai : rien n'a été changé. Relancer sans « essai » pour remettre $VERSION en production."
