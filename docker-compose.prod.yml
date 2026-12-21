@@ -5,6 +5,21 @@ services:
             - TZ=Europe/Paris
         restart: unless-stopped
         mem_limit: 64m
+        # Durci (R-09) : plus aucun privilège sauf ceux du démarrage de nginx (port 80, changement d'utilisateur des processus), système de fichiers en lecture seule
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
+        cap_add:
+            - CHOWN
+            - SETUID
+            - SETGID
+            - NET_BIND_SERVICE
+        read_only: true
+        tmpfs:
+            - /tmp
+            - /var/cache/nginx
+            - /var/run
         ports:
             - "8082:80"
         healthcheck:
@@ -49,6 +64,19 @@ services:
             - ABVIEW_ANNONCES_TOKEN=${ABVIEW_ANNONCES_TOKEN:-}
         restart: unless-stopped
         mem_limit: 384m
+        # Durci (R-09) : le script d'entrée a besoin de CHOWN, SETUID et SETGID pour remettre les volumes à « node » puis lui laisser la main ;
+        # le serveur ne peut écrire que dans les volumes (logs, données) et /tmp
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
+        cap_add:
+            - CHOWN
+            - SETUID
+            - SETGID
+        read_only: true
+        tmpfs:
+            - /tmp
         healthcheck:
             test: ["CMD", "curl", "-f", "http://localhost:3333/"]
             interval: 30s
@@ -85,6 +113,11 @@ services:
             - ${PIPER_VOIX_FICHIER:-/home/rudya/piper/voix.onnx}.json:/voix/voix.onnx.json:ro
         restart: unless-stopped
         mem_limit: 512m
+        # Durci (R-09) : utilisateur ordinaire déjà, on retire en plus toute capacité et toute élévation. Pas de lecture seule : Piper et ALSA écrivent dans leur dossier personnel
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
         healthcheck:
             test: ["CMD", "sh", "-c", "test -n \"$(find /tmp/vivant -mmin -15 2>/dev/null)\""]
             interval: 30s

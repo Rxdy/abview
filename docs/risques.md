@@ -17,7 +17,7 @@ Une coupure de courant sur la carte SD du Pi n'est pas garantie couverte par le 
 | R-06 | Lecture sans authentification des agendas et tâches par quiconque atteint le port 8082 | haute | choix assumé (réseau privé) | à documenter : où le port est joignable |
 | R-07 | Saturation par absence de limitation de débit | haute | non couvert | à faire |
 | R-08 | Jeton d'administration transmis en clair (HTTP seul) | moyenne | partiel (réseau privé) | à faire |
-| R-09 | Conteneurs non durcis : ni `no-new-privileges`, ni `cap_drop`, ni système de fichiers en lecture seule ; nginx tourne en root | moyenne | partiel : seul le serveur tourne sous `node`, après un `chown` des volumes | à faire |
+| R-09 | Conteneurs non durcis (privilèges, capacités, écriture partout) | moyenne | prouvé pour le compose : les trois services sans élévation de privilèges et sans capacité par défaut, serveur et nginx en lecture seule (le lecteur écrit dans son dossier personnel, donc non). Reste hors preuve : nginx et le script d'entrée gardent CHOWN, SETUID, SETGID (nginx aussi NET_BIND_SERVICE) pour démarrer en root puis passer à un utilisateur ordinaire | `node --test scripts/compose-prod.test.mjs` |
 | R-10 | Erreurs de types dans l'image de production (`--ignore-ts-errors` du build) | moyenne | à vérifier | `cd server && npx tsc --noEmit` est déjà en CI |
 
 Le contrôle du compose vérifie aussi que le port du backend reste lié à 127.0.0.1 et qu'aucun secret n'est écrit en clair dans `docker-compose.prod.yml`, `APP_KEY` comprise (R-06, R-08 en partie). En CI, l'absence de Docker fait échouer le contrôle au lieu de l'ignorer.
