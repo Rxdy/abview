@@ -1,0 +1,77 @@
+# Retour arrière : remet en production une version déjà publiée (vX.Y.Z), sans rien reconstruire.
+# On reprend le manifeste de la version (images et digests exacts) et on repose les tags prod et latest dessus ; Watchtower
+# met ensuite le Pi à jour (passage toutes les 5 minutes). Le retour tient jusqu'à la prochaine fusion dans main, qui repose
+# prod et latest sur son propre contenu. Procédure complète et limites : docs/retour-arriere.md.
+# Lancé à la main (Actions → Retour arrière). « essai » (par défaut) vérifie la version et que ses images existent, sans rien changer.
+name: Retour arrière
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à remettre en production (vX.Y.Z)"
+        type: string
+        required: true
+      essai:
+        description: "Essai : vérifier sans changer les tags"
+        type: boolean
+        default: true
+
+# Même groupe que promotion.yml : un retour arrière et une promotion ne se croisent jamais
+concurrency:
+  group: promotion-refs/heads/main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  retour:
+    name: Retour arrière
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ inputs.version }}
+      ESSAI: ${{ inputs.essai }}
+      GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+
+      - name: Récupérer le manifeste de la version
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version invalide : attendu vX.Y.Z."
+            exit 1
+          fi
+          proprio=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          projet=$(jq -r .projet .github/images/services.json)
+          mkdir -p "$RUNNER_TEMP/manifeste"
+          if ! oras pull -o "$RUNNER_TEMP/manifeste" "ghcr.io/$proprio/$projet-manifeste:$VERSION"; then
+            echo "::error::Aucun manifeste pour $VERSION : la version n'existe pas (voir les releases)."
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/manifeste/manifeste.json" "$RUNNER_TEMP/retour.json"
+          jq -r '.services | to_entries[] | "\(.key) → \(.value.ref)"' "$RUNNER_TEMP/retour.json"
+
+      - name: Vérifier que chaque image existe encore
+        run: |
+          for ref in $(jq -r '.services[].ref' "$RUNNER_TEMP/retour.json"); do
+            docker buildx imagetools inspect "$ref" >/dev/null || { echo "::error::Image absente : $ref"; exit 1; }
+          done
+          echo "Toutes les images de $VERSION existent."
+
+      - name: Reposer prod et latest sur cette version
+        if: ${{ inputs.essai != true }}
+        run: .github/images/images.sh etiqueter "$RUNNER_TEMP/retour.json" prod latest
+
+      - name: Essai
+        if: ${{ inputs.essai == true }}
+        run: echo "Essai : rien n'a été changé. Relancer sans « essai » pour remettre $VERSION en production."

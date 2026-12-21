@@ -1,35 +1,199 @@
 {
-  "R-01": { "etat": "prouvé", "commandes": [
-    { "cwd": "server", "cmd": ["node", "ace", "test", "--files", "tests/unit/services/fichier_atomique.spec.ts"], "fichier": "server/tests/unit/services/fichier_atomique.spec.ts" },
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/ecritures-atomiques.test.mjs"], "fichier": "scripts/ecritures-atomiques.test.mjs" }
-  ] },
-  "R-02": { "etat": "prouvé", "commandes": [
-    { "cwd": "server", "cmd": ["node", "ace", "test", "--files", "tests/unit/services/recap_dir.spec.ts"], "fichier": "server/tests/unit/services/recap_dir.spec.ts" },
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/compose-prod.test.mjs"], "fichier": "scripts/compose-prod.test.mjs", "docker": true }
-  ] },
-  "R-03": { "etat": "non couvert", "commandes": [] },
-  "R-04": { "etat": "partiel", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/actions-epinglees.test.mjs"], "fichier": "scripts/actions-epinglees.test.mjs" }
-  ] },
-  "R-05": { "etat": "partiel", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/compose-prod.test.mjs"], "fichier": "scripts/compose-prod.test.mjs", "docker": true }
-  ] },
-  "R-06": { "etat": "choix assumé", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/compose-prod.test.mjs"], "fichier": "scripts/compose-prod.test.mjs", "docker": true },
-    { "cwd": "server", "cmd": ["node", "ace", "test", "--files", "tests/functional/ecritures_protegees.spec.ts"], "fichier": "server/tests/functional/ecritures_protegees.spec.ts" }
-  ] },
-  "R-07": { "etat": "prouvé", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/nginx-limitation.test.mjs"], "fichier": "scripts/nginx-limitation.test.mjs", "docker": true }
-  ] },
-  "R-08": { "etat": "partiel", "commandes": [
-    { "cwd": "server", "cmd": ["node", "ace", "test", "--files", "tests/functional/ecritures_protegees.spec.ts"], "fichier": "server/tests/functional/ecritures_protegees.spec.ts" },
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/jetons.test.mjs"], "fichier": "scripts/jetons.test.mjs" }
-  ] },
-  "R-09": { "etat": "prouvé", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/compose-prod.test.mjs"], "fichier": "scripts/compose-prod.test.mjs", "docker": true }
-  ] },
-  "R-10": { "etat": "prouvé", "commandes": [
-    { "cwd": ".", "cmd": ["node", "--test", "scripts/dockerfile.test.mjs"], "fichier": "scripts/dockerfile.test.mjs" },
-    { "cwd": "server", "cmd": ["npx", "tsc", "--noEmit"], "fichier": "server/tsconfig.json" }
-  ] }
+  "R-01": {
+    "etat": "prouvé",
+    "commandes": [
+      {
+        "cwd": "server",
+        "cmd": [
+          "node",
+          "ace",
+          "test",
+          "--files",
+          "tests/unit/services/fichier_atomique.spec.ts"
+        ],
+        "fichier": "server/tests/unit/services/fichier_atomique.spec.ts"
+      },
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/ecritures-atomiques.test.mjs"
+        ],
+        "fichier": "scripts/ecritures-atomiques.test.mjs"
+      }
+    ]
+  },
+  "R-02": {
+    "etat": "prouvé",
+    "commandes": [
+      {
+        "cwd": "server",
+        "cmd": [
+          "node",
+          "ace",
+          "test",
+          "--files",
+          "tests/unit/services/recap_dir.spec.ts"
+        ],
+        "fichier": "server/tests/unit/services/recap_dir.spec.ts"
+      },
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/compose-prod.test.mjs"
+        ],
+        "fichier": "scripts/compose-prod.test.mjs",
+        "docker": true
+      }
+    ]
+  },
+  "R-03": {
+    "etat": "non couvert",
+    "commandes": []
+  },
+  "R-04": {
+    "etat": "partiel",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/actions-epinglees.test.mjs"
+        ],
+        "fichier": "scripts/actions-epinglees.test.mjs"
+      }
+    ]
+  },
+  "R-05": {
+    "etat": "partiel",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/compose-prod.test.mjs"
+        ],
+        "fichier": "scripts/compose-prod.test.mjs",
+        "docker": true
+      },
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/retour-arriere.test.mjs"
+        ],
+        "fichier": "scripts/retour-arriere.test.mjs"
+      }
+    ]
+  },
+  "R-06": {
+    "etat": "choix assumé",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/compose-prod.test.mjs"
+        ],
+        "fichier": "scripts/compose-prod.test.mjs",
+        "docker": true
+      },
+      {
+        "cwd": "server",
+        "cmd": [
+          "node",
+          "ace",
+          "test",
+          "--files",
+          "tests/functional/ecritures_protegees.spec.ts"
+        ],
+        "fichier": "server/tests/functional/ecritures_protegees.spec.ts"
+      }
+    ]
+  },
+  "R-07": {
+    "etat": "prouvé",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/nginx-limitation.test.mjs"
+        ],
+        "fichier": "scripts/nginx-limitation.test.mjs",
+        "docker": true
+      }
+    ]
+  },
+  "R-08": {
+    "etat": "partiel",
+    "commandes": [
+      {
+        "cwd": "server",
+        "cmd": [
+          "node",
+          "ace",
+          "test",
+          "--files",
+          "tests/functional/ecritures_protegees.spec.ts"
+        ],
+        "fichier": "server/tests/functional/ecritures_protegees.spec.ts"
+      },
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/jetons.test.mjs"
+        ],
+        "fichier": "scripts/jetons.test.mjs"
+      }
+    ]
+  },
+  "R-09": {
+    "etat": "prouvé",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/compose-prod.test.mjs"
+        ],
+        "fichier": "scripts/compose-prod.test.mjs",
+        "docker": true
+      }
+    ]
+  },
+  "R-10": {
+    "etat": "prouvé",
+    "commandes": [
+      {
+        "cwd": ".",
+        "cmd": [
+          "node",
+          "--test",
+          "scripts/dockerfile.test.mjs"
+        ],
+        "fichier": "scripts/dockerfile.test.mjs"
+      },
+      {
+        "cwd": "server",
+        "cmd": [
+          "npx",
+          "tsc",
+          "--noEmit"
+        ],
+        "fichier": "server/tsconfig.json"
+      }
+    ]
+  }
 }
