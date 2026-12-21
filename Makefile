@@ -38,11 +38,11 @@ veille-etat: ## Dit si l'écran est en veille
 
 run:
 	@echo "Lancement en mode dev..."
-	doppler run -p abview -c dev -- docker compose up
+	docker compose up
 
 prod:
 	@echo "Lancement en mode prod (frontend + backend)..."
-	doppler run -p abview -c dev -- docker compose -f docker-compose.prod.yml up -d
+	docker compose -f docker-compose.prod.yml up -d
 
 prod-browser:
 	@echo "Ouverture du frontend client dans Chromium en mode kiosk..."
@@ -59,7 +59,7 @@ prod-browser:
 		http://localhost &
 
 get-token:
-	doppler run -p abview -c dev -- npx tsx server/scripts/get_token.ts
+	npx tsx --env-file-if-exists=.env server/scripts/get_token.ts
 
 stop:
 	@echo "Arrêt des conteneurs et du navigateur..."

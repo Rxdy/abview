@@ -222,6 +222,27 @@ describe('dashboardStore', () => {
       expect(store.veille).toBe(false)
     })
 
+    it('réveiller coupe la veille 30 s même si le serveur la demande encore, puis elle revient', async () => {
+      vi.useFakeTimers()
+      try {
+        const store = useDashboardStore()
+        serveur({ actif: true, depuis: '2026-11-08T20:00:00Z' })
+        await store.chargerVeille()
+        expect(store.veille).toBe(true)
+
+        store.reveiller()
+        expect(store.veille).toBe(false)
+        await store.chargerVeille()
+        expect(store.veille).toBe(false)
+
+        vi.advanceTimersByTime(30_001)
+        await store.chargerVeille()
+        expect(store.veille).toBe(true)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('une réponse inattendue ne met jamais l’écran en veille', async () => {
       const store = useDashboardStore()
       serveur({ actif: 'oui' })

@@ -5,6 +5,7 @@ import App from '../App.vue'
 import { useThemeStore } from '../stores/themeStore'
 import { useWeatherStore } from '../stores/weatherStore'
 import { useDashboardStore } from '../stores/dashboardStore'
+import { useNotificationsStore } from '../stores/notificationsStore'
 
 const stubs = {
   RouterView: { template: '<div class="vue-routee" />' },
@@ -72,6 +73,27 @@ describe('App', () => {
     expect(wrapper.find('.entete').exists()).toBe(true) // le tableau de bord reste dessous
 
     store.veille = false
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.mur-veille').exists()).toBe(false)
+  })
+
+  it('un rappel qui sonne coupe la veille (la modale n’est pas posée dessus) et elle reste coupée à la fermeture', async () => {
+    vi.spyOn(useWeatherStore(), 'fetchWeather').mockResolvedValue(undefined as never)
+    const store = useDashboardStore()
+    vi.spyOn(store, 'suivreVeille').mockReturnValue(() => {})
+    const notifications = useNotificationsStore()
+    const wrapper = mount(App, { global: { stubs } })
+
+    store.veille = true
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.mur-veille').exists()).toBe(true)
+
+    notifications.showNotification({ summary: 'Dentiste', start: '2026-12-10T15:00:00' }, '30min')
+    await wrapper.vm.$nextTick()
+    expect(store.veille).toBe(false)
+    expect(wrapper.find('.mur-veille').exists()).toBe(false)
+
+    notifications.closeNotification()
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.mur-veille').exists()).toBe(false)
   })

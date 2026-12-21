@@ -39,6 +39,8 @@ export const useDashboardStore = defineStore('dashboard', {
     configuration: CONFIGURATION_PAR_DEFAUT as Configuration,
     /** Mode veille : le mur de cadres photo remplace le tableau de bord (voir VeilleView et GET /veille). */
     veille: false,
+    /** Heure (ms) avant laquelle la veille reste coupée même si le serveur la demande encore (voir reveiller). */
+    reveilJusqua: 0,
   }),
   actions: {
     /**
@@ -60,10 +62,19 @@ export const useDashboardStore = defineStore('dashboard', {
     async chargerVeille() {
       try {
         const { actif } = await apiService.get('/veille');
-        this.veille = actif === true;
+        this.veille = actif === true && Date.now() >= this.reveilJusqua;
       } catch {
         /* serveur injoignable : on garde l'état courant, sans bruit (la demande revient toutes les quelques secondes) */
       }
+    },
+
+    /**
+     * Coupe la veille comme si le capteur détectait quelqu'un : l'écran reste éveillé `dureeMs` (30 s, le délai du capteur)
+     * puis la veille revient si le serveur la demande encore.
+     */
+    reveiller(dureeMs = 30_000) {
+      this.reveilJusqua = Date.now() + dureeMs;
+      this.veille = false;
     },
 
     /** Relit l'état de veille toutes les quelques secondes (3 par défaut) ; rend la fonction qui arrête la relecture. */

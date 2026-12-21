@@ -7,12 +7,14 @@ import BirthdayEffect from './components/BirthdayEffect.vue';
 import { useThemeStore } from './stores/themeStore';
 import { useWeatherStore } from './stores/weatherStore';
 import { useDashboardStore } from './stores/dashboardStore';
+import { useNotificationsStore } from './stores/notificationsStore';
 import VeilleView from './views/VeilleView.vue';
 import { onMounted, onUnmounted, watch } from 'vue';
 
 const themeStore = useThemeStore();
 const weatherStore = useWeatherStore();
 const dashboardStore = useDashboardStore();
+const notificationsStore = useNotificationsStore();
 
 // Le thème suit le lever et le coucher du soleil : les heures viennent de la météo, que le module météo soit ou non dans la disposition
 watch(() => weatherStore.weather?.current, (current) => themeStore.appliquerHeuresDuSoleil(current), { immediate: true });
@@ -120,7 +122,8 @@ onMounted(() => {
     <Footer />
     <AnnualRecapWrapper />
     <BirthdayEffect />
-    <VeilleView v-if="dashboardStore.veille" />
+    <!-- Un rappel qui sonne retire la veille le temps de la modale ; la veille revient à sa fermeture si le serveur la demande encore -->
+    <VeilleView v-if="dashboardStore.veille && !notificationsStore.isModalVisible" />
   </div>
 </template>
 

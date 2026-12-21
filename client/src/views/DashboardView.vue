@@ -28,6 +28,7 @@ import { computed, onMounted, onUnmounted, watch } from 'vue';
 import NotificationModal from '../components/NotificationModal.vue';
 import { RAPPELS_VISUELS_ACTIFS } from '../config/rappels';
 import { useNotificationsStore } from '../stores/notificationsStore';
+import { useAnnoncesStore } from '../stores/annoncesStore';
 import { useDashboardStore } from '../stores/dashboardStore';
 import { useCalendarStore } from '../stores/calendarStore';
 import { useModuleRotation } from '../composables/useModuleRotation';
@@ -61,10 +62,19 @@ onUnmounted(() => clearInterval(minuteurRappels));
 
 // La configuration active du serveur est relue chaque minute : un changement dans l'éditeur arrive à l'écran sans rechargement.
 let arreterSuivi: (() => void) | undefined;
+// Les annonces vocales (rappels d'agenda compris) : la modale s'affiche et la veille se coupe quand la voix commence.
+// Dans DashboardView, car c'est ici que la modale est rendue et peut se fermer.
+let arreterAnnonces: (() => void) | undefined;
 onMounted(() => {
-  if (!props.figee) arreterSuivi = dashboardStore.suivreConfiguration();
+  if (!props.figee) {
+    arreterSuivi = dashboardStore.suivreConfiguration();
+    arreterAnnonces = useAnnoncesStore().suivre();
+  }
 });
-onUnmounted(() => arreterSuivi?.());
+onUnmounted(() => {
+  arreterSuivi?.();
+  arreterAnnonces?.();
+});
 
 const { progress } = useModuleRotation([
   { key: 'weather', duration: 25_000 },
