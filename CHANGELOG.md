@@ -9,6 +9,10 @@ Versionnage selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+---
+
+## [v3.9.0] — 2026-12-21
+
 ### Sécurité
 - **Retour arrière** : le workflow « Retour arrière » remet en production une version publiée (`vX.Y.Z`) sans rien reconstruire, avec un mode essai ; procédure et limites dans `docs/retour-arriere.md`
 - **Preuves rejouables** : `make preuves` rejoue toutes les preuves du registre des risques (un test sauté est rapporté comme non rejoué), `make preuve ID=R-07` en rejoue une seule
