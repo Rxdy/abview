@@ -28,6 +28,7 @@ export function controler(config) {
     if (!(service.security_opt ?? []).some((o) => o === 'no-new-privileges:true' || o === 'no-new-privileges=true')) erreurs.push(`${nom} : no-new-privileges absent`)
     if (!(service.cap_drop ?? []).includes('ALL')) erreurs.push(`${nom} : cap_drop ALL absent`)
     if (service.privileged) erreurs.push(`${nom} : conteneur privilégié`)
+    if (service.network_mode === 'host') erreurs.push(`${nom} : réseau de l'hôte (ses ports seraient joignables sur toutes les interfaces)`)
     for (const option of service.security_opt ?? []) {
       if (/unconfined/.test(option)) erreurs.push(`${nom} : confinement désactivé (${option})`)
     }
@@ -49,8 +50,13 @@ export function controler(config) {
     const cible = (backend.volumes ?? []).find((v) => v.type === 'bind' && (recap === v.target || recap.startsWith(`${v.target}/`)))
     if (!cible) erreurs.push(`backend : RECAP_DIR (${recap}) n'est dans aucun volume monté`)
   }
-  for (const port of backend.ports ?? []) {
-    if (port.host_ip !== '127.0.0.1') erreurs.push(`backend : le port ${port.published} est exposé hors de 127.0.0.1`)
+  // R-06 : seul le frontend (nginx, 8082 → 80) est joignable depuis le réseau ; tout autre port reste sur 127.0.0.1
+  for (const [nom, service] of Object.entries(services)) {
+    for (const port of service.ports ?? []) {
+      if (nom === 'frontend') {
+        if (String(port.published) !== '8082' || String(port.target) !== '80') erreurs.push(`frontend : port ${port.published}→${port.target} inattendu (seul 8082→80)`)
+      } else if (port.host_ip !== '127.0.0.1') erreurs.push(`${nom} : le port ${port.published} est exposé hors de 127.0.0.1`)
+    }
   }
   return erreurs
 }
@@ -64,6 +70,7 @@ const sain = () => ({
       cap_drop: ['ALL'],
       cap_add: ['CHOWN', 'SETUID', 'SETGID', 'NET_BIND_SERVICE'],
       read_only: true,
+      ports: [{ published: '8082', target: 80 }],
     },
     backend: {
       restart: 'unless-stopped',
@@ -91,12 +98,16 @@ test('controler : détecte chaque régression', () => {
     'secret en clair': (c) => (c.services.backend.environment.ABVIEW_ADMIN_TOKEN = 'abc'),
     'APP_KEY écrite en dur': (c) => (c.services.backend.environment.APP_KEY = 'base64:vraie-cle'),
     'nom de secret élargi': (c) => (c.services.backend.environment.ABFLOW_KEY = 'abc123'),
+    'frontend sur un autre port': (c) => (c.services.frontend.ports = [{ published: '8083', target: 80 }]),
+    'frontend expose aussi un second port': (c) => c.services.frontend.ports.push({ published: '3333', target: 3333 }),
+    'service ajouté et exposé': (c) => (c.services.lecteur = { ...c.services.backend, ports: [{ published: '9000', target: 9000 }] }),
     'backend exposé': (c) => (c.services.backend.ports = [{ host_ip: undefined, published: '3333' }]),
     'sans healthcheck': (c) => delete c.services.backend.healthcheck,
     'sans restart': (c) => delete c.services.backend.restart,
     'sans no-new-privileges': (c) => delete c.services.backend.security_opt,
     'sans cap_drop': (c) => delete c.services.backend.cap_drop,
     'cap_drop sans ALL': (c) => (c.services.backend.cap_drop = ['NET_RAW']),
+    'réseau de l\'hôte': (c) => (c.services.backend.network_mode = 'host'),
     'privilégié': (c) => (c.services.backend.privileged = true),
     'écriture permise': (c) => delete c.services.backend.read_only,
     'frontend en écriture': (c) => delete c.services.frontend.read_only,
