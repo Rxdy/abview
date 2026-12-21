@@ -20,6 +20,7 @@ jobs:
         name: Dépendances de production (npm audit)
         runs-on: ubuntu-latest
         strategy:
+            fail-fast: false # une alerte côté client ne doit pas cacher l'état du serveur
             matrix:
                 dossier: [client, server]
         steps:
@@ -37,7 +38,7 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  fetch-depth: 0 # tout l'historique : un secret déjà publié doit être changé, pas ignoré
+                  fetch-depth: 0 # sur une PR, seuls ses commits sont lus ; chaque jour, tout l'historique : un secret déjà publié doit être changé, pas ignoré
             - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,6 +50,7 @@ jobs:
             contents: read
             security-events: write
         strategy:
+            fail-fast: false
             matrix:
                 langage: [javascript-typescript, python]
         steps:
