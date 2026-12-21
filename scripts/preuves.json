@@ -69,7 +69,7 @@
     ]
   },
   "R-05": {
-    "etat": "partiel",
+    "etat": "prouvé",
     "commandes": [
       {
         "cwd": ".",
