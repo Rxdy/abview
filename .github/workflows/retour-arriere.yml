@@ -34,7 +34,6 @@ jobs:
       packages: write
     env:
       VERSION: ${{ inputs.version }}
-      ESSAI: ${{ inputs.essai }}
       GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -58,19 +57,23 @@ jobs:
             echo "::error::Aucun manifeste pour $VERSION : la version n'existe pas (voir les releases)."
             exit 1
           fi
-          cp "$RUNNER_TEMP/manifeste/manifeste.json" "$RUNNER_TEMP/retour.json"
-          jq -r '.services | to_entries[] | "\(.key) → \(.value.ref)"' "$RUNNER_TEMP/retour.json"
+          # Même nom de fichier que partout (manifeste.json) : images.sh le compare à l'artefact déjà publié sous ce nom
+          mkdir -p "$RUNNER_TEMP/retour"
+          cp "$RUNNER_TEMP/manifeste/manifeste.json" "$RUNNER_TEMP/retour/manifeste.json"
+          jq -er '.services | to_entries[] | "\(.key) → \(.value.ref)"' "$RUNNER_TEMP/retour/manifeste.json"
 
       - name: Vérifier que chaque image existe encore
         run: |
-          for ref in $(jq -r '.services[].ref' "$RUNNER_TEMP/retour.json"); do
+          refs=$(jq -er '.services[].ref' "$RUNNER_TEMP/retour/manifeste.json") || { echo "::error::Manifeste illisible ou sans service."; exit 1; }
+          [ -n "$refs" ] && [[ "$refs" != *null* ]] || { echo "::error::Manifeste sans image."; exit 1; }
+          for ref in $refs; do
             docker buildx imagetools inspect "$ref" >/dev/null || { echo "::error::Image absente : $ref"; exit 1; }
           done
           echo "Toutes les images de $VERSION existent."
 
       - name: Reposer prod et latest sur cette version
         if: ${{ inputs.essai != true }}
-        run: .github/images/images.sh etiqueter "$RUNNER_TEMP/retour.json" prod latest
+        run: .github/images/images.sh etiqueter "$RUNNER_TEMP/retour/manifeste.json" prod latest
 
       - name: Essai
         if: ${{ inputs.essai == true }}

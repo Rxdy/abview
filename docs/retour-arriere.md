@@ -29,6 +29,11 @@ En ligne de commande : `gh workflow run "Retour arrière" -f version=v3.8.1 -f e
   corriger dans `dev` avant de fusionner, ou ne pas fusionner.
 - **Les données ne reviennent pas en arrière.** `./donnees` (configurations, archives du récap) a pu être écrit par la version plus récente ; rien ne
   garantit qu'une ancienne version relise un format plus récent. En cas de doute : sauvegarder `./donnees` avant (R-03 : pas encore de sauvegarde automatique).
+- **Un seul lancement en attente à la fois.** Retour arrière et promotions partagent un groupe : GitHub ne garde qu'une exécution en attente, une
+  nouvelle annule celle qui attendait (une promotion en attente peut être annulée par le retour, ou l'inverse). Après un lancement, suivre
+  `gh run list --workflow="Retour arrière"` jusqu'à « success », et relancer une promotion annulée.
+- **Après un retour, la tête de `main` n'est plus ce qui tourne.** Ne pas lancer `make release` avant d'avoir corrigé et refusionné : la version
+  serait posée sur le contenu de `main`, pas sur ce qui est en production.
 - **Le workflow n'existe sur GitHub qu'une fois dans `main`** (GitHub n'exécute que ceux de la branche par défaut) : il n'est donc utilisable
   qu'après la prochaine promotion.
 - **Jamais exécuté en vrai pour l'instant** : le contrôle automatique (`scripts/retour-arriere.test.mjs`) vérifie sa forme, pas son effet. Premier

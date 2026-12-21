@@ -16,11 +16,16 @@ export function erreurs(wf, promotion) {
   const groupe = (x) => sansCommentaires(x).match(/concurrency:\s*\n\s+group:\s*(.+)/)?.[1]
   if (!groupe(wf) || groupe(wf) !== groupe(promotion).replace('${{ github.ref }}', 'refs/heads/main')) e.push('groupe de concurrence différent de promotion.yml')
   if (/cancel-in-progress:\s*true/.test(t)) e.push('annule une promotion en cours')
-  if (/\$\{\{\s*inputs\.version\s*\}\}/.test(t.replace(/^\s*VERSION:.*$/m, ''))) e.push('inputs.version utilisé hors de la variable VERSION (injection de commande)')
+  if (/\$\{\{[^}]*inputs\.version/.test(t.replace(/^\s*VERSION:.*$/m, ''))) e.push('inputs.version utilisé hors de la variable VERSION (injection de commande)')
   if (!/\^v\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/.test(t)) e.push('pas de validation vX.Y.Z de la version')
   if (/docker\s+(buildx\s+)?build\b|docker\/build-push-action|setup-buildx/.test(t)) e.push('reconstruit une image')
-  if (!/images\.sh etiqueter "\$RUNNER_TEMP\/retour\.json" prod latest/.test(t)) e.push('ne repose pas prod et latest depuis le manifeste')
-  if (!/if:\s*\$\{\{\s*inputs\.essai != true\s*\}\}\s*\n\s+run:\s*\.github\/images\/images\.sh etiqueter/.test(t)) e.push('le changement de tags n\'est pas réservé au mode hors essai')
+  if (!/images\.sh etiqueter "\$RUNNER_TEMP\/retour\/manifeste\.json" prod latest/.test(t)) e.push('ne repose pas prod et latest depuis retour/manifeste.json (le nom manifeste.json doit être gardé)')
+  // Toute commande qui change des tags ou publie doit être dans une étape réservée au mode hors essai
+  for (const etape of t.split(/\n\s+- (?=name:|uses:|run:)/)) {
+    const ecrit = /images\.sh etiqueter|oras (tag|push)|imagetools create|docker (push|tag)/.test(etape)
+    if (ecrit && !/if:\s*\$\{\{\s*inputs\.essai != true\s*\}\}/.test(etape)) e.push(`étape qui change des tags hors condition « hors essai » : ${etape.slice(0, 50).trim()}`)
+  }
+  if (/retour\.json/.test(t)) e.push('manifeste renommé retour.json : images.sh ne retrouverait pas l\'artefact publié')
   if (!/essai:[\s\S]*?default:\s*true/.test(t)) e.push('« essai » n\'est pas vrai par défaut')
   if (!/docker buildx imagetools inspect/.test(t)) e.push('n\'vérifie pas que les images existent')
   if (/permissions:[\s\S]*contents:\s*write/.test(t)) e.push('droit contents: write inutile')
@@ -41,6 +46,9 @@ test('le contrôle détecte chaque régression', () => {
     'version interpolée dans un script': wf.replace('echo "Essai : rien', 'echo "${{ inputs.version }}" "Essai : rien'),
     'validation retirée': wf.replace('^v[0-9]+\\.[0-9]+\\.[0-9]+$', '.*'),
     'reconstruction': wf.replace('docker buildx imagetools inspect "$ref"', 'docker build "$ref"'),
+    'version par github.event.inputs': wf.replace('echo "Essai : rien', 'echo "${{ github.event.inputs.version }}" "Essai : rien'),
+    'manifeste renommé': wf.replaceAll('retour/manifeste.json', 'retour.json'),
+    'deuxième étape qui pose des tags': wf.replace('      - name: Essai', '      - name: Autre\n        run: oras tag x prod\n\n      - name: Essai'),
     'tags posés même en essai': wf.replace('if: ${{ inputs.essai != true }}\n        run: .github', 'run: .github'),
     'essai faux par défaut': wf.replace('default: true', 'default: false'),
     'sans contrôle des images': wf.replaceAll('docker buildx imagetools inspect', 'true'),
